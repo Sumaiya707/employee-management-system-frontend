@@ -11,6 +11,8 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
+import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
+import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { formatDate, formatMinutes, formatTime, fullName } from '@/lib/format'
@@ -19,7 +21,7 @@ import { CorrectAttendanceDialog } from './CorrectAttendanceDialog'
 import { DailyStatusTable } from './DailyStatusTable'
 import { TodayAttendanceCard } from './TodayAttendanceCard'
 
-const DEFAULTS = { from: '', to: '', status: '', sort: '-workDate' }
+const DEFAULTS = { from: '', to: '', status: '', employeeId: '', departmentId: '', sort: '-workDate' }
 
 function DateFilter({ id, label, value, onChange }) {
   return (
@@ -48,21 +50,47 @@ export default function AttendancePage() {
   if (own.employee) {
     ownEmployeeId = own.employee.id
   }
-  // "Mine" shows only the own records: the list is filtered by the own employee id.
-  let employeeIdFilter = undefined
+  // The Employee and Department filters chosen on the Organisation tab.
+  // "Mine" always shows only the own records, so it uses the own employee id
+  // and no department.
+  let employeeIdFilter = params.employeeId
+  let departmentIdFilter = params.departmentId
   if (tab === 'mine' && ownEmployeeId) {
     employeeIdFilter = ownEmployeeId
+    departmentIdFilter = ''
   }
 
   // Sending from > to would be refused by the backend; show it here instead.
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const attendance = useListAttendanceQuery({ ...params, limit: 15, employeeId: employeeIdFilter }, { skip: rangeInvalid })
+  const attendance = useListAttendanceQuery(
+    { ...params, limit: 15, employeeId: employeeIdFilter, departmentId: departmentIdFilter },
+    { skip: rangeInvalid },
+  )
 
   const organisation = scope === 'all'
+  // The Employee and Department filters are only for HR / Super Admin (Organisation tab).
+  const showPeopleFilters = organisation && tab === 'records'
+  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
+  const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('departments:view') })
+
+  // Choices for the Employee filter: "All employees", then every employee (up to 100).
+  const employeeOptions = [{ value: '', label: 'All employees' }]
+  if (employees.data) {
+    for (const employee of employees.data.items) {
+      employeeOptions.push({ value: employee.id, label: '#' + employee.employeeCode + ' ' + fullName(employee) })
+    }
+  }
+  // Choices for the Department filter: "All departments", then every department.
+  const departmentOptions = [{ value: '', label: 'All departments' }]
+  if (departments.data) {
+    for (const department of departments.data.items) {
+      departmentOptions.push({ value: department.id, label: department.name })
+    }
+  }
   // Nobody corrects their own attendance, so "Mine" has no Correct buttons.
   const canCorrect = organisation && can('attendance:manage') && tab !== 'mine'
   const canClock = can('attendance:clock') && Boolean(own.employee)
-  const filtered = Boolean(params.from || params.to || params.status)
+  const filtered = Boolean(params.from || params.to || params.status || params.employeeId || params.departmentId)
 
   // The list (loading, error, empty or table) is only shown for a valid date range.
   const isRangeValid = !rangeInvalid
@@ -111,7 +139,7 @@ export default function AttendancePage() {
 
       {tab === 'records' || tab === 'mine' ? (
       <Card>
-        <ListToolbar onClear={() => clear(['from', 'to', 'status'])} showClear={filtered}>
+        <ListToolbar onClear={() => clear(['from', 'to', 'status', 'employeeId', 'departmentId'])} showClear={filtered}>
           <DateFilter id="from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
           <DateFilter id="to" label="To" value={params.to} onChange={(value) => setParam('to', value)} />
           <FilterSelect
@@ -125,6 +153,24 @@ export default function AttendancePage() {
               { value: 'closed', label: 'Completed' },
             ]}
           />
+          {showPeopleFilters ? (
+            <FilterSelect
+              id="attendance-employee"
+              label="Employee"
+              value={params.employeeId}
+              onChange={(value) => setParam('employeeId', value)}
+              options={employeeOptions}
+            />
+          ) : null}
+          {showPeopleFilters && can('departments:view') ? (
+            <FilterSelect
+              id="attendance-department"
+              label="Department"
+              value={params.departmentId}
+              onChange={(value) => setParam('departmentId', value)}
+              options={departmentOptions}
+            />
+          ) : null}
           <FilterSelect
             id="attendance-sort"
             label="Sort order"

@@ -12,11 +12,12 @@ import { Card } from '@/components/ui/card'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
+import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { useListParams } from '@/hooks/useListParams'
 import { STATUS_CHOICE_LABELS, EMPLOYMENT_TYPE_LABELS, formatDate, fullName, labelFor } from '@/lib/format'
 import { useListEmployeesQuery } from './employeesApi'
 
-const DEFAULTS = { search: '', employmentStatus: '', departmentId: '', sort: 'employeeCode' }
+const DEFAULTS = { search: '', employmentStatus: '', departmentId: '', designationId: '', sort: 'employeeCode' }
 
 const SORT_OPTIONS = [
   { value: 'employeeCode', label: 'Sort: Employee ID' },
@@ -36,8 +37,11 @@ export default function EmployeesPage() {
   // The Department filter is shown only to users who may see departments.
   const canViewDepartments = can('departments:view')
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !canViewDepartments })
+  // The Designation filter, the same way: only for users who may see designations.
+  const canViewDesignations = can('designations:view')
+  const designations = useListDesignationsQuery({ limit: 100, sort: 'name' }, { skip: !canViewDesignations })
 
-  const filtered = Boolean(params.search || params.employmentStatus || params.departmentId)
+  const filtered = Boolean(params.search || params.employmentStatus || params.departmentId || params.designationId)
 
   // Choices for the Department filter: "All departments", then every department.
   const departmentOptions = [{ value: '', label: 'All departments' }]
@@ -47,8 +51,16 @@ export default function EmployeesPage() {
     }
   }
 
+  // Choices for the Designation filter: "All designations", then every designation.
+  const designationOptions = [{ value: '', label: 'All designations' }]
+  if (designations.data) {
+    for (const designation of designations.data.items) {
+      designationOptions.push({ value: designation.id, label: designation.name })
+    }
+  }
+
   function clearFilters() {
-    clear(['search', 'employmentStatus', 'departmentId'])
+    clear(['search', 'employmentStatus', 'departmentId', 'designationId'])
     setSearchResetCount((count) => count + 1)
   }
 
@@ -85,6 +97,15 @@ export default function EmployeesPage() {
               value={params.departmentId}
               onChange={(value) => setParam('departmentId', value)}
               options={departmentOptions}
+            />
+          ) : null}
+          {canViewDesignations ? (
+            <FilterSelect
+              id="filter-designation"
+              label="Designation"
+              value={params.designationId}
+              onChange={(value) => setParam('designationId', value)}
+              options={designationOptions}
             />
           ) : null}
           <FilterSelect id="sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="sm:ml-auto" />
