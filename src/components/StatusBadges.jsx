@@ -1,5 +1,5 @@
 import { Badge } from '@/components/ui/badge'
-import { EMPLOYMENT_STATUS_LABELS, LEAVE_STATUS_LABELS, labelFor } from '@/lib/format'
+import { DAY_STATUS_LABELS, EMPLOYMENT_STATUS_LABELS, LEAVE_STATUS_LABELS, labelFor } from '@/lib/format'
 
 export function ActiveBadge({ isActive, activeText = 'Active', inactiveText = 'Inactive' }) {
   return (
@@ -25,10 +25,40 @@ export function LeaveStatusBadge({ status }) {
   )
 }
 
-export function AttendanceStatusBadge({ isOpen }) {
+// Where one attendance record stands:
+//   Incomplete  never clocked out, and clocking out is no longer possible
+//   Clocked in  clocked in, clocking out is still possible
+//   Completed   clocked out
+export function AttendanceStatusBadge({ record }) {
+  let variant = 'neutral'
+  let text = 'Completed'
+  if (record.isIncomplete) {
+    variant = 'danger'
+    text = 'Incomplete'
+  } else if (record.isOpen) {
+    variant = 'accent'
+    text = 'Clocked in'
+  }
   return (
-    <Badge variant={isOpen ? 'accent' : 'neutral'} dot>
-      {isOpen ? 'Clocked in' : 'Completed'}
+    <Badge variant={variant} dot>
+      {text}
     </Badge>
   )
+}
+
+const DAY_STATUS_VARIANTS = {
+  present: 'success',
+  late: 'warning',
+  clocked_in: 'accent',
+  incomplete: 'danger',
+  on_leave: 'accent',
+  holiday: 'neutral',
+  not_scheduled: 'neutral',
+  absent: 'danger',
+  not_clocked_in: 'neutral',
+}
+
+// Present, Late, Absent, On leave ... (one of DAY_STATUS_LABELS in lib/format.js).
+export function DayStatusBadge({ status }) {
+  return <Badge variant={DAY_STATUS_VARIANTS[status] || 'neutral'}>{labelFor(DAY_STATUS_LABELS, status)}</Badge>
 }

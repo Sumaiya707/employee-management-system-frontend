@@ -33,15 +33,16 @@
 | Session | Restored with `GET /api/auth/me` on reload; ends cleanly on any `401`; logout waits for the backend |
 | Forced password change | Users with `mustChangePassword` only see the change-password screen until they set their own password |
 | Navigation | Sidebar (desktop) and drawer (mobile) show only pages allowed by the user's permissions; every route is guarded too |
-| Dashboards | Super Admin (`admin`), HR (`organisation`) and Employee (`personal`) layouts from `GET /api/dashboard` |
+| Dashboards | Super Admin and HR: Today's attendance, Approved leave this month, Employees by department (Super Admin also Recent activity; HR also My workday and My recent activity). Employee: Today's attendance, My employment, My attendance this month, My pending leave requests, My leave balances. All from `GET /api/dashboard` |
 | My Profile | Account and employment details; edit own phone, address, emergency contact; change password |
 | Employees | List with search, filters (incl. department), sorting, pagination; details; create (with login account); edit, incl. department (optional), designation (required: the position; there is no separate job title) and job status (Active, Resigned or Terminated: Resigned and Terminated block login); On leave shown automatically from approved leave; reset password |
 | Departments, Designations | List with search and status filter; HR / Super Admin: add, edit, activate / deactivate (never delete). Employees with the view permission see a read-only list |
-| Attendance | Clock in / out (employees with a record); own or organisation records; HR correction with note |
+| Attendance | Clock in / out (employees with a record, never blocked by shifts); own or organisation records with the shift of the day and Present / Late, Clocked in / Incomplete badges; HR correction with note; HR / Super Admin "Daily status" tab with one status per employee for a chosen day (Present, Late, Clocked in, Incomplete, On leave, Holiday, Not scheduled, Absent, Not clocked in yet) |
+| Shifts and roster | HR / Super Admin: Shifts tab (add, edit, activate / deactivate regular shifts: name, start / end time, working days, grace period; overnight shifts) and Roster tab (assign a shift to an employee for a date range; edit; delete future entries). Employees: "My Roster", their own entries read-only, and "Today's shift" on the dashboard |
 | Leave | Request with an active leave type (its payment type and allowance are shown), counted in working days; cancel own pending request; HR review (approve / reject with note) |
 | Leave balances | Table with allowance, used, pending and remaining per leave type and year (last / this / next year) on My Leave and, for HR / Super Admin, on the employee details page. The request form shows the available days and disables Submit when the request needs more days than are left, or a "per year" request crosses two years. The review dialog shows the balance and disables Approve when approved + pending days are over the current allowance (Reject stays available) |
-| Leave Types, Work Calendar | Super Admin only (HR and employees do not see them and get Forbidden by URL): add, edit, activate / deactivate leave types (paid / unpaid, allowance rule); choose weekend days and add / remove holidays. Leave cannot be requested until the work calendar is saved |
-| User Accounts | Super Admin: create, edit, reset password for HR and admin accounts; set an HR account to Active, Resigned or Terminated (Resigned and Terminated block login). Super Admin accounts always stay Active |
+| Leave Types, Work Calendar | Super Admin only (HR and employees do not see them and get Forbidden by URL): add, edit, activate / deactivate leave types (paid / unpaid, allowance rule), and delete a leave type that no request uses (active or inactive); choose weekend days and add / remove holidays. Leave cannot be requested until the work calendar is saved |
+| Workforce accounts | No separate User Accounts page: every Employee and HR person is created on Employees → New Employee (one Save = one record + one linked login account). The Super Admin chooses the login role (Employee or HR) and changes it on Edit; HR always creates Employees. Details shows the login role; Edit and Reset password are hidden for your own record and, for HR users, for HR people. HR staff with a record get "My workday" on the dashboard and Mine / Organisation (or My roster) views on Attendance, Leave and Shifts |
 | Roles & Permissions | Super Admin: list, create custom roles, edit permissions and data scope, activate / deactivate custom roles |
 | Theme | Light, dark and system mode, remembered in the browser |
 
@@ -129,7 +130,7 @@ The dev server always uses port **5173** (`strictPort`), because the backend onl
 
 ## ▶️ Running the Whole Application
 
-Use two terminals (or open `E:\EMS-Workspace.code-workspace` in VS Code, which shows both folders):
+Use two terminals, one for the backend and one for the frontend:
 
 ```bash
 # Terminal 1: backend API
@@ -161,9 +162,9 @@ src/
 │   │                        HrDashboard, EmployeeDashboard, SharedSections, widgets
 │   ├── profile/             ProfilePage, profileApi, useOwnEmployee
 │   ├── employees/           list, details, create/edit form, employeesApi
-│   ├── attendance/          AttendancePage, TodayAttendanceCard, correction dialog
+│   ├── attendance/          AttendancePage, TodayAttendanceCard, correction dialog, DailyStatusTable
+│   ├── shifts/              ShiftsPage (Shifts + Roster tabs, My Roster), shift and roster dialogs, shiftsApi
 │   ├── leave/               LeavePage, request and review dialogs
-│   ├── users/               UsersPage, account form
 │   └── roles/               RolesPage, RoleFormPage
 ├── components/              Shared pieces (forms, tables, states, dialogs) and ui/ (shadcn-style)
 ├── hooks/                   useListParams (filters in the URL)
@@ -179,9 +180,10 @@ Run backend and frontend, then for **each role** (Super Admin, HR, Employee):
 
 1. Log in → lands on the dashboard for that role; reload the page → still logged in.
 2. The sidebar shows only that role's pages; opening another page's address shows "Access denied".
-3. Employee: clock in / out, request and cancel leave, edit contact details.
+3. Employee: clock in / out (with and without a shift), see My Roster and today's shift, request and cancel leave, edit contact details.
 4. HR: create an employee → log in as that employee → must set a new password first.
 5. HR: review leave, correct attendance, set an employee to Resigned (login blocked) and back to Active (login restored).
-6. Super Admin: create an HR account, set it to Terminated and back to Active, edit a role, deactivate a custom role.
-7. Log out → back on the login page; the browser back button does not reopen the app.
-8. Switch light / dark mode; try a phone-sized window.
+6. HR: create a shift (also an overnight one), assign it in the roster, try an overlapping entry (refused), open the Daily status tab.
+7. Super Admin: create an HR person on New Employee (login role HR) → log in as them → change the temporary password → clock in, request leave, open My roster; set them to Terminated and back to Active; edit a role, deactivate a custom role.
+8. Log out → back on the login page; the browser back button does not reopen the app.
+9. Switch light / dark mode; try a phone-sized window.

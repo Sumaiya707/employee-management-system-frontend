@@ -10,11 +10,11 @@ import {
   CalendarClockIcon,
   CalendarCogIcon,
   CalendarDaysIcon,
+  Clock3Icon,
   IdCardIcon,
   ListChecksIcon,
   LayoutDashboardIcon,
   ShieldCheckIcon,
-  UserCogIcon,
   UsersIcon,
 } from 'lucide-react'
 
@@ -33,6 +33,8 @@ export const NAV_SECTIONS = [
       // Labels change with the data scope: "self" users only see their own records.
       { to: '/attendance', label: 'Attendance', selfLabel: 'My Attendance', icon: CalendarClockIcon, permission: 'attendance:view' },
       { to: '/leave', label: 'Leave Requests', selfLabel: 'My Leave', icon: CalendarDaysIcon, permission: 'leave:view' },
+      // HR / Super Admin: shifts and the roster; Employees: their own roster.
+      { to: '/shifts', label: 'Shifts', selfLabel: 'My Roster', icon: Clock3Icon, permission: 'roster:view' },
     ],
   },
   {
@@ -54,7 +56,8 @@ export const NAV_SECTIONS = [
   {
     title: 'Administration',
     items: [
-      { to: '/users', label: 'User Accounts', icon: UserCogIcon, permission: 'users:view' },
+      // There is no User Accounts page: every workforce member (Employee or HR) and
+      // their login account is created and managed on the Employees page.
       { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheckIcon, permission: 'roles:view' },
     ],
   },

@@ -4,7 +4,7 @@ import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
-import { AttendanceStatusBadge } from '@/components/StatusBadges'
+import { AttendanceStatusBadge, DayStatusBadge } from '@/components/StatusBadges'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -16,6 +16,7 @@ import { useListParams } from '@/hooks/useListParams'
 import { formatDate, formatMinutes, formatTime, fullName } from '@/lib/format'
 import { useListAttendanceQuery } from './attendanceApi'
 import { CorrectAttendanceDialog } from './CorrectAttendanceDialog'
+import { DailyStatusTable } from './DailyStatusTable'
 import { TodayAttendanceCard } from './TodayAttendanceCard'
 
 const DEFAULTS = { from: '', to: '', status: '', sort: '-workDate' }
@@ -36,13 +37,30 @@ export default function AttendancePage() {
   const own = useOwnEmployee()
   const { params, setParam, clear } = useListParams(DEFAULTS)
   const [correcting, setCorrecting] = useState(null)
+  // HR / Super Admin switch between three views:
+  //   "records" - everyone's records (Organisation)
+  //   "mine"    - only their own records (only when they have an employee record)
+  //   "daily"   - one status per employee for one day
+  const [tab, setTab] = useState('records')
+
+  // The own employee record's id (HR staff can have one too), or null.
+  let ownEmployeeId = null
+  if (own.employee) {
+    ownEmployeeId = own.employee.id
+  }
+  // "Mine" shows only the own records: the list is filtered by the own employee id.
+  let employeeIdFilter = undefined
+  if (tab === 'mine' && ownEmployeeId) {
+    employeeIdFilter = ownEmployeeId
+  }
 
   // Sending from > to would be refused by the backend; show it here instead.
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const attendance = useListAttendanceQuery({ ...params, limit: 15 }, { skip: rangeInvalid })
+  const attendance = useListAttendanceQuery({ ...params, limit: 15, employeeId: employeeIdFilter }, { skip: rangeInvalid })
 
   const organisation = scope === 'all'
-  const canCorrect = organisation && can('attendance:manage')
+  // Nobody corrects their own attendance, so "Mine" has no Correct buttons.
+  const canCorrect = organisation && can('attendance:manage') && tab !== 'mine'
   const canClock = can('attendance:clock') && Boolean(own.employee)
   const filtered = Boolean(params.from || params.to || params.status)
 
@@ -72,6 +90,26 @@ export default function AttendancePage() {
         </div>
       ) : null}
 
+      {/* Two buttons switch between the tabs (HR / Super Admin only); aria-pressed tells screen readers which one is open. */}
+      {organisation ? (
+        <div className="mb-4 flex gap-2">
+          <Button variant={tab === 'records' ? 'default' : 'outline'} aria-pressed={tab === 'records'} onClick={() => setTab('records')}>
+            Organisation
+          </Button>
+          {ownEmployeeId ? (
+            <Button variant={tab === 'mine' ? 'default' : 'outline'} aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>
+              Mine
+            </Button>
+          ) : null}
+          <Button variant={tab === 'daily' ? 'default' : 'outline'} aria-pressed={tab === 'daily'} onClick={() => setTab('daily')}>
+            Daily status
+          </Button>
+        </div>
+      ) : null}
+
+      {organisation && tab === 'daily' ? <DailyStatusTable /> : null}
+
+      {tab === 'records' || tab === 'mine' ? (
       <Card>
         <ListToolbar onClear={() => clear(['from', 'to', 'status'])} showClear={filtered}>
           <DateFilter id="from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
@@ -111,6 +149,7 @@ export default function AttendancePage() {
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Date</TableHead>
                   {organisation ? <TableHead>Employee</TableHead> : null}
+                  <TableHead>Shift</TableHead>
                   <TableHead>Clock in</TableHead>
                   <TableHead>Clock out</TableHead>
                   <TableHead>Worked</TableHead>
@@ -133,11 +172,17 @@ export default function AttendancePage() {
                         <span className="block text-xs text-muted-foreground">#{record.employee ? record.employee.employeeCode : ''}</span>
                       </TableCell>
                     ) : null}
+                    {/* The shift planned for that day ("—" = no shift or a day off). */}
+                    <TableCell>{record.shift ? record.shift.name : '—'}</TableCell>
                     <TableCell className="tabular-nums">{formatTime(record.clockIn)}</TableCell>
                     <TableCell className="tabular-nums">{record.clockOut ? formatTime(record.clockOut) : '—'}</TableCell>
                     <TableCell className="tabular-nums">{formatMinutes(record.workedMinutes)}</TableCell>
                     <TableCell>
-                      <AttendanceStatusBadge isOpen={record.isOpen} />
+                      {/* Present / Late (older records have none), and Clocked in / Incomplete / Completed. */}
+                      <div className="flex flex-wrap gap-1">
+                        {record.status ? <DayStatusBadge status={record.status} /> : null}
+                        <AttendanceStatusBadge record={record} />
+                      </div>
                     </TableCell>
                     <TableCell className="max-w-64 whitespace-normal">
                       {record.correctedBy ? (
@@ -165,6 +210,7 @@ export default function AttendancePage() {
           </div>
         ) : null}
       </Card>
+      ) : null}
 
       <CorrectAttendanceDialog record={correcting} onOpenChange={(open) => !open && setCorrecting(null)} />
     </>

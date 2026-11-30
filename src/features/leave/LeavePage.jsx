@@ -81,12 +81,22 @@ export default function LeavePage() {
   const own = useOwnEmployee()
   const { params, setParam, searchParams, setSearchParams } = useListParams(DEFAULTS)
   const [selectedId, setSelectedId] = useState(null)
-  const leaves = useListLeavesQuery({ ...params, limit: 15 })
+  // HR / Super Admin with their own employee record can switch between
+  // "organisation" (everyone's requests) and "mine" (only their own requests).
+  // This only changes what the list shows; reviewing works exactly as before.
+  const [view, setView] = useState('organisation')
 
   const organisation = scope === 'all'
   const canRequest = can('leave:request') && Boolean(own.employee)
   const requestOpen = canRequest && searchParams.get('new') === '1'
   const ownEmployeeId = own.employee ? own.employee.id : null
+
+  // "Mine" filters the list by the own employee id.
+  let employeeIdFilter = undefined
+  if (view === 'mine' && ownEmployeeId) {
+    employeeIdFilter = ownEmployeeId
+  }
+  const leaves = useListLeavesQuery({ ...params, limit: 15, employeeId: employeeIdFilter })
 
   // "My leave balance" is shown to employees (the table itself shows a short note
   // when no employee record is linked). On the organisation view of HR and
@@ -138,6 +148,17 @@ export default function LeavePage() {
       {showOwnBalance ? (
         <div className="mb-6">
           <LeaveBalanceTable />
+        </div>
+      ) : null}
+      {/* Organisation / Mine (only for HR and Super Admin who have their own employee record). */}
+      {organisation && ownEmployeeId ? (
+        <div className="mb-4 flex gap-2">
+          <Button variant={view === 'organisation' ? 'default' : 'outline'} aria-pressed={view === 'organisation'} onClick={() => setView('organisation')}>
+            Organisation
+          </Button>
+          <Button variant={view === 'mine' ? 'default' : 'outline'} aria-pressed={view === 'mine'} onClick={() => setView('mine')}>
+            Mine
+          </Button>
         </div>
       ) : null}
       <Card>

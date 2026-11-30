@@ -88,6 +88,54 @@ export const LEAVE_STATUS_LABELS = {
   cancelled: 'Cancelled',
 }
 
+// Attendance statuses of one day (backend: services/attendance.service.js).
+//   present / late      the clock-in was on time / after the shift start + grace period
+//   clocked_in          clocked in, clock-out still possible
+//   incomplete          never clocked out, clock-out no longer possible (HR corrects it)
+//   on_leave, holiday   no clock-in on a day of approved leave / a holiday
+//   not_scheduled       no clock-in, and no shift planned that day
+//   absent              no clock-in on a PAST planned working day
+//   not_clocked_in      no clock-in yet TODAY on a planned working day
+export const DAY_STATUS_LABELS = {
+  present: 'Present',
+  late: 'Late',
+  clocked_in: 'Clocked in',
+  incomplete: 'Incomplete',
+  on_leave: 'On leave',
+  holiday: 'Holiday',
+  not_scheduled: 'Not scheduled',
+  absent: 'Absent',
+  not_clocked_in: 'Not clocked in yet',
+}
+
+// Short weekday names; the position is the day number the backend uses (0 = Sunday).
+export const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+// A shift's working days as text, e.g. [0, 1, 2] -> "Sun, Mon, Tue".
+export function workingDaysText(days) {
+  if (!days || days.length === 0) {
+    return '—'
+  }
+  const names = []
+  for (const day of days) {
+    names.push(WEEKDAY_SHORT[day])
+  }
+  return names.join(', ')
+}
+
+// A shift's times as text: "09:00 – 17:00", or "22:00 – 06:00 (overnight)"
+// when the shift ends the next morning.
+export function shiftTimeText(shift) {
+  if (!shift) {
+    return '—'
+  }
+  let text = shift.startTime + ' – ' + shift.endTime
+  if (shift.isOvernight) {
+    text = text + ' (overnight)'
+  }
+  return text
+}
+
 export function labelFor(labels, value) {
   if (value === null || value === undefined || value === '') {
     return '—'

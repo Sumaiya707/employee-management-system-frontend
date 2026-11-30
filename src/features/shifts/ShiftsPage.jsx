@@ -1,0 +1,414 @@
+// Shifts page.
+//   HR / Super Admin (organisation scope with shifts:view) see two tabs:
+//     "Shifts" - the regular shifts (create, edit, activate / deactivate)
+//     "Roster" - who works which shift in which date range (assign, edit, delete)
+//   An Employee sees only "My Roster": their own roster entries, read-only.
+//   HR / Super Admin who have their own employee record also get a "My roster" tab.
+// Buttons that change something are shown only with shifts:manage; the backend
+// checks every action again.
+import { CalendarPlusIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { PageHeader } from '@/components/PageHeader'
+import { Pagination } from '@/components/Pagination'
+import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
+import { ActiveBadge } from '@/components/StatusBadges'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useSession } from '@/features/auth/useSession'
+import { useListEmployeesQuery } from '@/features/employees/employeesApi'
+import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
+import { normalizeError } from '@/lib/apiError'
+import { formatDate, fullName, shiftTimeText, workingDaysText } from '@/lib/format'
+import { RosterFormDialog } from './RosterFormDialog'
+import { ShiftFormDialog } from './ShiftFormDialog'
+import { useDeleteRosterEntryMutation, useListRosterQuery, useListShiftsQuery, useSetShiftStatusMutation } from './shiftsApi'
+
+// The "Shifts" tab: every regular shift, with its times, days and grace period.
+function ShiftsSection({ canManage }) {
+  const [page, setPage] = useState(1)
+  const [status, setStatus] = useState('')
+  const shifts = useListShiftsQuery({ page: page, limit: 15, status: status })
+  const [setShiftStatus, statusState] = useSetShiftStatusMutation()
+  const [formState, setFormState] = useState({ open: false, shift: null })
+  const [statusTarget, setStatusTarget] = useState(null)
+
+  // Texts of the activate / deactivate confirmation dialog.
+  let dialogTitle = ''
+  let dialogDescription = ''
+  let dialogButtonText = ''
+  if (statusTarget && statusTarget.isActive) {
+    dialogTitle = 'Deactivate ' + statusTarget.name + '?'
+    dialogDescription = 'An inactive shift cannot be chosen for new roster entries. A shift that is assigned now or in the future cannot be deactivated.'
+    dialogButtonText = 'Deactivate'
+  } else if (statusTarget) {
+    dialogTitle = 'Activate ' + statusTarget.name + '?'
+    dialogDescription = 'The shift can be assigned in the roster again.'
+    dialogButtonText = 'Activate'
+  }
+
+  async function confirmStatus() {
+    try {
+      const updated = await setShiftStatus({ id: statusTarget.id, isActive: !statusTarget.isActive }).unwrap()
+      if (updated.isActive) {
+        toast.success('Shift activated')
+      } else {
+        toast.success('Shift deactivated')
+      }
+      setStatusTarget(null)
+    } catch (error) {
+      toast.error('Status not changed', { description: normalizeError(error).message })
+    }
+  }
+
+  return (
+    <Card>
+      <ListToolbar showClear={Boolean(status)} onClear={() => setStatus('')}>
+        <FilterSelect
+          id="shift-status"
+          label="Status"
+          value={status}
+          onChange={(value) => {
+            setStatus(value)
+            setPage(1)
+          }}
+          options={[
+            { value: '', label: 'All statuses' },
+            { value: 'active', label: 'Active' },
+            { value: 'inactive', label: 'Inactive' },
+          ]}
+        />
+        {canManage ? (
+          <Button className="sm:ml-auto" onClick={() => setFormState({ open: true, shift: null })}>
+            <PlusIcon aria-hidden="true" />
+            Add Shift
+          </Button>
+        ) : null}
+      </ListToolbar>
+
+      {shifts.isLoading ? <LoadingRows /> : null}
+      {shifts.isError ? <ErrorState error={shifts.error} onRetry={shifts.refetch} /> : null}
+      {shifts.data && shifts.data.items.length === 0 ? (
+        <EmptyState filtered={Boolean(status)} title="No shifts" text={canManage ? 'Add the first shift, then assign it in the roster.' : 'Shifts will appear here.'} />
+      ) : null}
+      {shifts.data && shifts.data.items.length > 0 ? (
+        <div aria-busy={shifts.isFetching}>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Shift</TableHead>
+                <TableHead>Time</TableHead>
+                <TableHead>Working days</TableHead>
+                <TableHead>Grace period</TableHead>
+                <TableHead>Assigned now or later</TableHead>
+                <TableHead>Status</TableHead>
+                {canManage ? (
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                ) : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody className={shifts.isFetching ? 'opacity-60' : undefined}>
+              {shifts.data.items.map((shift) => (
+                <TableRow key={shift.id}>
+                  <TableCell className="font-medium">{shift.name}</TableCell>
+                  <TableCell className="tabular-nums">{shiftTimeText(shift)}</TableCell>
+                  <TableCell className="text-muted-foreground">{workingDaysText(shift.workingDays)}</TableCell>
+                  <TableCell className="tabular-nums">{shift.graceMinutes} min</TableCell>
+                  <TableCell className="tabular-nums">{shift.activeAssignmentCount}</TableCell>
+                  <TableCell>
+                    <ActiveBadge isActive={shift.isActive} />
+                  </TableCell>
+                  {canManage ? (
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, shift: shift })}>
+                          <PencilIcon aria-hidden="true" />
+                          Edit
+                        </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setStatusTarget(shift)}>
+                          <PowerIcon aria-hidden="true" />
+                          {shift.isActive ? 'Deactivate' : 'Activate'}
+                        </Button>
+                      </div>
+                    </TableCell>
+                  ) : null}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Pagination meta={shifts.data.meta} onPageChange={setPage} isFetching={shifts.isFetching} />
+        </div>
+      ) : null}
+
+      <ShiftFormDialog
+        open={formState.open}
+        shift={formState.shift}
+        onOpenChange={(open) => {
+          if (!open) {
+            setFormState({ open: false, shift: null })
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={Boolean(statusTarget)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setStatusTarget(null)
+          }
+        }}
+        title={dialogTitle}
+        description={dialogDescription}
+        confirmText={dialogButtonText}
+        destructive={Boolean(statusTarget && statusTarget.isActive)}
+        isWorking={statusState.isLoading}
+        onConfirm={confirmStatus}
+      />
+    </Card>
+  )
+}
+
+const PERIOD_TEXT = { future: 'Upcoming', current: 'Current', ended: 'Ended' }
+const PERIOD_VARIANT = { future: 'accent', current: 'success', ended: 'neutral' }
+
+// The "Roster" tab (organisation = true) or "My Roster" (organisation = false).
+//   onlyEmployeeId  set for the "My roster" tab of HR / Super Admin: only this
+//                   employee's entries are listed (their own)
+//   future entries  -> Edit and Delete
+//   current entries -> Edit only
+//   ended entries   -> no buttons (history)
+function RosterSection({ organisation, canManage, onlyEmployeeId }) {
+  const [page, setPage] = useState(1)
+  const [employeeId, setEmployeeId] = useState('')
+  const [date, setDate] = useState('')
+  // The employee filter: the chosen one, or always the own one on "My roster".
+  let queryEmployeeId = employeeId
+  if (onlyEmployeeId) {
+    queryEmployeeId = onlyEmployeeId
+  }
+  const roster = useListRosterQuery({ page: page, limit: 15, employeeId: queryEmployeeId, date: date })
+  // The employee filter choices (HR / Super Admin only).
+  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
+  const [deleteEntry, deleteState] = useDeleteRosterEntryMutation()
+  const [formState, setFormState] = useState({ open: false, entry: null })
+  const [deleteTarget, setDeleteTarget] = useState(null)
+
+  const filtered = Boolean(employeeId || date)
+
+  function clearFilters() {
+    setEmployeeId('')
+    setDate('')
+    setPage(1)
+  }
+
+  async function confirmDelete() {
+    try {
+      await deleteEntry(deleteTarget.id).unwrap()
+      toast.success('Roster entry deleted')
+      setDeleteTarget(null)
+    } catch (error) {
+      toast.error('Roster entry not deleted', { description: normalizeError(error).message })
+    }
+  }
+
+  // The employee filter options: "All employees" first, then every employee.
+  const employeeOptions = [{ value: '', label: 'All employees' }]
+  if (employees.data) {
+    for (const employee of employees.data.items) {
+      employeeOptions.push({ value: employee.id, label: '#' + employee.employeeCode + ' ' + fullName(employee) })
+    }
+  }
+
+  let emptyTitle = 'No roster entries yet'
+  let emptyText = 'Shifts assigned to you will appear here.'
+  if (organisation) {
+    emptyText = canManage ? 'Assign a shift to an employee for a date range.' : 'Roster entries will appear here.'
+  }
+  if (filtered) {
+    emptyTitle = 'No matching roster entries'
+    emptyText = 'Try another employee or date, or clear the filters.'
+  }
+
+  // The text of the delete confirmation dialog.
+  let deleteDescription = ''
+  if (deleteTarget) {
+    deleteDescription =
+      deleteTarget.shift.name + ' for ' + fullName(deleteTarget.employee) + ', ' + formatDate(deleteTarget.startDate) + ' to ' + formatDate(deleteTarget.endDate) + '.'
+  }
+
+  return (
+    <Card>
+      <ListToolbar showClear={filtered} onClear={clearFilters}>
+        {organisation ? (
+          <FilterSelect
+            id="roster-employee-filter"
+            label="Employee"
+            value={employeeId}
+            onChange={(value) => {
+              setEmployeeId(value)
+              setPage(1)
+            }}
+            options={employeeOptions}
+          />
+        ) : null}
+        <div className="flex items-center gap-2">
+          <label htmlFor="roster-date" className="text-[13px] text-muted-foreground">
+            On date
+          </label>
+          <Input
+            id="roster-date"
+            type="date"
+            value={date}
+            onChange={(event) => {
+              setDate(event.target.value)
+              setPage(1)
+            }}
+            className="w-auto"
+          />
+        </div>
+        {canManage ? (
+          <Button className="sm:ml-auto" onClick={() => setFormState({ open: true, entry: null })}>
+            <CalendarPlusIcon aria-hidden="true" />
+            Assign Shift
+          </Button>
+        ) : null}
+      </ListToolbar>
+
+      {roster.isLoading ? <LoadingRows /> : null}
+      {roster.isError ? <ErrorState error={roster.error} onRetry={roster.refetch} /> : null}
+      {roster.data && roster.data.items.length === 0 ? <EmptyState filtered={filtered} title={emptyTitle} text={emptyText} /> : null}
+      {roster.data && roster.data.items.length > 0 ? (
+        <div aria-busy={roster.isFetching}>
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                {organisation ? <TableHead>Employee</TableHead> : null}
+                <TableHead>Shift</TableHead>
+                <TableHead>Working days</TableHead>
+                <TableHead>From</TableHead>
+                <TableHead>To</TableHead>
+                <TableHead>Period</TableHead>
+                {canManage ? (
+                  <TableHead>
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
+                ) : null}
+              </TableRow>
+            </TableHeader>
+            <TableBody className={roster.isFetching ? 'opacity-60' : undefined}>
+              {roster.data.items.map((entry) => (
+                <TableRow key={entry.id}>
+                  {organisation ? (
+                    <TableCell>
+                      <span className="font-medium">{fullName(entry.employee)}</span>
+                      <span className="block text-xs text-muted-foreground">#{entry.employee ? entry.employee.employeeCode : ''}</span>
+                    </TableCell>
+                  ) : null}
+                  <TableCell>
+                    <span className="font-medium">{entry.shift.name}</span>
+                    <span className="block text-xs text-muted-foreground tabular-nums">{shiftTimeText(entry.shift)}</span>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{workingDaysText(entry.shift.workingDays)}</TableCell>
+                  <TableCell>{formatDate(entry.startDate)}</TableCell>
+                  <TableCell>{formatDate(entry.endDate)}</TableCell>
+                  <TableCell>
+                    <Badge variant={PERIOD_VARIANT[entry.period]}>{PERIOD_TEXT[entry.period]}</Badge>
+                  </TableCell>
+                  {canManage ? (
+                    <TableCell>
+                      <div className="flex justify-end gap-1">
+                        {entry.period !== 'ended' ? (
+                          <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, entry: entry })}>
+                            <PencilIcon aria-hidden="true" />
+                            Edit
+                          </Button>
+                        ) : null}
+                        {entry.period === 'future' ? (
+                          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(entry)}>
+                            <Trash2Icon aria-hidden="true" />
+                            Delete
+                          </Button>
+                        ) : null}
+                      </div>
+                    </TableCell>
+                  ) : null}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          <Pagination meta={roster.data.meta} onPageChange={setPage} isFetching={roster.isFetching} />
+        </div>
+      ) : null}
+
+      <RosterFormDialog
+        open={formState.open}
+        entry={formState.entry}
+        onOpenChange={(open) => {
+          if (!open) {
+            setFormState({ open: false, entry: null })
+          }
+        }}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null)
+          }
+        }}
+        title="Delete this roster entry?"
+        description={deleteDescription}
+        confirmText="Delete"
+        destructive
+        isWorking={deleteState.isLoading}
+        onConfirm={confirmDelete}
+      />
+    </Card>
+  )
+}
+
+export default function ShiftsPage() {
+  const { can, scope } = useSession()
+  const own = useOwnEmployee()
+  const [tab, setTab] = useState('shifts')
+  const canManage = can('shifts:manage')
+
+  // An Employee (or anyone without the shift list): only their own roster.
+  if (scope !== 'all' || !can('shifts:view')) {
+    return (
+      <>
+        <PageHeader title="My Roster" description="Your assigned shifts and their date ranges." />
+        <RosterSection organisation={false} canManage={false} />
+      </>
+    )
+  }
+
+  return (
+    <>
+      <PageHeader title="Shifts" description="Regular shifts, and who works which shift in which date range." />
+      {/* Two buttons switch between the tabs; aria-pressed tells screen readers which one is open. */}
+      <div className="mb-4 flex gap-2">
+        <Button variant={tab === 'shifts' ? 'default' : 'outline'} aria-pressed={tab === 'shifts'} onClick={() => setTab('shifts')}>
+          Shifts
+        </Button>
+        <Button variant={tab === 'roster' ? 'default' : 'outline'} aria-pressed={tab === 'roster'} onClick={() => setTab('roster')}>
+          Roster
+        </Button>
+        {own.employee ? (
+          <Button variant={tab === 'mine' ? 'default' : 'outline'} aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>
+            My roster
+          </Button>
+        ) : null}
+      </div>
+      {tab === 'shifts' ? <ShiftsSection canManage={canManage} /> : null}
+      {tab === 'roster' ? <RosterSection organisation={true} canManage={canManage} /> : null}
+      {tab === 'mine' && own.employee ? <RosterSection organisation={false} canManage={false} onlyEmployeeId={own.employee.id} /> : null}
+    </>
+  )
+}

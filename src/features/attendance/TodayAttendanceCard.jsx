@@ -1,11 +1,11 @@
 import { Loader2Icon, LogInIcon, LogOutIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
-import { AttendanceStatusBadge } from '@/components/StatusBadges'
+import { AttendanceStatusBadge, DayStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { normalizeError } from '@/lib/apiError'
-import { formatDate, formatMinutes, formatTime } from '@/lib/format'
+import { formatDate, formatMinutes, formatTime, shiftTimeText } from '@/lib/format'
 import { useClockInMutation, useClockOutMutation, useGetTodayAttendanceQuery } from './attendanceApi'
 
 function Detail({ label, value }) {
@@ -70,9 +70,14 @@ export function TodayAttendanceCard() {
     workedText = formatMinutes(record.workedMinutes)
   }
 
+  // For a night shift in the morning, the record (and this date) is last night's.
   let dateText = 'Your attendance for today'
   if (today.data) {
     dateText = formatDate(today.data.workDate) + ' (company working day)'
+  }
+  // The shift planned for this record, if there is one.
+  if (record && record.shift) {
+    dateText = dateText + ' · ' + record.shift.name + ' ' + shiftTimeText(record.shift)
   }
 
   let body
@@ -115,7 +120,12 @@ export function TodayAttendanceCard() {
           <CardTitle>Today's attendance</CardTitle>
           <CardDescription>{dateText}</CardDescription>
         </div>
-        {record ? <AttendanceStatusBadge isOpen={record.isOpen} /> : null}
+        {record ? (
+          <div className="flex flex-wrap gap-1">
+            {record.status ? <DayStatusBadge status={record.status} /> : null}
+            <AttendanceStatusBadge record={record} />
+          </div>
+        ) : null}
       </CardHeader>
       <CardContent>{body}</CardContent>
     </Card>

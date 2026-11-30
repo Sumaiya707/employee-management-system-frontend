@@ -52,6 +52,14 @@ export const leaveTypesApi = baseApi.injectEndpoints({
       transformResponse: (response) => response.data.leaveType,
       invalidatesTags: ['LeaveType', 'LeaveBalance'],
     }),
+
+    // DELETE /api/leave-types/:id (Super Admin only)
+    // Works for an active or inactive leave type that no leave request uses;
+    // otherwise the backend answers 409 with the reason.
+    deleteLeaveType: build.mutation({
+      query: (id) => ({ url: '/leave-types/' + id, method: 'DELETE' }),
+      invalidatesTags: ['LeaveType', 'LeaveBalance'],
+    }),
   }),
 })
 
@@ -61,4 +69,5 @@ export const {
   useCreateLeaveTypeMutation,
   useUpdateLeaveTypeMutation,
   useSetLeaveTypeStatusMutation,
+  useDeleteLeaveTypeMutation,
 } = leaveTypesApi

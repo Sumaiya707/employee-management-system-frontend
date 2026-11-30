@@ -26,7 +26,7 @@ function BackLink() {
 
 export default function EmployeeDetailPage() {
   const { id } = useParams()
-  const { can, scope } = useSession()
+  const { can, scope, user, isSuperAdmin } = useSession()
   const employeeQuery = useGetEmployeeQuery(id)
   const [resetPassword] = useResetEmployeePasswordMutation()
   const [resetOpen, setResetOpen] = useState(false)
@@ -62,6 +62,25 @@ export default function EmployeeDetailPage() {
     headerText = headerText + ' · ' + employee.designation.name
   }
 
+  // May the logged-in user edit this person and reset their password here?
+  // The same rules as the backend (services/employee.service.js, assertMayManage):
+  //   - never your own record (use My Profile / change your own password)
+  //   - an HR person only by the Super Admin
+  let isOwnRecord = false
+  if (account && user && account.id === user.id) {
+    isOwnRecord = true
+  }
+  let isHrPerson = false
+  if (account && account.role && account.role.key !== 'employee') {
+    isHrPerson = true
+  }
+  let mayManage = true
+  if (isOwnRecord) {
+    mayManage = false
+  } else if (isHrPerson && !isSuperAdmin) {
+    mayManage = false
+  }
+
   async function submitReset(values) {
     await resetPassword({ id: employee.id, ...values }).unwrap()
     toast.success('Password reset', { description: name + ' must choose a new password at the next login.' })
@@ -75,13 +94,13 @@ export default function EmployeeDetailPage() {
         description={headerText}
         actions={
           <>
-            {can('employees:password') ? (
+            {can('employees:password') && mayManage ? (
               <Button variant="outline" onClick={() => setResetOpen(true)}>
                 <KeyRoundIcon aria-hidden="true" />
                 Reset password
               </Button>
             ) : null}
-            {can('employees:update') ? (
+            {can('employees:update') && mayManage ? (
               <Button asChild>
                 <Link to={'/employees/' + employee.id + '/edit'}>
                   <PencilIcon aria-hidden="true" />
@@ -155,6 +174,8 @@ export default function EmployeeDetailPage() {
                 className="sm:grid-cols-1"
                 items={[
                   { label: 'Login email', value: account.email },
+                  // The login role decides the permissions (changed by the Super Admin on the Edit page).
+                  { label: 'Login role', value: account.role ? account.role.name : '—' },
                   // Read only: it follows the job status (Resigned or Terminated blocks login).
                   { label: 'Login access', value: <ActiveBadge isActive={account.isActive} activeText="Allowed" inactiveText="Blocked" /> },
                   { label: 'Password', value: account.mustChangePassword ? 'Temporary: must be changed at next login' : 'Set by the employee' },

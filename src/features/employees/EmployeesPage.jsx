@@ -118,6 +118,7 @@ export default function EmployeesPage() {
                   <TableHead>Name</TableHead>
                   <TableHead>Department</TableHead>
                   <TableHead>Designation</TableHead>
+                  <TableHead>Role</TableHead>
                   <TableHead>Type</TableHead>
                   <TableHead>Job status</TableHead>
                   <TableHead>Joined</TableHead>
@@ -148,6 +149,8 @@ export default function EmployeesPage() {
                     <TableCell className="text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
                     {/* The position: the designation name ("—" for an older record without one). */}
                     <TableCell>{employee.designation ? employee.designation.name : '—'}</TableCell>
+                    {/* The login role of the linked account: Employee or HR. */}
+                    <TableCell className="text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
                     <TableCell className="text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>
                     <TableCell>
                       {/* currentStatus shows "On leave" automatically during approved leave. */}

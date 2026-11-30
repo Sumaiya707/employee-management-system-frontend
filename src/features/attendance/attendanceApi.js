@@ -30,6 +30,19 @@ export const attendanceApi = baseApi.injectEndpoints({
       providesTags: [{ type: 'Attendance', id: 'LIST' }],
     }),
 
+    // GET /api/attendance/daily?date&page&limit (HR / Super Admin)
+    // → { date, isHoliday, items: one status per employee, meta }
+    getDailyStatus: build.query({
+      query: (params) => '/attendance/daily' + toQueryString(params),
+      transformResponse: (response) => ({
+        date: response.data.date,
+        isHoliday: response.data.isHoliday,
+        items: response.data.employees,
+        meta: response.meta,
+      }),
+      providesTags: [{ type: 'Attendance', id: 'DAILY' }],
+    }),
+
     // PATCH /api/attendance/:id { clockIn?, clockOut?, note } (attendance:manage)
     correctAttendance: build.mutation({
       query: ({ id, changes }) => ({ url: '/attendance/' + id, method: 'PATCH', body: changes }),
@@ -39,5 +52,11 @@ export const attendanceApi = baseApi.injectEndpoints({
   }),
 })
 
-export const { useGetTodayAttendanceQuery, useClockInMutation, useClockOutMutation, useListAttendanceQuery, useCorrectAttendanceMutation } =
-  attendanceApi
+export const {
+  useGetTodayAttendanceQuery,
+  useClockInMutation,
+  useClockOutMutation,
+  useListAttendanceQuery,
+  useGetDailyStatusQuery,
+  useCorrectAttendanceMutation,
+} = attendanceApi

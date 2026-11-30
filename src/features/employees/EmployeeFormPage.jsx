@@ -1,7 +1,10 @@
 // Create (POST /api/employees) or edit (PATCH /api/employees/:id) an employee.
-// Creating also creates the linked Employee login account (rule E1): the
-// account uses the employee email, gets the Employee role and must change the
+// This is the ONE place where every workforce member (Employee or HR) is created:
+// one Save creates the employee record AND its linked login account. The account
+// uses the employee email, gets the chosen login role and must change the
 // temporary password at first login.
+// Only the Super Admin sees the "Login role" choice. For HR it is hidden and the
+// person always gets the Employee role (the backend checks the same rules).
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftIcon, Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
@@ -18,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Input, NativeSelect, Textarea } from '@/components/ui/input'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
+import { useSession } from '@/features/auth/useSession'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { applyFieldErrors, normalizeError } from '@/lib/apiError'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, STATUS_CHOICE_LABELS, fullName, toDateInput } from '@/lib/format'
@@ -34,6 +38,9 @@ import {
   strongPassword,
 } from '@/lib/validation'
 import { useCreateEmployeeMutation, useGetEmployeeQuery, useUpdateEmployeeMutation } from './employeesApi'
+
+// The login roles a person can have (backend: config/roles.js LOGIN_ROLE_KEYS).
+const LOGIN_ROLE_LABELS = { employee: 'Employee', hr: 'HR' }
 
 function choice(labels, message) {
   return z.string().refine((value) => Object.keys(labels).includes(value), message)
@@ -58,6 +65,8 @@ const editSchema = z.object({
   address: addressField,
   dateOfBirth: optionalPastDate,
   emergencyContact: emergencyContactField,
+  // The login role ("employee" or "hr"); the backend checks who may choose it.
+  role: z.string(),
 })
 
 // Create form rules: all edit rules, plus two fields that exist only when
@@ -87,6 +96,7 @@ const EMPTY = {
   address: '',
   dateOfBirth: '',
   emergencyContact: { name: '', phone: '', relationship: '' },
+  role: 'employee',
 }
 
 // The stored job status as a dropdown value. An old stored "on_leave" (from
@@ -108,6 +118,11 @@ function valuesFrom(employee) {
   if (employee.designation) {
     designationId = employee.designation.id
   }
+  // The login role of the linked account ("employee" if it cannot be read).
+  let role = 'employee'
+  if (employee.account && employee.account.role) {
+    role = employee.account.role.key
+  }
   return {
     firstName: employee.firstName,
     lastName: employee.lastName,
@@ -122,6 +137,7 @@ function valuesFrom(employee) {
     address: employee.address || '',
     dateOfBirth: toDateInput(employee.dateOfBirth),
     emergencyContact: { name: contact.name || '', phone: contact.phone || '', relationship: contact.relationship || '' },
+    role: role,
   }
 }
 
@@ -191,6 +207,8 @@ function assignmentHint(listQuery, options, failedText, emptyText) {
 function EmployeeForm({ employee }) {
   const isEdit = Boolean(employee)
   const navigate = useNavigate()
+  // Only the Super Admin may choose the login role (Employee or HR).
+  const { isSuperAdmin } = useSession()
   // Only active departments and designations can be newly assigned.
   const departments = useListDepartmentsQuery({ status: 'active', limit: 100, sort: 'name' })
   const designations = useListDesignationsQuery({ status: 'active', limit: 100, sort: 'name' })
@@ -240,6 +258,7 @@ function EmployeeForm({ employee }) {
     contactRelationship: errorAt(errors, 'emergencyContact.relationship'),
     contactPhone: errorAt(errors, 'emergencyContact.phone'),
     password: errorAt(errors, 'password'),
+    role: errorAt(errors, 'role'),
   }
 
   let currentDepartment = null
@@ -380,11 +399,22 @@ function EmployeeForm({ employee }) {
             </FormField>
           </FormSection>
 
-          {!isEdit ? (
-            <FormSection title="Login account" description="The employee logs in with the email above and must replace this temporary password at first login.">
-              <FormField id="password" label="Temporary password" error={errorText.password} hint={PASSWORD_HINT} required>
-                <PasswordInput autoComplete="new-password" {...fieldA11y('password', errorText.password, PASSWORD_HINT)} {...register('password')} />
-              </FormField>
+          {/* Login account: the role (Super Admin only) and, when creating, the temporary password.
+              When editing, HR sees nothing here: the role cannot be changed by HR. */}
+          {!isEdit || isSuperAdmin ? (
+            <FormSection title="Login account" description="The person logs in with the email above. A temporary password must be replaced at first login.">
+              {isSuperAdmin ? (
+                <FormField id="role" label="Login role" error={errorText.role} hint="HR also keeps their own attendance, leave and roster." required>
+                  <NativeSelect {...fieldA11y('role', errorText.role, true)} {...register('role')}>
+                    <OptionList labels={LOGIN_ROLE_LABELS} />
+                  </NativeSelect>
+                </FormField>
+              ) : null}
+              {!isEdit ? (
+                <FormField id="password" label="Temporary password" error={errorText.password} hint={PASSWORD_HINT} required>
+                  <PasswordInput autoComplete="new-password" {...fieldA11y('password', errorText.password, PASSWORD_HINT)} {...register('password')} />
+                </FormField>
+              ) : null}
             </FormSection>
           ) : null}
         </CardContent>

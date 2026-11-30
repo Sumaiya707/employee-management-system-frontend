@@ -1,6 +1,8 @@
 // Leave types list (GET /api/leave-types). Only the Super Admin can open this
 // page (RequireSuperAdmin in src/routes/router.jsx), so every action is shown.
-import { PencilIcon, PlusIcon, PowerIcon } from 'lucide-react'
+// Delete is shown for every leave type (active or inactive). The backend refuses
+// to delete a leave type that any leave request uses, and that message is shown.
+import { PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -17,7 +19,7 @@ import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
 import { allowanceText, paidText } from '@/lib/format'
 import { LeaveTypeFormDialog } from './LeaveTypeFormDialog'
-import { useListLeaveTypesQuery, useSetLeaveTypeStatusMutation } from './leaveTypesApi'
+import { useDeleteLeaveTypeMutation, useListLeaveTypesQuery, useSetLeaveTypeStatusMutation } from './leaveTypesApi'
 
 const DEFAULTS = { search: '', status: '', sort: 'name' }
 
@@ -27,9 +29,12 @@ export default function LeaveTypesPage() {
   const [searchResetCount, setSearchResetCount] = useState(0)
   const leaveTypes = useListLeaveTypesQuery({ ...params, limit: 15 })
   const [setStatus, statusState] = useSetLeaveTypeStatusMutation()
+  const [deleteLeaveType, deleteState] = useDeleteLeaveTypeMutation()
 
   const [formState, setFormState] = useState({ open: false, leaveType: null })
   const [statusTarget, setStatusTarget] = useState(null)
+  // The leave type waiting for the "Delete permanently?" confirmation, or null.
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const filtered = Boolean(params.search || params.status)
 
@@ -63,6 +68,18 @@ export default function LeaveTypesPage() {
       setStatusTarget(null)
     } catch (error) {
       toast.error('Status not changed', { description: normalizeError(error).message })
+    }
+  }
+
+  // Deletes the chosen leave type. If the backend refuses (for example because a
+  // leave request uses it), its message is shown and nothing is deleted.
+  async function confirmDelete() {
+    try {
+      await deleteLeaveType(deleteTarget.id).unwrap()
+      toast.success('Leave type deleted', { description: deleteTarget.name + ' was deleted permanently.' })
+      setDeleteTarget(null)
+    } catch (error) {
+      toast.error('Leave type not deleted', { description: normalizeError(error).message })
     }
   }
 
@@ -140,6 +157,10 @@ export default function LeaveTypesPage() {
                           <PowerIcon aria-hidden="true" />
                           {leaveType.isActive ? 'Deactivate' : 'Activate'}
                         </Button>
+                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(leaveType)}>
+                          <Trash2Icon aria-hidden="true" />
+                          Delete
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -173,6 +194,20 @@ export default function LeaveTypesPage() {
         destructive={Boolean(statusTarget && statusTarget.isActive)}
         isWorking={statusState.isLoading}
         onConfirm={confirmStatus}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null)
+          }
+        }}
+        title={deleteTarget ? 'Delete ' + deleteTarget.name + ' permanently?' : ''}
+        description="This cannot be undone. A leave type that existing leave requests use cannot be deleted; you can deactivate it instead."
+        confirmText="Delete"
+        destructive
+        isWorking={deleteState.isLoading}
+        onConfirm={confirmDelete}
       />
     </>
   )
