@@ -51,6 +51,43 @@ export const emergencyContactField = z.object({
   relationship: z.string().trim().max(50, 'Relationship must be at most 50 characters'),
 })
 
+// Optional family information (the same rules as the backend; no identity numbers).
+// In the form, the number of children is text: '' means "not given".
+export const familyField = z.object({
+  fatherName: z.string().trim().max(100, "Father's name must be at most 100 characters"),
+  motherName: z.string().trim().max(100, "Mother's name must be at most 100 characters"),
+  spouseName: z.string().trim().max(100, "Spouse's name must be at most 100 characters"),
+  numberOfChildren: z
+    .string()
+    .trim()
+    .regex(/^\d*$/, 'Enter a whole number')
+    .refine((text) => text === '' || Number(text) <= 20, 'Number of children must be at most 20'),
+})
+
+// Family information from the backend -> form values (null children -> '').
+export function familyForForm(family) {
+  const current = family || {}
+  let children = ''
+  if (current.numberOfChildren !== null && current.numberOfChildren !== undefined) {
+    children = String(current.numberOfChildren)
+  }
+  return {
+    fatherName: current.fatherName || '',
+    motherName: current.motherName || '',
+    spouseName: current.spouseName || '',
+    numberOfChildren: children,
+  }
+}
+
+// Form values -> family information for the backend ('' children -> null).
+export function familyForApi(family) {
+  let children = null
+  if (family.numberOfChildren !== '') {
+    children = Number(family.numberOfChildren)
+  }
+  return { ...family, numberOfChildren: children }
+}
+
 function isRealDate(text) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false
   const date = new Date(text + 'T00:00:00.000Z')

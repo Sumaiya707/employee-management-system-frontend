@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { useSession } from '@/features/auth/useSession'
+import { EmployeeDocumentsCard } from '@/features/employees/EmployeeDocumentsCard'
 import { normalizeError } from '@/lib/apiError'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
 import { ContactForm } from './ContactForm'
@@ -71,7 +72,7 @@ function PhotoUploadButton({ hasPhoto }) {
 }
 
 export default function ProfilePage() {
-  const { can } = useSession()
+  const { can, scope } = useSession()
   const profile = useGetProfileQuery()
 
   // While loading, or if loading failed, show the page title and, below it,
@@ -86,7 +87,7 @@ export default function ProfilePage() {
 
     return (
       <>
-        <PageHeader title="My Profile" />
+        <PageHeader title="My Personnel Information" />
         {stateContent}
       </>
     )
@@ -97,7 +98,7 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHeader title="My Profile" description="Your account and the employee information held about you." />
+      <PageHeader title="My Personnel Information" description="Your account, your employee record and your documents. Complete or update your information at any time." />
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="flex flex-col gap-6 xl:col-span-2">
           <Card>
@@ -147,8 +148,8 @@ export default function ProfilePage() {
             <Card>
               <CardHeader>
                 <div>
-                  <CardTitle>Contact details</CardTitle>
-                  <CardDescription>{can('profile:update') ? 'You can update these yourself.' : 'Your contact information on file.'}</CardDescription>
+                  <CardTitle>Personal information</CardTitle>
+                  <CardDescription>{can('profile:update') ? 'You can complete or update these yourself at any time. All are optional except the phone.' : 'Your personal information on file.'}</CardDescription>
                 </div>
               </CardHeader>
               <CardContent>
@@ -158,7 +159,8 @@ export default function ProfilePage() {
                   <DetailList
                     items={[
                       { label: 'Phone', value: employee.phone },
-                      { label: 'Address', value: employee.address, wide: true },
+                      { label: 'Present address', value: employee.address, wide: true },
+                      { label: 'Permanent address', value: employee.permanentAddress, wide: true },
                       { label: 'Emergency contact', value: [contact.name, contact.relationship, contact.phone].filter(Boolean).join(' · ') },
                     ]}
                   />
@@ -166,6 +168,10 @@ export default function ProfilePage() {
               </CardContent>
             </Card>
           ) : null}
+
+          {/* Your documents (CV, certificates, employment documents): view and upload.
+              Only HR and the Super Admin can delete documents. */}
+          {employee ? <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} /> : null}
         </div>
 
         <div className="flex flex-col gap-6">

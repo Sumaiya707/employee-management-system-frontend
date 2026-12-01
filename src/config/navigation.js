@@ -26,7 +26,7 @@ export const NAV_SECTIONS = [
     title: 'Overview',
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboardIcon, permission: 'dashboard:view' },
-      { to: '/profile', label: 'My Profile', icon: IdCardIcon, permission: 'profile:view' },
+      { to: '/profile', label: 'My Personnel Information', icon: IdCardIcon, permission: 'profile:view' },
       // Everyone: Employees read live announcements; HR and Super Admin also manage them.
       { to: '/announcements', label: 'Announcements', icon: MegaphoneIcon, permission: 'dashboard:view' },
     ],
@@ -34,7 +34,8 @@ export const NAV_SECTIONS = [
   {
     title: 'Workplace',
     items: [
-      { to: '/employees', label: 'Employees', icon: UsersIcon, permission: 'employees:view' },
+      // Employee Records: every employee's record, personal information and documents (HR, Super Admin).
+      { to: '/employees', label: 'Employee Records', icon: UsersIcon, permission: 'employees:view' },
       // Labels change with the data scope: "self" users only see their own records.
       { to: '/attendance', label: 'Attendance', selfLabel: 'My Attendance', icon: CalendarClockIcon, permission: 'attendance:view' },
       { to: '/leave', label: 'Leave Requests', selfLabel: 'My Leave', icon: CalendarDaysIcon, permission: 'leave:view' },

@@ -31,6 +31,9 @@ import {
   addressField,
   emailField,
   emergencyContactField,
+  familyField,
+  familyForApi,
+  familyForForm,
   nameField,
   optionalPastDate,
   requiredDate,
@@ -63,8 +66,10 @@ const editSchema = z.object({
   employmentStatus: choice(STATUS_CHOICE_LABELS, 'Select a job status'),
   joiningDate: requiredDate('Joining date'),
   address: addressField,
+  permanentAddress: addressField,
   dateOfBirth: optionalPastDate,
   emergencyContact: emergencyContactField,
+  family: familyField,
   // The login role ("employee" or "hr"); the backend checks who may choose it.
   role: z.string(),
 })
@@ -94,8 +99,10 @@ const EMPTY = {
   employmentStatus: 'active',
   joiningDate: '',
   address: '',
+  permanentAddress: '',
   dateOfBirth: '',
   emergencyContact: { name: '', phone: '', relationship: '' },
+  family: { fatherName: '', motherName: '', spouseName: '', numberOfChildren: '' },
   role: 'employee',
 }
 
@@ -135,8 +142,10 @@ function valuesFrom(employee) {
     employmentStatus: statusChoiceFrom(employee.employmentStatus),
     joiningDate: toDateInput(employee.joiningDate),
     address: employee.address || '',
+    permanentAddress: employee.permanentAddress || '',
     dateOfBirth: toDateInput(employee.dateOfBirth),
     emergencyContact: { name: contact.name || '', phone: contact.phone || '', relationship: contact.relationship || '' },
+    family: familyForForm(employee.family),
     role: role,
   }
 }
@@ -254,6 +263,11 @@ function EmployeeForm({ employee }) {
     email: errorAt(errors, 'email'),
     phone: errorAt(errors, 'phone'),
     address: errorAt(errors, 'address'),
+    permanentAddress: errorAt(errors, 'permanentAddress'),
+    fatherName: errorAt(errors, 'family.fatherName'),
+    motherName: errorAt(errors, 'family.motherName'),
+    spouseName: errorAt(errors, 'family.spouseName'),
+    numberOfChildren: errorAt(errors, 'family.numberOfChildren'),
     contactName: errorAt(errors, 'emergencyContact.name'),
     contactRelationship: errorAt(errors, 'emergencyContact.relationship'),
     contactPhone: errorAt(errors, 'emergencyContact.phone'),
@@ -285,6 +299,8 @@ function EmployeeForm({ employee }) {
         // An empty department choice removes it (null). The designation can never
         // be empty here: the form rules above require one.
         if ('department' in changes && changes.department === '') changes.department = null
+        // The whole family block is sent when any part of it changed.
+        if ('family' in changes) changes.family = familyForApi(values.family)
         if (Object.keys(changes).length === 0) {
           navigate('/employees/' + employee.id)
           return
@@ -296,6 +312,7 @@ function EmployeeForm({ employee }) {
         const body = { ...values }
         if (body.dateOfBirth === '') delete body.dateOfBirth
         if (body.department === '') body.department = null
+        body.family = familyForApi(body.family)
         const created = await createEmployee(body).unwrap()
         toast.success('Employee created', { description: 'Login account ' + created.email + ' must change the temporary password at first login.' })
         navigate('/employees/' + created.id)
@@ -385,8 +402,11 @@ function EmployeeForm({ employee }) {
             <FormField id="phone" label="Phone" error={errorText.phone} required>
               <Input type="tel" {...fieldA11y('phone', errorText.phone)} {...register('phone')} />
             </FormField>
-            <FormField id="address" label="Address" error={errorText.address} className="sm:col-span-2">
+            <FormField id="address" label="Present address" error={errorText.address}>
               <Textarea rows={2} {...fieldA11y('address', errorText.address)} {...register('address')} />
+            </FormField>
+            <FormField id="permanentAddress" label="Permanent address" error={errorText.permanentAddress}>
+              <Textarea rows={2} {...fieldA11y('permanentAddress', errorText.permanentAddress)} {...register('permanentAddress')} />
             </FormField>
             <FormField id="ec-name" label="Emergency contact name" error={errorText.contactName}>
               <Input {...fieldA11y('ec-name', errorText.contactName)} {...register('emergencyContact.name')} />
@@ -396,6 +416,21 @@ function EmployeeForm({ employee }) {
             </FormField>
             <FormField id="ec-phone" label="Emergency contact phone" error={errorText.contactPhone}>
               <Input type="tel" {...fieldA11y('ec-phone', errorText.contactPhone)} {...register('emergencyContact.phone')} />
+            </FormField>
+          </FormSection>
+
+          <FormSection title="Family" description="Optional. The employee can also fill this in on My Personnel Information.">
+            <FormField id="family-father" label="Father's name" error={errorText.fatherName}>
+              <Input {...fieldA11y('family-father', errorText.fatherName)} {...register('family.fatherName')} />
+            </FormField>
+            <FormField id="family-mother" label="Mother's name" error={errorText.motherName}>
+              <Input {...fieldA11y('family-mother', errorText.motherName)} {...register('family.motherName')} />
+            </FormField>
+            <FormField id="family-spouse" label="Spouse's name" error={errorText.spouseName}>
+              <Input {...fieldA11y('family-spouse', errorText.spouseName)} {...register('family.spouseName')} />
+            </FormField>
+            <FormField id="family-children" label="Number of children" error={errorText.numberOfChildren}>
+              <Input inputMode="numeric" {...fieldA11y('family-children', errorText.numberOfChildren)} {...register('family.numberOfChildren')} />
             </FormField>
           </FormSection>
 

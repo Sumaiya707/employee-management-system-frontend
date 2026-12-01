@@ -40,6 +40,33 @@ export const employeesApi = baseApi.injectEndpoints({
       }),
       invalidatesTags: (result, error, { id }) => [{ type: 'Employee', id: id }],
     }),
+
+    // ---- Employee documents (CV, certificates, employment documents) ----
+    // HR and Super Admin: any employee; Employees: their own record (the backend decides).
+
+    // GET /api/employees/:id/documents -> the list (without the files)
+    listEmployeeDocuments: build.query({
+      query: (employeeId) => '/employees/' + employeeId + '/documents',
+      transformResponse: (response) => response.data.documents,
+      providesTags: (result, error, employeeId) => [{ type: 'EmployeeDocument', id: employeeId }],
+    }),
+
+    // POST /api/employees/:id/documents?category=&fileName= — the body is the file itself.
+    uploadEmployeeDocument: build.mutation({
+      query: ({ employeeId, category, file }) => ({
+        url: '/employees/' + employeeId + '/documents?category=' + category + '&fileName=' + encodeURIComponent(file.name),
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': file.type },
+      }),
+      invalidatesTags: (result, error, { employeeId }) => [{ type: 'EmployeeDocument', id: employeeId }],
+    }),
+
+    // DELETE /api/employees/:id/documents/:documentId (HR and Super Admin only)
+    deleteEmployeeDocument: build.mutation({
+      query: ({ employeeId, documentId }) => ({ url: '/employees/' + employeeId + '/documents/' + documentId, method: 'DELETE' }),
+      invalidatesTags: (result, error, { employeeId }) => [{ type: 'EmployeeDocument', id: employeeId }],
+    }),
   }),
 })
 
@@ -49,4 +76,7 @@ export const {
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
   useResetEmployeePasswordMutation,
+  useListEmployeeDocumentsQuery,
+  useUploadEmployeeDocumentMutation,
+  useDeleteEmployeeDocumentMutation,
 } = employeesApi

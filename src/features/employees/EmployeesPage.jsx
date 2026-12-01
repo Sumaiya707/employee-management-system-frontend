@@ -68,7 +68,7 @@ export default function EmployeesPage() {
   return (
     <>
       <PageHeader
-        title="Employees"
+        title="Employee Records"
         description="Employee records and their linked login accounts."
         actions={
           <div className="flex flex-wrap items-center gap-2">

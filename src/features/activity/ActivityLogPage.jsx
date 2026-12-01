@@ -24,7 +24,11 @@ const MODULES = [
   { value: 'auth', label: 'Auth', actions: ['auth.login', 'auth.login_failed', 'auth.login_blocked', 'auth.logout', 'auth.password_change'] },
   { value: 'departments', label: 'Departments', actions: ['department.create', 'department.update', 'department.activate', 'department.deactivate'] },
   { value: 'designations', label: 'Designations', actions: ['designation.create', 'designation.update', 'designation.activate', 'designation.deactivate'] },
-  { value: 'employees', label: 'Employees', actions: ['employee.create', 'employee.update', 'employee.password_reset'] },
+  {
+    value: 'employees',
+    label: 'Employees',
+    actions: ['employee.create', 'employee.update', 'employee.password_reset', 'employee_document.upload', 'employee_document.delete'],
+  },
   {
     value: 'leave',
     label: 'Leave',

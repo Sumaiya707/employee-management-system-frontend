@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useSession } from '@/features/auth/useSession'
 import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, assignmentName, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
+import { EmployeeDocumentsCard } from './EmployeeDocumentsCard'
 import { useGetEmployeeQuery, useResetEmployeePasswordMutation } from './employeesApi'
 
 function BackLink() {
@@ -55,6 +56,8 @@ export default function EmployeeDetailPage() {
   const employee = employeeQuery.data
   const account = employee.account
   const contact = employee.emergencyContact || {}
+  // Optional family information (older records have none).
+  const family = employee.family || {}
   const name = fullName(employee)
   // The header line under the name: "#01 · Software Engineer" (the designation is
   // the position). An older record without a designation shows only "#01".
@@ -159,13 +162,20 @@ export default function EmployeeDetailPage() {
                   { label: 'Phone', value: employee.phone },
                   { label: 'Gender', value: labelFor(GENDER_LABELS, employee.gender) },
                   { label: 'Date of birth', value: employee.dateOfBirth ? formatDate(employee.dateOfBirth) : null },
-                  { label: 'Address', value: employee.address, wide: true },
+                  { label: 'Present address', value: employee.address, wide: true },
+                  { label: 'Permanent address', value: employee.permanentAddress, wide: true },
                   { label: 'Emergency contact', value: contact.name ? contact.name + (contact.relationship ? ' (' + contact.relationship + ')' : '') : null },
                   { label: 'Emergency phone', value: contact.phone },
+                  { label: "Father's name", value: family.fatherName },
+                  { label: "Mother's name", value: family.motherName },
+                  { label: "Spouse's name", value: family.spouseName },
+                  { label: 'Number of children', value: family.numberOfChildren === null || family.numberOfChildren === undefined ? null : String(family.numberOfChildren) },
                 ]}
               />
             </CardContent>
           </Card>
+          {/* Documents: HR and Super Admin may view, upload and delete for every employee. */}
+          <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} />
           {/* The employee's leave balance, for users who can see everyone's leave (HR, Super Admin). */}
           {can('leave:view') && scope === 'all' ? <LeaveBalanceTable employeeId={employee.id} showExport /> : null}
         </div>
