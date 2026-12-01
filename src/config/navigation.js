@@ -3,7 +3,7 @@
 // and the route itself is guarded with the same key (src/routes/router.jsx).
 //
 // Only implemented pages are listed. Backend permissions without an API yet
-// (reports, activity log list) have no page.
+// (reports) have no page.
 import {
   BriefcaseBusinessIcon,
   Building2Icon,
@@ -11,6 +11,7 @@ import {
   CalendarCogIcon,
   CalendarDaysIcon,
   Clock3Icon,
+  HistoryIcon,
   IdCardIcon,
   ListChecksIcon,
   LayoutDashboardIcon,
@@ -59,6 +60,8 @@ export const NAV_SECTIONS = [
       // There is no User Accounts page: every workforce member (Employee or HR) and
       // their login account is created and managed on the Employees page.
       { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheckIcon, permission: 'roles:view' },
+      // Super Admin always; HR only after the Super Admin gives the HR role activity:view.
+      { to: '/activity', label: 'Activity Log', icon: HistoryIcon, permission: 'activity:view' },
     ],
   },
 ]

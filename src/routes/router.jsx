@@ -7,6 +7,7 @@ import LoginPage from '@/pages/LoginPage'
 import { NoAccessPage, NotFoundPage } from '@/pages/StatusPages'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import {
+  ActivityLogPage,
   AttendancePage,
   DashboardPage,
   DepartmentsPage,
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
               { path: 'roles', element: guarded('roles:view', <RolesPage />) },
               { path: 'roles/new', element: guarded('roles:manage', <RoleFormPage />) },
               { path: 'roles/:id', element: guarded('roles:view', <RoleFormPage />) },
+              { path: 'activity', element: guarded('activity:view', <ActivityLogPage />) },
               { path: 'no-access', element: <NoAccessPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
