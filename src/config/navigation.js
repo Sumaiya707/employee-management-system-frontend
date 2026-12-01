@@ -10,6 +10,7 @@ import {
   CalendarClockIcon,
   CalendarCogIcon,
   CalendarDaysIcon,
+  CalendarHeartIcon,
   Clock3Icon,
   HistoryIcon,
   IdCardIcon,
@@ -37,6 +38,8 @@ export const NAV_SECTIONS = [
       // Labels change with the data scope: "self" users only see their own records.
       { to: '/attendance', label: 'Attendance', selfLabel: 'My Attendance', icon: CalendarClockIcon, permission: 'attendance:view' },
       { to: '/leave', label: 'Leave Requests', selfLabel: 'My Leave', icon: CalendarDaysIcon, permission: 'leave:view' },
+      // Read-only view of the Work Calendar holidays (the same permission that reads it).
+      { to: '/holidays', label: 'Holiday Calendar', icon: CalendarHeartIcon, permission: 'leave:request' },
       // HR / Super Admin: shifts and the roster; Employees: their own roster.
       { to: '/shifts', label: 'Shifts', selfLabel: 'My Roster', icon: Clock3Icon, permission: 'roster:view' },
     ],
