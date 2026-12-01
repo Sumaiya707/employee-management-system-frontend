@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2Icon } from 'lucide-react'
-import { useState } from 'react'
+import { Loader2Icon, PaperclipIcon, XIcon } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -15,7 +15,8 @@ import { applyFieldErrors, normalizeError } from '@/lib/apiError'
 import { allowanceText, balanceText, countDays, countWorkingDays, paidText } from '@/lib/format'
 import { fieldA11y } from '@/lib/form'
 import { requiredDate } from '@/lib/validation'
-import { useGetLeaveBalancesQuery, useSubmitLeaveMutation } from './leaveApi'
+import { useAddLeaveDocumentMutation, useGetLeaveBalancesQuery, useSubmitLeaveMutation } from './leaveApi'
+import { DOCUMENT_ACCEPT, MAX_DOCUMENTS, documentProblem, fileSizeText } from './leaveDocuments'
 
 // Same rules as the backend's createLeaveSchema (the backend also checks the
 // 60-day limit, the allowed date window, the leave type and overlaps).
@@ -34,6 +35,12 @@ const schema = z
 
 function RequestForm({ onDone, onCancel }) {
   const [submitLeave] = useSubmitLeaveMutation()
+  const [addLeaveDocument] = useAddLeaveDocumentMutation()
+  // The supporting documents chosen so far (at most 2), sent after the request is saved.
+  const [files, setFiles] = useState([])
+  const [fileError, setFileError] = useState(null)
+  // The hidden file picker; the "Attach document" button opens it.
+  const fileInputRef = useRef(null)
   // The active leave types and the work calendar, both from the backend.
   const leaveTypes = useListActiveLeaveTypesQuery()
   const calendar = useGetWorkCalendarQuery()
@@ -144,17 +151,67 @@ function RequestForm({ onDone, onCancel }) {
     }
   }
 
+  // Adds the files chosen in the file picker to the list (checked first).
+  function handleFilesChosen(event) {
+    const chosen = Array.from(event.target.files)
+    // Empty the picker, so choosing the same file again also works.
+    event.target.value = ''
+    setFileError(null)
+
+    const list = files.slice()
+    for (const file of chosen) {
+      const problem = documentProblem(file)
+      if (problem) {
+        setFileError(problem)
+      } else if (list.length >= MAX_DOCUMENTS) {
+        setFileError('You can attach at most ' + MAX_DOCUMENTS + ' documents.')
+      } else {
+        list.push(file)
+      }
+    }
+    setFiles(list)
+  }
+
+  // Removes one chosen file (before submitting).
+  function removeFile(index) {
+    const list = files.slice()
+    list.splice(index, 1)
+    setFiles(list)
+    setFileError(null)
+  }
+
+  // One Submit for everything: first the leave request is saved (the existing
+  // POST /api/leaves), then each chosen document is uploaded to it.
   async function onSubmit(values) {
     setFormError(null)
+    let leave
     try {
-      await submitLeave({ ...values, reason: values.reason.trim() }).unwrap()
-      toast.success('Leave request submitted', { description: 'It is now waiting for review.' })
-      onDone()
+      leave = await submitLeave({ ...values, reason: values.reason.trim() }).unwrap()
     } catch (error) {
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['leaveType', 'startDate', 'endDate', 'reason'])
       if (!shown) setFormError(problem.message)
+      return
     }
+
+    // The request is saved. A document that fails does not undo it: the employee
+    // can attach it again from the request details while it is pending.
+    const failed = []
+    for (const file of files) {
+      try {
+        await addLeaveDocument({ leaveId: leave.id, file: file }).unwrap()
+      } catch (error) {
+        failed.push(file.name + ' (' + normalizeError(error).message + ')')
+      }
+    }
+    if (failed.length > 0) {
+      toast.warning('Leave request submitted, but a document was not uploaded', {
+        description: failed.join('; ') + '. You can attach it from the request details.',
+      })
+    } else {
+      toast.success('Leave request submitted', { description: 'It is now waiting for review.' })
+    }
+    onDone()
   }
 
   // The list has loaded, but the Super Admin has not created any active leave type yet.
@@ -212,6 +269,37 @@ function RequestForm({ onDone, onCancel }) {
         <FormField id="reason" label="Reason" error={errors.reason && errors.reason.message} required>
           <Textarea rows={3} maxLength={500} {...fieldA11y('reason', errors.reason)} {...register('reason')} />
         </FormField>
+
+        {/* Optional supporting documents (for example a medical certificate). */}
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium">Supporting documents (optional)</p>
+              <p className="text-xs text-muted-foreground">PDF, JPG or PNG, at most 5 MB each, up to {MAX_DOCUMENTS} documents.</p>
+            </div>
+            <input ref={fileInputRef} type="file" multiple accept={DOCUMENT_ACCEPT} className="hidden" onChange={handleFilesChosen} />
+            <Button variant="outline" size="sm" disabled={files.length >= MAX_DOCUMENTS || isSubmitting} onClick={() => fileInputRef.current.click()}>
+              <PaperclipIcon aria-hidden="true" />
+              Attach document
+            </Button>
+          </div>
+          {fileError ? <p className="text-xs text-danger">{fileError}</p> : null}
+          {files.length > 0 ? (
+            <ul className="flex flex-col gap-1.5">
+              {files.map((file, index) => (
+                <li key={file.name + index} className="flex items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-sm">
+                  <span className="min-w-0 truncate">{file.name}</span>
+                  <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+                    {fileSizeText(file.size)}
+                    <Button variant="ghost" size="icon-sm" onClick={() => removeFile(index)} disabled={isSubmitting} aria-label={'Remove ' + file.name}>
+                      <XIcon aria-hidden="true" />
+                    </Button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </DialogBody>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>

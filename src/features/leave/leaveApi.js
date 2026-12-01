@@ -43,7 +43,41 @@ export const leaveApi = baseApi.injectEndpoints({
       transformResponse: (response) => response.data.leave,
       invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard'],
     }),
+
+    // Supporting documents (own pending request, at most 2). The body is the file
+    // itself, with its type as Content-Type; its name goes in the address.
+    // POST /api/leaves/:id/documents?fileName=
+    addLeaveDocument: build.mutation({
+      query: ({ leaveId, file }) => ({
+        url: '/leaves/' + leaveId + '/documents?fileName=' + encodeURIComponent(file.name),
+        method: 'POST',
+        body: file,
+        headers: { 'Content-Type': file.type },
+      }),
+      transformResponse: (response) => response.data.leave,
+      invalidatesTags: ['Leave'],
+    }),
+
+    // PUT /api/leaves/:id/documents/:documentId?fileName= (replace one document)
+    replaceLeaveDocument: build.mutation({
+      query: ({ leaveId, documentId, file }) => ({
+        url: '/leaves/' + leaveId + '/documents/' + documentId + '?fileName=' + encodeURIComponent(file.name),
+        method: 'PUT',
+        body: file,
+        headers: { 'Content-Type': file.type },
+      }),
+      transformResponse: (response) => response.data.leave,
+      invalidatesTags: ['Leave'],
+    }),
   }),
 })
 
-export const { useListLeavesQuery, useGetLeaveBalancesQuery, useSubmitLeaveMutation, useCancelLeaveMutation, useReviewLeaveMutation } = leaveApi
+export const {
+  useListLeavesQuery,
+  useGetLeaveBalancesQuery,
+  useSubmitLeaveMutation,
+  useCancelLeaveMutation,
+  useReviewLeaveMutation,
+  useAddLeaveDocumentMutation,
+  useReplaceLeaveDocumentMutation,
+} = leaveApi

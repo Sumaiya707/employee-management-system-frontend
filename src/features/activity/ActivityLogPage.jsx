@@ -33,6 +33,7 @@ const MODULES = [
       'leave.cancel',
       'leave.approve',
       'leave.reject',
+      'leave.document_upload',
       'leave_type.create',
       'leave_type.update',
       'leave_type.activate',

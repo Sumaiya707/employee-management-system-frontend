@@ -1,5 +1,5 @@
-import { CheckIcon, Loader2Icon, XIcon } from 'lucide-react'
-import { useState } from 'react'
+import { CheckIcon, DownloadIcon, EyeIcon, FileTextIcon, Loader2Icon, PaperclipIcon, RefreshCwIcon, XIcon } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { DetailList } from '@/components/DetailList'
 import { FormField } from '@/components/FormField'
@@ -9,8 +9,132 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/input'
 import { normalizeError } from '@/lib/apiError'
+import { downloadReport, viewFile } from '@/lib/download'
 import { balanceText, formatDate, formatDateTime, fullName, paidText } from '@/lib/format'
-import { useCancelLeaveMutation, useGetLeaveBalancesQuery, useReviewLeaveMutation } from './leaveApi'
+import {
+  useAddLeaveDocumentMutation,
+  useCancelLeaveMutation,
+  useGetLeaveBalancesQuery,
+  useReplaceLeaveDocumentMutation,
+  useReviewLeaveMutation,
+} from './leaveApi'
+import { DOCUMENT_ACCEPT, MAX_DOCUMENTS, documentProblem, fileSizeText } from './leaveDocuments'
+
+// The supporting documents of a request: View and Download for everyone who may
+// see the request. canChange (the owner, while the request is pending) also shows
+// Replace for each document and "Add document" while there are fewer than 2.
+function DocumentsSection({ leave, canChange }) {
+  const [addDocument, addState] = useAddLeaveDocumentMutation()
+  const [replaceDocument, replaceState] = useReplaceLeaveDocumentMutation()
+  // One hidden file picker, used for both adding and replacing.
+  const fileInputRef = useRef(null)
+  // Which document the picker replaces (null = the picker adds a new document).
+  const [replacingId, setReplacingId] = useState(null)
+  const busy = addState.isLoading || replaceState.isLoading
+  // The documents' summary (older requests have none).
+  const attachments = leave.attachments || []
+
+  function openPicker(documentId) {
+    setReplacingId(documentId)
+    fileInputRef.current.click()
+  }
+
+  async function handleFileChosen(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) {
+      return
+    }
+    const problem = documentProblem(file)
+    if (problem) {
+      toast.error('Document not uploaded', { description: problem })
+      return
+    }
+    try {
+      if (replacingId) {
+        await replaceDocument({ leaveId: leave.id, documentId: replacingId, file: file }).unwrap()
+        toast.success('Document replaced')
+      } else {
+        await addDocument({ leaveId: leave.id, file: file }).unwrap()
+        toast.success('Document uploaded')
+      }
+    } catch (error) {
+      toast.error('Document not uploaded', { description: normalizeError(error).message })
+    }
+  }
+
+  // The address of one document; the backend checks who may see it.
+  function documentPath(attachment) {
+    return '/leaves/' + leave.id + '/documents/' + attachment.id
+  }
+
+  async function view(attachment) {
+    try {
+      await viewFile(documentPath(attachment))
+    } catch (error) {
+      toast.error('Document not opened', { description: error.message })
+    }
+  }
+
+  async function download(attachment) {
+    try {
+      await downloadReport(documentPath(attachment), { download: '1' }, attachment.fileName)
+    } catch (error) {
+      toast.error('Document not downloaded', { description: error.message })
+    }
+  }
+
+  // Nothing to show: no documents, and the user cannot add one.
+  if (attachments.length === 0 && !canChange) {
+    return null
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="text-sm font-medium">Supporting documents</p>
+      {attachments.length === 0 ? <p className="text-sm text-muted-foreground">No documents attached.</p> : null}
+      <ul className="flex flex-col gap-1.5">
+        {attachments.map((attachment) => (
+          <li key={attachment.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm">
+            <span className="flex min-w-0 items-center gap-2">
+              <FileTextIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <span className="min-w-0 truncate">{attachment.fileName}</span>
+              <span className="shrink-0 text-xs text-muted-foreground">{fileSizeText(attachment.size)}</span>
+            </span>
+            <span className="flex gap-1">
+              <Button variant="ghost" size="sm" onClick={() => view(attachment)}>
+                <EyeIcon aria-hidden="true" />
+                View
+              </Button>
+              <Button variant="ghost" size="sm" onClick={() => download(attachment)}>
+                <DownloadIcon aria-hidden="true" />
+                Download
+              </Button>
+              {canChange ? (
+                <Button variant="ghost" size="sm" disabled={busy} onClick={() => openPicker(attachment.id)}>
+                  <RefreshCwIcon aria-hidden="true" />
+                  Replace
+                </Button>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {canChange ? (
+        <>
+          <input ref={fileInputRef} type="file" accept={DOCUMENT_ACCEPT} className="hidden" onChange={handleFileChosen} />
+          {attachments.length < MAX_DOCUMENTS ? (
+            <Button variant="outline" size="sm" className="self-start" disabled={busy} onClick={() => openPicker(null)}>
+              {busy ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <PaperclipIcon aria-hidden="true" />}
+              Add document
+            </Button>
+          ) : null}
+          <p className="text-xs text-muted-foreground">PDF, JPG or PNG, at most 5 MB each, up to {MAX_DOCUMENTS} documents. Locked once the request is decided.</p>
+        </>
+      ) : null}
+    </div>
+  )
+}
 
 // One leave request with the actions the user may take on it:
 //   canReview  approve / reject (leave:approve, organisation scope, not own)
@@ -153,6 +277,8 @@ function Details({ leave, canReview, canCancel, onClose }) {
       <DialogBody className="flex flex-col gap-5">
         {actionError ? <Alert variant="danger">{actionError}</Alert> : null}
         <DetailList items={detailItems} />
+        {/* Documents can be changed only by the owner (canCancel) while the request is pending. */}
+        <DocumentsSection leave={leave} canChange={showCancel} />
         {balanceLine ? <p className="text-[13px] text-muted-foreground">{balanceLine}</p> : null}
         {balanceMissing ? <p className="text-[13px] text-muted-foreground">Balance not shown: this leave type is inactive or no longer exists.</p> : null}
         {approveProblem ? <Alert variant="danger">{approveProblem}</Alert> : null}
