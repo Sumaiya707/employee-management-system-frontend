@@ -1,6 +1,7 @@
 import { ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
@@ -28,7 +29,7 @@ const SORT_OPTIONS = [
 ]
 
 export default function EmployeesPage() {
-  const { can } = useSession()
+  const { can, scope } = useSession()
   const navigate = useNavigate()
   const { params, setParam, clear } = useListParams(DEFAULTS)
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
@@ -70,14 +71,18 @@ export default function EmployeesPage() {
         title="Employees"
         description="Employee records and their linked login accounts."
         actions={
-          can('employees:create') ? (
-            <Button asChild>
-              <Link to="/employees/new">
-                <PlusIcon aria-hidden="true" />
-                New employee
-              </Link>
-            </Button>
-          ) : null
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Employee Directory export: HR and Super Admin only (the backend refuses everyone else). */}
+            {scope === 'all' ? <ExportButtons path="/employees/export" params={params} fileName="employee-directory" /> : null}
+            {can('employees:create') ? (
+              <Button asChild>
+                <Link to="/employees/new">
+                  <PlusIcon aria-hidden="true" />
+                  New employee
+                </Link>
+              </Button>
+            ) : null}
+          </div>
         }
       />
       <Card>

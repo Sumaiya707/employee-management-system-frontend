@@ -1,5 +1,6 @@
 import { PencilIcon } from 'lucide-react'
 import { useState } from 'react'
+import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
@@ -181,6 +182,13 @@ export default function AttendancePage() {
               { value: 'workDate', label: 'Oldest first' },
             ]}
             className="sm:ml-auto"
+          />
+          {/* Attendance Report: the same filters as the list (the backend keeps Employees to their own records). */}
+          <ExportButtons
+            path="/attendance/export"
+            params={{ ...params, employeeId: employeeIdFilter, departmentId: departmentIdFilter }}
+            fileName="attendance-report"
+            disabled={rangeInvalid}
           />
         </ListToolbar>
 

@@ -41,6 +41,7 @@ const MODULES = [
     ],
   },
   { value: 'profile', label: 'Profile', actions: ['profile.update'] },
+  { value: 'reports', label: 'Reports', actions: ['report.export'] },
   { value: 'roles', label: 'Roles', actions: ['role.create', 'role.update', 'role.activate', 'role.deactivate', 'user.permissions_update'] },
   {
     value: 'shifts',

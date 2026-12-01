@@ -1,11 +1,13 @@
 // The leave balance table (GET /api/leaves/balances). It is used on the My Leave
 // page (your own balance) and on the Employee details page (HR / Super Admin).
 //   employeeId  the employee to show; leave it out for your own balance
+//   showExport  show the CSV / PDF buttons (Leave Balance Report of this table)
 //
 // For every active leave type: Allowance, Used (approved), Pending and Remaining.
 // Remaining = Allowance - Used - Pending, because pending requests reserve their
 // days until HR approves or rejects them. All numbers are working days.
 import { useState } from 'react'
+import { ExportButtons } from '@/components/ExportButtons'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/input'
@@ -41,7 +43,7 @@ function remainingClass(row) {
   return 'font-medium tabular-nums'
 }
 
-export function LeaveBalanceTable({ employeeId }) {
+export function LeaveBalanceTable({ employeeId, showExport = false }) {
   // The dropdown offers last year, this year and next year; this year is chosen first.
   const thisYear = new Date().getFullYear()
   const [year, setYear] = useState(thisYear)
@@ -102,11 +104,17 @@ export function LeaveBalanceTable({ employeeId }) {
             Working days. Pending requests reserve their days until they are approved or rejected. "Once per employment" counts all years together.
           </CardDescription>
         </div>
-        <NativeSelect aria-label="Year" className="w-28" value={year} onChange={(event) => setYear(Number(event.target.value))}>
-          <option value={thisYear - 1}>{thisYear - 1}</option>
-          <option value={thisYear}>{thisYear}</option>
-          <option value={thisYear + 1}>{thisYear + 1}</option>
-        </NativeSelect>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Export only when there is a balance to export (an employee record is linked). */}
+          {showExport && balances.data && balances.data.employee ? (
+            <ExportButtons path="/leaves/balances/export" params={{ employeeId: employeeId, year: year }} fileName="leave-balance-report" />
+          ) : null}
+          <NativeSelect aria-label="Year" className="w-28" value={year} onChange={(event) => setYear(Number(event.target.value))}>
+            <option value={thisYear - 1}>{thisYear - 1}</option>
+            <option value={thisYear}>{thisYear}</option>
+            <option value={thisYear + 1}>{thisYear + 1}</option>
+          </NativeSelect>
+        </div>
       </CardHeader>
       <div className="pt-4">{content}</div>
     </Card>

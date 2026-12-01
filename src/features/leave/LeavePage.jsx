@@ -1,12 +1,14 @@
 import { ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { NativeSelect } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
@@ -73,6 +75,32 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
         </Button>
       </TableCell>
     </TableRow>
+  )
+}
+
+// HR / Super Admin: the Leave Balance Report of every currently employed employee
+// for the chosen year (the backend leaves out resigned and terminated employees).
+function AllBalancesExport() {
+  const thisYear = new Date().getFullYear()
+  const [year, setYear] = useState(thisYear)
+
+  return (
+    <Card className="mb-6">
+      <CardHeader>
+        <div>
+          <CardTitle>Leave balance report</CardTitle>
+          <CardDescription>The leave balances of all currently employed employees for one year.</CardDescription>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ExportButtons path="/leaves/balances/export" params={{ allEmployees: 'true', year: year }} fileName="leave-balance-report" />
+          <NativeSelect aria-label="Year" className="w-28" value={year} onChange={(event) => setYear(Number(event.target.value))}>
+            <option value={thisYear - 1}>{thisYear - 1}</option>
+            <option value={thisYear}>{thisYear}</option>
+            <option value={thisYear + 1}>{thisYear + 1}</option>
+          </NativeSelect>
+        </div>
+      </CardHeader>
+    </Card>
   )
 }
 
@@ -147,9 +175,10 @@ export default function LeavePage() {
       />
       {showOwnBalance ? (
         <div className="mb-6">
-          <LeaveBalanceTable />
+          <LeaveBalanceTable showExport />
         </div>
       ) : null}
+      {organisation && view === 'organisation' ? <AllBalancesExport /> : null}
       {/* Organisation / Mine (only for HR and Super Admin who have their own employee record). */}
       {organisation && ownEmployeeId ? (
         <div className="mb-4 flex gap-2">
@@ -192,6 +221,8 @@ export default function LeavePage() {
             ]}
             className="sm:ml-auto"
           />
+          {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own requests). */}
+          <ExportButtons path="/leaves/export" params={{ ...params, employeeId: employeeIdFilter }} fileName="leave-requests-report" />
         </ListToolbar>
 
         {leaves.isLoading ? <LoadingRows /> : null}

@@ -159,7 +159,7 @@ export default function EmployeeDetailPage() {
             </CardContent>
           </Card>
           {/* The employee's leave balance, for users who can see everyone's leave (HR, Super Admin). */}
-          {can('leave:view') && scope === 'all' ? <LeaveBalanceTable employeeId={employee.id} /> : null}
+          {can('leave:view') && scope === 'all' ? <LeaveBalanceTable employeeId={employee.id} showExport /> : null}
         </div>
         <Card className="self-start">
           <CardHeader>
