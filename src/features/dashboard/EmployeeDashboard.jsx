@@ -1,10 +1,13 @@
 // Employee dashboard (the backend sends layout "personal").
 // Shows today's attendance, the employee's own job details, own attendance this
-// month, own pending leave requests and own leave balances.
+// month, the latest announcements, own pending leave requests and own leave balances.
 import { AlarmClockIcon, CircleAlertIcon, CircleCheckIcon, CircleXIcon, PlusIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { EmploymentStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
+import { AnnouncementCards } from '@/features/announcements/AnnouncementCards'
+import { useListAnnouncementsQuery } from '@/features/announcements/announcementsApi'
 import { TodayAttendanceCard } from '@/features/attendance/TodayAttendanceCard'
 import { useSession } from '@/features/auth/useSession'
 import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
@@ -112,6 +115,26 @@ function LeaveSectionButtons({ canRequestLeave }) {
   )
 }
 
+// "Latest announcements": the 3 newest live announcements (GET /api/announcements?limit=3).
+function AnnouncementsSection() {
+  const announcements = useListAnnouncementsQuery({ limit: 3 })
+
+  let content
+  if (announcements.isLoading) {
+    content = <LoadingRows rows={2} />
+  } else if (announcements.isError) {
+    content = <ErrorState error={announcements.error} onRetry={announcements.refetch} />
+  } else {
+    content = <AnnouncementCards announcements={announcements.data.items} emptyText="No announcements right now." />
+  }
+
+  return (
+    <SectionCard title="Latest announcements" description="Company news and notices" action={<ViewAllLink to="/announcements" />}>
+      {content}
+    </SectionCard>
+  )
+}
+
 // data = the "data" part of the GET /api/dashboard answer.
 export function EmployeeDashboard({ data }) {
   const { can } = useSession()
@@ -142,6 +165,8 @@ export function EmployeeDashboard({ data }) {
       </div>
 
       {data.myAttendanceThisMonth ? <MyMonthSection month={data.myAttendanceThisMonth} /> : null}
+
+      <AnnouncementsSection />
 
       {can('leave:view') ? (
         <div className="grid gap-4 xl:grid-cols-2">

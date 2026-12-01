@@ -19,6 +19,7 @@ const DEFAULTS = { search: '', module: '', action: '', from: '', to: '' }
 // The modules that write log entries, with the actions each one logs
 // (the same names the backend services use when they call logActivity).
 const MODULES = [
+  { value: 'announcements', label: 'Announcements', actions: ['announcement.create', 'announcement.update', 'announcement.publish', 'announcement.delete'] },
   { value: 'attendance', label: 'Attendance', actions: ['attendance.clock_in', 'attendance.clock_out', 'attendance.correct'] },
   { value: 'auth', label: 'Auth', actions: ['auth.login', 'auth.login_failed', 'auth.login_blocked', 'auth.logout', 'auth.password_change'] },
   { value: 'departments', label: 'Departments', actions: ['department.create', 'department.update', 'department.activate', 'department.deactivate'] },

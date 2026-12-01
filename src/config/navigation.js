@@ -15,6 +15,7 @@ import {
   IdCardIcon,
   ListChecksIcon,
   LayoutDashboardIcon,
+  MegaphoneIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from 'lucide-react'
@@ -25,6 +26,8 @@ export const NAV_SECTIONS = [
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboardIcon, permission: 'dashboard:view' },
       { to: '/profile', label: 'My Profile', icon: IdCardIcon, permission: 'profile:view' },
+      // Everyone: Employees read live announcements; HR and Super Admin also manage them.
+      { to: '/announcements', label: 'Announcements', icon: MegaphoneIcon, permission: 'dashboard:view' },
     ],
   },
   {

@@ -17,3 +17,4 @@ export const DesignationsPage = lazy(() => import('@/features/designations/Desig
 export const LeaveTypesPage = lazy(() => import('@/features/leaveTypes/LeaveTypesPage'))
 export const WorkCalendarPage = lazy(() => import('@/features/workCalendar/WorkCalendarPage'))
 export const ActivityLogPage = lazy(() => import('@/features/activity/ActivityLogPage'))
+export const AnnouncementsPage = lazy(() => import('@/features/announcements/AnnouncementsPage'))
