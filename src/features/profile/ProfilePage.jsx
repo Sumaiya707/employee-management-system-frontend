@@ -1,3 +1,6 @@
+import { CameraIcon } from 'lucide-react'
+import { useRef } from 'react'
+import { toast } from 'sonner'
 import { DetailList } from '@/components/DetailList'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
@@ -5,12 +8,67 @@ import { EmploymentStatusBadge } from '@/components/StatusBadges'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { useSession } from '@/features/auth/useSession'
+import { normalizeError } from '@/lib/apiError'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
 import { ContactForm } from './ContactForm'
-import { useGetProfileQuery } from './profileApi'
+import { useGetProfileQuery, useUploadPhotoMutation } from './profileApi'
+
+// The photo rules (the backend checks them again; these give a quick, clear message).
+const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024 // 2 MB
+
+// "Upload photo" / "Change photo": opens the file picker and uploads the chosen image
+// as your own profile photo. hasPhoto = a photo exists already (it will be replaced).
+function PhotoUploadButton({ hasPhoto }) {
+  const [uploadPhoto, uploadState] = useUploadPhotoMutation()
+  // The hidden file input; the visible button "clicks" it.
+  const fileInputRef = useRef(null)
+
+  async function handleFileChosen(event) {
+    const file = event.target.files[0]
+    // Empty the input, so choosing the same file again also works.
+    event.target.value = ''
+    if (!file) {
+      return
+    }
+    if (!PHOTO_TYPES.includes(file.type)) {
+      toast.error('Photo not uploaded', { description: 'Please choose a JPG, PNG or WebP image.' })
+      return
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      toast.error('Photo not uploaded', { description: 'The photo must be at most 2 MB.' })
+      return
+    }
+    try {
+      await uploadPhoto(file).unwrap()
+      toast.success(hasPhoto ? 'Profile photo replaced' : 'Profile photo uploaded')
+    } catch (error) {
+      toast.error('Photo not uploaded', { description: normalizeError(error).message })
+    }
+  }
+
+  let buttonText = 'Upload photo'
+  if (uploadState.isLoading) {
+    buttonText = 'Uploading…'
+  } else if (hasPhoto) {
+    buttonText = 'Change photo'
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-1">
+      <input ref={fileInputRef} type="file" accept={PHOTO_TYPES.join(',')} className="hidden" onChange={handleFileChosen} />
+      <Button variant="outline" size="sm" disabled={uploadState.isLoading} onClick={() => fileInputRef.current.click()}>
+        <CameraIcon aria-hidden="true" />
+        {buttonText}
+      </Button>
+      <p className="text-xs text-muted-foreground">JPG, PNG or WebP, at most 2 MB.</p>
+    </div>
+  )
+}
 
 export default function ProfilePage() {
   const { can } = useSession()
@@ -44,7 +102,8 @@ export default function ProfilePage() {
         <div className="flex flex-col gap-6 xl:col-span-2">
           <Card>
             <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <UserAvatar person={account} className="size-14 text-lg" />
+              {/* Your photo, or your initials when you have not uploaded one. */}
+              <UserAvatar person={account} photoPath="/profile/photo" photoVersion={account.photoUpdatedAt} className="size-20 text-2xl" />
               <div className="min-w-0 flex-1">
                 <p className="text-lg font-semibold">{fullName(account)}</p>
                 <p className="truncate text-sm text-muted-foreground">{account.email}</p>
@@ -54,6 +113,7 @@ export default function ProfilePage() {
                   {employee ? <EmploymentStatusBadge status={employee.currentStatus} /> : null}
                 </div>
               </div>
+              {can('profile:update') ? <PhotoUploadButton hasPhoto={Boolean(account.photoUpdatedAt)} /> : null}
             </CardContent>
           </Card>
 

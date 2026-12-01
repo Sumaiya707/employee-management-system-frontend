@@ -16,7 +16,16 @@ export const profileApi = baseApi.injectEndpoints({
       query: (body) => ({ url: '/profile', method: 'PATCH', body: body }),
       invalidatesTags: ['Profile', 'Dashboard'],
     }),
+
+    // PUT /api/profile/photo (profile:update): upload or replace your OWN photo.
+    // The body is the image file itself (JPG, PNG or WebP, at most 2 MB), with its
+    // type as Content-Type. Afterwards the profile, the header (Session) and the
+    // employee pages are refreshed, so the new photo shows everywhere.
+    uploadPhoto: build.mutation({
+      query: (file) => ({ url: '/profile/photo', method: 'PUT', body: file, headers: { 'Content-Type': file.type } }),
+      invalidatesTags: ['Profile', 'Session', 'Employee'],
+    }),
   }),
 })
 
-export const { useGetProfileQuery, useUpdateProfileMutation } = profileApi
+export const { useGetProfileQuery, useUpdateProfileMutation, useUploadPhotoMutation } = profileApi

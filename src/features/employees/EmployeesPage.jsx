@@ -159,7 +159,11 @@ export default function EmployeesPage() {
                     <TableCell className="font-medium tabular-nums">#{employee.employeeCode}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <UserAvatar person={employee} />
+                        <UserAvatar
+                          person={employee}
+                          photoPath={'/employees/' + employee.id + '/photo'}
+                          photoVersion={employee.account ? employee.account.photoUpdatedAt : null}
+                        />
                         <div className="min-w-0">
                           <Link
                             to={'/employees/' + employee.id}

@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { ResetPasswordDialog } from '@/components/ResetPasswordDialog'
 import { ActiveBadge, EmploymentStatusBadge } from '@/components/StatusBadges'
+import { UserAvatar } from '@/components/UserAvatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -116,7 +117,14 @@ export default function EmployeeDetailPage() {
 
       {/* currentStatus: Active, On leave (approved leave today), Resigned or Terminated.
           Login access is changed only through the job status on the Edit page. */}
-      <div className="mb-6 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap items-center gap-2">
+        {/* The employee's profile photo, or their initials when they have not uploaded one. */}
+        <UserAvatar
+          person={employee}
+          photoPath={'/employees/' + employee.id + '/photo'}
+          photoVersion={account ? account.photoUpdatedAt : null}
+          className="mr-2 size-14 text-lg"
+        />
         <EmploymentStatusBadge status={employee.currentStatus} />
         {account && account.mustChangePassword ? <Badge variant="warning">Password change pending</Badge> : null}
       </div>

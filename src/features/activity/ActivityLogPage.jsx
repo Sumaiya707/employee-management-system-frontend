@@ -40,7 +40,7 @@ const MODULES = [
       'work_calendar.update',
     ],
   },
-  { value: 'profile', label: 'Profile', actions: ['profile.update'] },
+  { value: 'profile', label: 'Profile', actions: ['profile.update', 'profile.photo_update'] },
   { value: 'reports', label: 'Reports', actions: ['report.export'] },
   { value: 'roles', label: 'Roles', actions: ['role.create', 'role.update', 'role.activate', 'role.deactivate', 'user.permissions_update'] },
   {

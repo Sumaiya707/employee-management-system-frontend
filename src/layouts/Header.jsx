@@ -34,7 +34,7 @@ function UserMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-10 gap-2.5 px-2" aria-label={'Account menu for ' + fullName(user)}>
-          <UserAvatar person={user} />
+          <UserAvatar person={user} photoPath="/profile/photo" photoVersion={user.photoUpdatedAt} />
           <span className="hidden min-w-0 flex-col items-start text-left leading-tight sm:flex">
             <span className="max-w-40 truncate text-[13px] font-medium">{fullName(user)}</span>
             <span className="max-w-40 truncate text-xs font-normal text-muted-foreground">{user.role ? user.role.name : ''}</span>

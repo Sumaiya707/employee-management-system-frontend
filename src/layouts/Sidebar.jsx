@@ -49,7 +49,7 @@ export function SidebarAccount() {
   const { user } = useSession()
   return (
     <div className="flex items-center gap-3 rounded-md border bg-card px-3 py-2.5">
-      <UserAvatar person={user} />
+      <UserAvatar person={user} photoPath="/profile/photo" photoVersion={user.photoUpdatedAt} />
       <div className="min-w-0">
         <p className="truncate text-[13px] font-medium">{fullName(user)}</p>
         <p className="truncate text-xs text-muted-foreground">{user.role ? user.role.name : ''}</p>
