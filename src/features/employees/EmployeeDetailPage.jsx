@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSession } from '@/features/auth/useSession'
 import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
-import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, assignmentName, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
+import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, assignmentName, designationLabel, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
 import { EmployeeDocumentsCard } from './EmployeeDocumentsCard'
 import { useGetEmployeeQuery, useResetEmployeePasswordMutation } from './employeesApi'
 
@@ -59,11 +59,11 @@ export default function EmployeeDetailPage() {
   // Optional family information (older records have none).
   const family = employee.family || {}
   const name = fullName(employee)
-  // The header line under the name: "#01 · Software Engineer" (the designation is
-  // the position). An older record without a designation shows only "#01".
+  // The header line under the name: "#01 · IT — Intern" (department and designation;
+  // the designation is the position). An older record without a designation shows only "#01".
   let headerText = '#' + employee.employeeCode
   if (employee.designation) {
-    headerText = headerText + ' · ' + employee.designation.name
+    headerText = headerText + ' · ' + designationLabel(employee.department, employee.designation)
   }
 
   // May the logged-in user edit this person and reset their password here?
@@ -143,7 +143,7 @@ export default function EmployeeDetailPage() {
                 items={[
                   { label: 'Employee ID', value: '#' + employee.employeeCode },
                   { label: 'Department', value: assignmentName(employee.department) },
-                  { label: 'Designation', value: assignmentName(employee.designation) },
+                  { label: 'Designation', value: designationLabel(employee.department, employee.designation) },
                   { label: 'Employment type', value: labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType) },
                   { label: 'Job status', value: <EmploymentStatusBadge status={employee.currentStatus} /> },
                   { label: 'Joining date', value: formatDate(employee.joiningDate) },

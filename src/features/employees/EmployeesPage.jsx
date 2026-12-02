@@ -15,7 +15,7 @@ import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { useListParams } from '@/hooks/useListParams'
-import { STATUS_CHOICE_LABELS, EMPLOYMENT_TYPE_LABELS, formatDate, fullName, labelFor } from '@/lib/format'
+import { STATUS_CHOICE_LABELS, EMPLOYMENT_TYPE_LABELS, designationLabel, formatDate, fullName, labelFor } from '@/lib/format'
 import { useListEmployeesQuery } from './employeesApi'
 
 const DEFAULTS = { search: '', employmentStatus: '', departmentId: '', designationId: '', sort: 'employeeCode' }
@@ -52,11 +52,12 @@ export default function EmployeesPage() {
     }
   }
 
-  // Choices for the Designation filter: "All designations", then every designation.
+  // Choices for the Designation filter: "All designations", then every designation
+  // as "Department — Designation" (the same name can exist in several departments).
   const designationOptions = [{ value: '', label: 'All designations' }]
   if (designations.data) {
     for (const designation of designations.data.items) {
-      designationOptions.push({ value: designation.id, label: designation.name })
+      designationOptions.push({ value: designation.id, label: designationLabel(designation.department, designation) })
     }
   }
 
@@ -177,8 +178,8 @@ export default function EmployeesPage() {
                       </div>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
-                    {/* The position: the designation name ("—" for an older record without one). */}
-                    <TableCell>{employee.designation ? employee.designation.name : '—'}</TableCell>
+                    {/* The position as "Department — Designation" ("—" for an older record without one). */}
+                    <TableCell>{employee.designation ? designationLabel(employee.department, employee.designation) : '—'}</TableCell>
                     {/* The login role of the linked account: Employee or HR. */}
                     <TableCell className="text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
                     <TableCell className="text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>

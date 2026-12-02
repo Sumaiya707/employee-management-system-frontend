@@ -28,7 +28,7 @@ function AttendanceSection({ canClock }) {
   )
 }
 
-// One label with its value, e.g. "Designation" / "Software Engineer".
+// One label with its value, e.g. "Designation" / "Production Executive".
 function DetailItem({ label, children }) {
   return (
     <div>

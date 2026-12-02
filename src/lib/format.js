@@ -162,6 +162,29 @@ export function assignmentName(item) {
   return item.name
 }
 
+// A designation together with its department, e.g. "Production — Executive".
+// The same designation name can exist in several departments, so lists that show
+// people or designations of different departments together use this label.
+// A company-level designation (no department) shows "Company — Chief Executive Officer".
+// Only built for display: the stored designation name stays "Executive".
+//   department   { name } or null
+//   designation  { name, isActive, isCompanyLevel } or null
+export function designationLabel(department, designation) {
+  if (!designation) {
+    return ''
+  }
+  let text = designation.name
+  if (department) {
+    text = department.name + ' — ' + text
+  } else if (designation.isCompanyLevel) {
+    text = 'Company — ' + text
+  }
+  if (designation.isActive === false) {
+    text = text + ' (inactive)'
+  }
+  return text
+}
+
 export function initials(person) {
   if (!person) {
     return '?'

@@ -1,6 +1,8 @@
 // Departments list (GET /api/departments). Everyone with departments:view sees
-// the list; only departments:manage shows the add, edit and status buttons.
-import { PencilIcon, PlusIcon, PowerIcon } from 'lucide-react'
+// the list; departments:manage (Super Admin and HR) shows the add, edit, status
+// and delete buttons. The backend refuses to delete a department that an employee
+// or a designation still uses, and that message is shown.
+import { PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -16,7 +18,7 @@ import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
 import { DepartmentFormDialog } from './DepartmentFormDialog'
-import { useListDepartmentsQuery, useSetDepartmentStatusMutation } from './departmentsApi'
+import { useDeleteDepartmentMutation, useListDepartmentsQuery, useSetDepartmentStatusMutation } from './departmentsApi'
 
 const DEFAULTS = { search: '', status: '', sort: 'name' }
 
@@ -28,9 +30,12 @@ export default function DepartmentsPage() {
   const [searchResetCount, setSearchResetCount] = useState(0)
   const departments = useListDepartmentsQuery({ ...params, limit: 15 })
   const [setStatus, statusState] = useSetDepartmentStatusMutation()
+  const [deleteDepartment, deleteState] = useDeleteDepartmentMutation()
 
   const [formState, setFormState] = useState({ open: false, department: null })
   const [statusTarget, setStatusTarget] = useState(null)
+  // The department waiting for the "Delete permanently?" confirmation, or null.
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const filtered = Boolean(params.search || params.status)
 
@@ -64,6 +69,18 @@ export default function DepartmentsPage() {
       setStatusTarget(null)
     } catch (error) {
       toast.error('Status not changed', { description: normalizeError(error).message })
+    }
+  }
+
+  // Deletes the chosen department. If the backend refuses (an employee or a
+  // designation still uses it), its message is shown and nothing is deleted.
+  async function confirmDelete() {
+    try {
+      await deleteDepartment(deleteTarget.id).unwrap()
+      toast.success('Department deleted', { description: deleteTarget.name + ' was deleted permanently.' })
+      setDeleteTarget(null)
+    } catch (error) {
+      toast.error('Department not deleted', { description: normalizeError(error).message })
     }
   }
 
@@ -140,6 +157,10 @@ export default function DepartmentsPage() {
                             <PowerIcon aria-hidden="true" />
                             {department.isActive ? 'Deactivate' : 'Activate'}
                           </Button>
+                          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(department)}>
+                            <Trash2Icon aria-hidden="true" />
+                            Delete
+                          </Button>
                         </div>
                       </TableCell>
                     ) : null}
@@ -174,6 +195,20 @@ export default function DepartmentsPage() {
         destructive={Boolean(statusTarget && statusTarget.isActive)}
         isWorking={statusState.isLoading}
         onConfirm={confirmStatus}
+      />
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleteTarget(null)
+          }
+        }}
+        title={deleteTarget ? 'Delete ' + deleteTarget.name + ' permanently?' : ''}
+        description="This cannot be undone. A department that employees or designations still use cannot be deleted."
+        confirmText="Delete"
+        destructive
+        isWorking={deleteState.isLoading}
+        onConfirm={confirmDelete}
       />
     </>
   )

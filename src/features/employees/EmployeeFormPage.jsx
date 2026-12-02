@@ -8,7 +8,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowLeftIcon, Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
@@ -42,6 +42,11 @@ import {
 } from '@/lib/validation'
 import { useCreateEmployeeMutation, useGetEmployeeQuery, useUpdateEmployeeMutation } from './employeesApi'
 
+// The value of the "Company level" choice in the department dropdown. It is for a
+// company-level position such as Chief Executive Officer, which belongs to no
+// department; it is sent to the backend as department null.
+const COMPANY_LEVEL = 'company'
+
 // The login roles a person can have (backend: config/roles.js LOGIN_ROLE_KEYS).
 const LOGIN_ROLE_LABELS = { employee: 'Employee', hr: 'HR' }
 
@@ -56,8 +61,9 @@ const editSchema = z.object({
   email: emailField,
   gender: choice(GENDER_LABELS, 'Select a gender'),
   phone: requiredPhone,
-  // Department is optional: '' means "not assigned" (sent to the backend as null).
-  department: z.string(),
+  // Department is required and is chosen first: the designation list below only
+  // shows the designations of the chosen department ('company' = Company level).
+  department: z.string().min(1, 'Select a department or Company level'),
   // Designation is required: it is the employee's position. '' (nothing chosen)
   // shows the message below and the form is not sent.
   designation: z.string().min(1, 'Select a designation'),
@@ -117,9 +123,13 @@ function statusChoiceFrom(employmentStatus) {
 
 function valuesFrom(employee) {
   const contact = employee.emergencyContact || {}
+  // The department dropdown value: the department id, or 'company' for an employee
+  // with a company-level designation (they have no department).
   let departmentId = ''
   if (employee.department) {
     departmentId = employee.department.id
+  } else if (employee.designation && employee.designation.isCompanyLevel) {
+    departmentId = COMPANY_LEVEL
   }
   let designationId = ''
   if (employee.designation) {
@@ -218,9 +228,8 @@ function EmployeeForm({ employee }) {
   const navigate = useNavigate()
   // Only the Super Admin may choose the login role (Employee or HR).
   const { isSuperAdmin } = useSession()
-  // Only active departments and designations can be newly assigned.
+  // Only active departments can be newly assigned.
   const departments = useListDepartmentsQuery({ status: 'active', limit: 100, sort: 'name' })
-  const designations = useListDesignationsQuery({ status: 'active', limit: 100, sort: 'name' })
   const [createEmployee] = useCreateEmployeeMutation()
   const [updateEmployee] = useUpdateEmployeeMutation()
   const [formError, setFormError] = useState(null)
@@ -245,8 +254,19 @@ function EmployeeForm({ employee }) {
     register,
     handleSubmit,
     setError,
+    setValue,
+    control,
     formState: { errors, dirtyFields, isSubmitting, isDirty },
   } = useForm({ resolver: zodResolver(schema), defaultValues: startValues })
+
+  // The department chosen right now (useWatch redraws the form when it changes).
+  // Only ITS active designations are loaded; nothing is loaded until a department
+  // is chosen (skip).
+  const selectedDepartment = useWatch({ control, name: 'department' })
+  const designations = useListDesignationsQuery(
+    { status: 'active', departmentId: selectedDepartment, limit: 100, sort: 'name' },
+    { skip: !selectedDepartment },
+  )
 
   // The error message of each field (undefined while the field is valid).
   const errorText = {
@@ -281,10 +301,28 @@ function EmployeeForm({ employee }) {
     currentDepartment = employee.department
     currentDesignation = employee.designation
   }
+  // The employee's current designation is only offered while their current
+  // department (or Company level) is still selected: it belongs there.
+  let keptDesignation = null
+  if (isEdit && selectedDepartment !== '' && selectedDepartment === startValues.department) {
+    keptDesignation = currentDesignation
+  }
   const departmentOptions = assignmentOptions(departments, currentDepartment)
-  const designationOptions = assignmentOptions(designations, currentDesignation)
+  const designationOptions = assignmentOptions(designations, keptDesignation)
   const departmentHint = assignmentHint(departments, departmentOptions, 'Departments could not be loaded.', 'No active departments yet.')
-  const designationHint = assignmentHint(designations, designationOptions, 'Designations could not be loaded.', 'No active designations yet.')
+  const designationHint = assignmentHint(designations, designationOptions, 'Designations could not be loaded.', 'No active designations here yet.')
+
+  // The first, empty choice of the designation dropdown.
+  let designationEmptyText = 'Select a department first'
+  if (selectedDepartment) {
+    designationEmptyText = emptyChoiceText(designations, 'Loading designations…', 'Select a designation…')
+  }
+
+  // A designation belongs to one department (or to Company level), so a new choice
+  // clears the designation: the person must pick one that belongs to it.
+  const departmentField = register('department', {
+    onChange: () => setValue('designation', '', { shouldDirty: true }),
+  })
 
   async function onSubmit(values) {
     setFormError(null)
@@ -296,9 +334,8 @@ function EmployeeForm({ employee }) {
           changes[key] = values[key]
         }
         if ('dateOfBirth' in changes && changes.dateOfBirth === '') changes.dateOfBirth = null
-        // An empty department choice removes it (null). The designation can never
-        // be empty here: the form rules above require one.
-        if ('department' in changes && changes.department === '') changes.department = null
+        // "Company level" is sent as no department (null).
+        if ('department' in changes && changes.department === COMPANY_LEVEL) changes.department = null
         // The whole family block is sent when any part of it changed.
         if ('family' in changes) changes.family = familyForApi(values.family)
         if (Object.keys(changes).length === 0) {
@@ -311,7 +348,8 @@ function EmployeeForm({ employee }) {
       } else {
         const body = { ...values }
         if (body.dateOfBirth === '') delete body.dateOfBirth
-        if (body.department === '') body.department = null
+        // "Company level" is sent as no department (null).
+        if (body.department === COMPANY_LEVEL) body.department = null
         body.family = familyForApi(body.family)
         const created = await createEmployee(body).unwrap()
         toast.success('Employee created', { description: 'Login account ' + created.email + ' must change the temporary password at first login.' })
@@ -359,9 +397,10 @@ function EmployeeForm({ employee }) {
           </FormSection>
 
           <FormSection title="Employment">
-            <FormField id="department" label="Department" error={errorText.department} hint={departmentHint}>
-              <NativeSelect {...fieldA11y('department', errorText.department, departmentHint)} {...register('department')}>
-                <option value="">{emptyChoiceText(departments, 'Loading departments…', 'No department')}</option>
+            <FormField id="department" label="Department" error={errorText.department} hint={departmentHint} required>
+              <NativeSelect {...fieldA11y('department', errorText.department, departmentHint)} {...departmentField}>
+                <option value="">{emptyChoiceText(departments, 'Loading departments…', 'Select a department…')}</option>
+                <option value={COMPANY_LEVEL}>Company level (no department)</option>
                 {departmentOptions.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
@@ -371,7 +410,7 @@ function EmployeeForm({ employee }) {
             </FormField>
             <FormField id="designation" label="Designation" error={errorText.designation} hint={designationHint} required>
               <NativeSelect {...fieldA11y('designation', errorText.designation, designationHint)} {...register('designation')}>
-                <option value="">{emptyChoiceText(designations, 'Loading designations…', 'Select a designation…')}</option>
+                <option value="">{designationEmptyText}</option>
                 {designationOptions.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
