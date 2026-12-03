@@ -12,6 +12,7 @@ import {
   CalendarCogIcon,
   CalendarDaysIcon,
   CalendarHeartIcon,
+  CalendarRangeIcon,
   Clock3Icon,
   HistoryIcon,
   IdCardIcon,
@@ -46,6 +47,8 @@ export const NAV_SECTIONS = [
       { to: '/holidays', label: 'Holiday Calendar', icon: CalendarHeartIcon, permission: 'leave:request' },
       // HR / Super Admin: shifts and the roster; Employees: their own roster.
       { to: '/shifts', label: 'Shifts', selfLabel: 'My Roster', icon: Clock3Icon, permission: 'roster:view' },
+      // Everyone with roster:view: their OWN shifts, days off, holidays and leave as a calendar.
+      { to: '/schedule', label: 'My Schedule', icon: CalendarRangeIcon, permission: 'roster:view' },
     ],
   },
   {

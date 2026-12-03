@@ -45,6 +45,7 @@
 | Work Calendar | HR and the Super Admin (`leave:manage`; employees get Forbidden by URL): add, edit and delete holidays (category, who it is for, how the date is decided, tentative / confirmed); only the Super Admin chooses the weekend days and saves the calendar for the first time. Leave cannot be requested until the work calendar is saved |
 | Workforce accounts | No separate User Accounts page: every Employee and HR person is created on Employees → New Employee (one Save = one record + one linked login account). The Super Admin chooses the login role (Employee or HR) and changes it on Edit; HR always creates Employees. Details shows the login role; Edit and Reset password are hidden for your own record and, for HR users, for HR people. HR staff with a record get "My workday" on the dashboard and Mine / Organisation (or My roster) views on Attendance, Leave and Shifts |
 | Roles & Permissions | Super Admin: list, create custom roles, edit permissions and data scope, activate / deactivate custom roles |
+| My Schedule | Everyone with `roster:view` (Workplace → My Schedule, `/schedule`): their OWN shifts, days off, holidays and leave on a Month view (Monday-first grid) or a Week view (seven day columns, Monday to Sunday), with Previous / Today / Next and a legend. Approved leave (green) and pending leave (dashed, "pending") are shown on every date of the request. Dates are Bangladesh-local. A user without an employee record sees a short notice instead |
 | AI Assistant | Everyone (`dashboard:view`): one read-only assistant (Google Gemini, called only by the backend) that answers from the user's own permitted PeopleDesk data. Conversation list with New chat, open / continue / rename / delete own conversations, 25 exchanges at a time with "Load earlier messages", Thinking indicator, error message with Try again (the question stays in the box), questions left today, historical-answer label. Answers are shown as plain text |
 | Theme | Light, dark and system mode, remembered in the browser |
 
@@ -164,6 +165,7 @@ src/
 │   ├── dashboard/           DashboardPage (loads data, picks the dashboard), AdminDashboard,
 │   │                        HrDashboard, EmployeeDashboard, SharedSections, widgets
 │   ├── profile/             ProfilePage, profileApi, useOwnEmployee
+│   ├── schedule/            SchedulePage, MonthView, WeekView, ScheduleItem, scheduleApi (My Schedule)
 │   ├── employees/           list, details, create/edit form, employeesApi
 │   ├── attendance/          AttendancePage, TodayAttendanceCard, correction dialog, DailyStatusTable
 │   ├── shifts/              ShiftsPage (Shifts + Roster tabs, My Roster), shift and roster dialogs, shiftsApi

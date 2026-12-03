@@ -24,6 +24,7 @@ import {
   ProfilePage,
   RoleFormPage,
   RolesPage,
+  SchedulePage,
   ShiftsPage,
   WorkCalendarPage,
 } from './lazyPages'
@@ -64,6 +65,8 @@ export const router = createBrowserRouter([
               { path: 'leave', element: guarded('leave:view', <LeavePage />) },
               { path: 'holidays', element: guarded('leave:request', <HolidayCalendarPage />) },
               { path: 'shifts', element: guarded('roster:view', <ShiftsPage />) },
+              // My Schedule: everyone with roster:view; always the person's OWN schedule.
+              { path: 'schedule', element: guarded('roster:view', <SchedulePage />) },
               { path: 'departments', element: guarded('departments:view', <DepartmentsPage />) },
               { path: 'designations', element: guarded('designations:view', <DesignationsPage />) },
               // Leave Types: Super Admin only (HR has leave:manage but may not open it).

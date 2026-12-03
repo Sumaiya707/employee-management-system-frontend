@@ -7,7 +7,8 @@
 // sends employees nothing else, and the page also checks appliesToMe.
 //
 // Dates are handled in UTC ("Date.UTC" and "getUTC..."), so the computer's own
-// time zone can never move a date to the day before or after.
+// time zone can never move a date to the day before or after. The date helpers
+// are shared with the My Schedule page (src/lib/calendarDates.js).
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Popover } from 'radix-ui'
@@ -18,67 +19,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSession } from '@/features/auth/useSession'
+import { buildCalendarCells, COLUMN_HEADINGS, getToday, longDateText, MONTH_NAMES, twoDigits } from '@/lib/calendarDates'
 import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useGetWorkCalendarQuery } from './workCalendarApi'
-
-// The company week starts on Monday. The column headings in that order:
-const COLUMN_HEADINGS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-// Full weekday names. JavaScript numbers the days 0 = Sunday ... 6 = Saturday.
-const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-
-// A number as two digits: 5 -> "05".
-function twoDigits(number) {
-  if (number < 10) {
-    return '0' + number
-  }
-  return String(number)
-}
-
-// Today on this computer: { year, month (0 = January), text: "YYYY-MM-DD" }.
-function getToday() {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = now.getMonth()
-  return { year: year, month: month, text: year + '-' + twoDigits(month + 1) + '-' + twoDigits(now.getDate()) }
-}
-
-// "2026-12-16" -> "Wednesday, 16 December 2026"
-function longDateText(dateText) {
-  const date = new Date(dateText + 'T00:00:00.000Z')
-  return WEEKDAY_NAMES[date.getUTCDay()] + ', ' + date.getUTCDate() + ' ' + MONTH_NAMES[date.getUTCMonth()] + ' ' + date.getUTCFullYear()
-}
-
-// All cells of the calendar: whole weeks (Monday to Sunday), so the first week starts
-// with the last days of the previous month and the last week ends with the first
-// days of the next month, like a real calendar.
-// Each cell: { day, dateText, weekday, inMonth }.
-function buildCalendarCells(year, month) {
-  // Day 0 of the NEXT month is the last day of this month, e.g. 31 for December.
-  const daysInMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
-  // The weekday of the 1st: 0 = Sunday ... 6 = Saturday.
-  const firstWeekday = new Date(Date.UTC(year, month, 1)).getUTCDay()
-  // Monday-first: how many days of the previous month fill the first week.
-  // (firstWeekday + 6) % 7 turns 1 (Monday) into 0, 2 into 1, ... and 0 (Sunday) into 6.
-  const daysBefore = (firstWeekday + 6) % 7
-  // Whole weeks: round the number of cells up to a multiple of 7 (5 or 6 weeks).
-  const totalCells = Math.ceil((daysBefore + daysInMonth) / 7) * 7
-
-  const cells = []
-  for (let index = 0; index < totalCells; index++) {
-    // Date.UTC accepts day numbers outside the month: day 0 is the last day of the
-    // previous month, day 32 of a 31-day month is the 1st of the next month, and so on.
-    const date = new Date(Date.UTC(year, month, 1 - daysBefore + index))
-    cells.push({
-      day: date.getUTCDate(),
-      dateText: date.toISOString().slice(0, 10),
-      weekday: date.getUTCDay(),
-      inMonth: date.getUTCMonth() === month,
-    })
-  }
-  return cells
-}
 
 // A holiday as a small coloured label inside its date cell. Clicking it opens a
 // small box (popover) with the holiday's name, full date, who it is for, and
