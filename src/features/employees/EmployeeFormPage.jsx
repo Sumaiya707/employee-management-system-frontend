@@ -24,7 +24,7 @@ import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useSession } from '@/features/auth/useSession'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { applyFieldErrors, normalizeError } from '@/lib/apiError'
-import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, STATUS_CHOICE_LABELS, fullName, toDateInput } from '@/lib/format'
+import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, STATUS_CHOICE_LABELS, fullName, toDateInput } from '@/lib/format'
 import { errorAt, fieldA11y } from '@/lib/form'
 import {
   PASSWORD_HINT,
@@ -60,6 +60,9 @@ const editSchema = z.object({
   lastName: nameField('Last name'),
   email: emailField,
   gender: choice(GENDER_LABELS, 'Select a gender'),
+  // Religion on EDIT: may stay '' for an older record that has none yet, so other
+  // changes can still be saved. (A new employee must choose one: see createSchema.)
+  religion: z.string(),
   phone: requiredPhone,
   // Department is required and is chosen first: the designation list below only
   // shows the designations of the chosen department ('company' = Company level).
@@ -89,6 +92,8 @@ const createSchema = editSchema.extend({
     .trim()
     .regex(/^[0-9]{1,20}$/, 'Employee ID may contain only digits (at most 20)'),
   password: strongPassword,
+  // A new employee must have a religion (used for religion-specific holidays).
+  religion: choice(RELIGION_LABELS, 'Select a religion'),
 })
 
 const EMPTY = {
@@ -98,6 +103,7 @@ const EMPTY = {
   email: '',
   password: '',
   gender: '',
+  religion: '',
   phone: '',
   department: '',
   designation: '',
@@ -145,6 +151,8 @@ function valuesFrom(employee) {
     lastName: employee.lastName,
     email: employee.email,
     gender: employee.gender || '',
+    // '' = not filled in yet (records created before the field existed).
+    religion: employee.religion || '',
     phone: employee.phone || '',
     department: departmentId,
     designation: designationId,
@@ -161,6 +169,9 @@ function valuesFrom(employee) {
 }
 
 const FORM_FIELDS = Object.keys(EMPTY)
+
+// The hint under the religion dropdown.
+const RELIGION_HINT = 'Used only for religion-specific holidays. Shown only on this employee\'s details.'
 
 // The hint under the job status dropdown.
 const STATUS_HINT = 'Resigned or Terminated blocks login. On leave is shown automatically from approved leave.'
@@ -274,6 +285,7 @@ function EmployeeForm({ employee }) {
     firstName: errorAt(errors, 'firstName'),
     lastName: errorAt(errors, 'lastName'),
     gender: errorAt(errors, 'gender'),
+    religion: errorAt(errors, 'religion'),
     dateOfBirth: errorAt(errors, 'dateOfBirth'),
     department: errorAt(errors, 'department'),
     designation: errorAt(errors, 'designation'),
@@ -293,6 +305,17 @@ function EmployeeForm({ employee }) {
     contactPhone: errorAt(errors, 'emergencyContact.phone'),
     password: errorAt(errors, 'password'),
     role: errorAt(errors, 'role'),
+  }
+
+  // The empty first choice of the Religion dropdown:
+  //   new employee                 "Select…"      (a religion must be chosen)
+  //   older record without one     "Not set yet"  (may stay empty: other changes still save)
+  //   religion already filled in   none           (it can be changed, but not cleared)
+  let religionPlaceholder = 'Select…'
+  if (isEdit && employee.religion) {
+    religionPlaceholder = null
+  } else if (isEdit) {
+    religionPlaceholder = 'Not set yet'
   }
 
   let currentDepartment = null
@@ -389,6 +412,11 @@ function EmployeeForm({ employee }) {
             <FormField id="gender" label="Gender" error={errorText.gender} required>
               <NativeSelect {...fieldA11y('gender', errorText.gender)} {...register('gender')}>
                 <OptionList labels={GENDER_LABELS} placeholder="Select…" />
+              </NativeSelect>
+            </FormField>
+            <FormField id="religion" label="Religion" error={errorText.religion} hint={RELIGION_HINT} required={religionPlaceholder !== 'Not set yet'}>
+              <NativeSelect {...fieldA11y('religion', errorText.religion, RELIGION_HINT)} {...register('religion')}>
+                <OptionList labels={RELIGION_LABELS} placeholder={religionPlaceholder} />
               </NativeSelect>
             </FormField>
             <FormField id="dateOfBirth" label="Date of birth" error={errorText.dateOfBirth}>

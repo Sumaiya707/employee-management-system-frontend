@@ -30,6 +30,17 @@ export const GENDER_LABELS = {
   other: 'Other',
 }
 
+// Religion of an employee (backend: models/Employee.js RELIGIONS). Used only for
+// religion-specific holidays. Shown on one employee's details, never in lists.
+export const RELIGION_LABELS = {
+  muslim: 'Muslim',
+  hindu: 'Hindu',
+  buddhist: 'Buddhist',
+  christian: 'Christian',
+  other: 'Other',
+  prefer_not_to_disclose: 'Prefer not to disclose',
+}
+
 // The allowance rules of a leave type (backend: models/LeaveType.js).
 export const ALLOWANCE_RULE_LABELS = {
   per_year: 'Per year',
@@ -79,6 +90,40 @@ export function paidText(isPaid) {
     return 'Unpaid'
   }
   return ''
+}
+
+// Holiday information (backend: models/WorkCalendar.js). The page shows these
+// labels instead of the stored values.
+// category: what kind of holiday it is (a label only).
+export const HOLIDAY_CATEGORY_LABELS = {
+  national: 'National',
+  religious: 'Religious',
+  company: 'Company',
+}
+
+// appliesTo: who gets the day off.
+export const HOLIDAY_APPLIES_TO_LABELS = {
+  everyone: 'Everyone',
+  muslim: 'Muslim employees',
+  hindu: 'Hindu employees',
+  buddhist: 'Buddhist employees',
+  christian: 'Christian employees',
+}
+
+// dateRule: how the date is decided. Nothing is calculated: the date is always entered by hand.
+export const HOLIDAY_DATE_RULE_LABELS = {
+  fixed: 'Fixed date',
+  islamic_moon_sighting: 'Islamic moon sighting',
+  hindu_lunar_calendar: 'Hindu lunar calendar',
+  buddhist_lunar_calendar: 'Buddhist lunar calendar',
+  easter_calculation: 'Easter calculation',
+  manually_announced: 'Manually announced',
+}
+
+// dateStatus: is this year's date final, or still waiting for an announcement?
+export const HOLIDAY_DATE_STATUS_LABELS = {
+  confirmed: 'Confirmed',
+  tentative: 'Tentative',
 }
 
 export const LEAVE_STATUS_LABELS = {

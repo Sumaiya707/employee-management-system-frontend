@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSession } from '@/features/auth/useSession'
 import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
-import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, assignmentName, designationLabel, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
+import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, assignmentName, designationLabel, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
 import { EmployeeDocumentsCard } from './EmployeeDocumentsCard'
 import { useGetEmployeeQuery, useResetEmployeePasswordMutation } from './employeesApi'
 
@@ -161,6 +161,8 @@ export default function EmployeeDetailPage() {
                   { label: 'Email', value: employee.email },
                   { label: 'Phone', value: employee.phone },
                   { label: 'Gender', value: labelFor(GENDER_LABELS, employee.gender) },
+                  // Older records may not have a religion yet; HR fills it in through Edit.
+                  { label: 'Religion', value: employee.religion ? RELIGION_LABELS[employee.religion] : 'Not set' },
                   { label: 'Date of birth', value: employee.dateOfBirth ? formatDate(employee.dateOfBirth) : null },
                   { label: 'Present address', value: employee.address, wide: true },
                   { label: 'Permanent address', value: employee.permanentAddress, wide: true },

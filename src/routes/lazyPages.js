@@ -19,3 +19,4 @@ export const WorkCalendarPage = lazy(() => import('@/features/workCalendar/WorkC
 export const HolidayCalendarPage = lazy(() => import('@/features/workCalendar/HolidayCalendarPage'))
 export const ActivityLogPage = lazy(() => import('@/features/activity/ActivityLogPage'))
 export const AnnouncementsPage = lazy(() => import('@/features/announcements/AnnouncementsPage'))
+export const AssistantPage = lazy(() => import('@/features/assistant/AssistantPage'))

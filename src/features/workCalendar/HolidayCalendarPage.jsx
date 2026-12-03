@@ -1,7 +1,10 @@
 // Company Holiday Calendar (read-only). Everyone with leave:request can open it
 // (Super Admin, HR and Employee). It READS the existing work calendar
-// (GET /api/work-calendar) and only shows it: holidays and weekend days are still
-// managed on the Work Calendar page by the Super Admin.
+// (GET /api/work-calendar) and only shows it: holidays are managed on the Work
+// Calendar page by HR and the Super Admin, weekend days by the Super Admin.
+// HR and the Super Admin (leave:manage) see every holiday. Everyone else sees only
+// their own holidays (everyone holidays and those of their religion): the backend
+// sends employees nothing else, and the page also checks appliesToMe.
 //
 // Dates are handled in UTC ("Date.UTC" and "getUTC..."), so the computer's own
 // time zone can never move a date to the day before or after.
@@ -11,8 +14,11 @@ import { Popover } from 'radix-ui'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Alert } from '@/components/ui/alert'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useSession } from '@/features/auth/useSession'
+import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useGetWorkCalendarQuery } from './workCalendarApi'
 
@@ -75,8 +81,14 @@ function buildCalendarCells(year, month) {
 }
 
 // A holiday as a small coloured label inside its date cell. Clicking it opens a
-// small box (popover) with the holiday's name and full date.
-function HolidayEvent({ name, dateText, faded }) {
+// small box (popover) with the holiday's name, full date, who it is for, and
+// whether its date is still tentative.
+function HolidayEvent({ holiday, faded }) {
+  // Older holidays have no category yet: they are shown as a plain "Holiday".
+  let categoryText = 'Holiday'
+  if (holiday.category) {
+    categoryText = HOLIDAY_CATEGORY_LABELS[holiday.category] + ' holiday'
+  }
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
@@ -88,14 +100,21 @@ function HolidayEvent({ name, dateText, faded }) {
             faded ? 'opacity-50' : ''
           )}
         >
-          {name}
+          {holiday.name}
         </button>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content sideOffset={6} align="start" className="z-50 w-64 rounded-md border bg-popover p-3 text-popover-foreground shadow-lg">
-          <p className="text-xs font-medium text-muted-foreground">Company holiday</p>
-          <p className="mt-1 font-semibold">{name}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{longDateText(dateText)}</p>
+          <p className="text-xs font-medium text-muted-foreground">{categoryText}</p>
+          <p className="mt-1 font-semibold">{holiday.name}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">{longDateText(holiday.date)}</p>
+          <p className="mt-0.5 text-sm text-muted-foreground">For: {HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</p>
+          {/* Tentative: the date may still change after the official announcement. */}
+          {holiday.dateStatus === 'tentative' ? (
+            <Badge variant="warning" className="mt-2">
+              Tentative date
+            </Badge>
+          ) : null}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -103,8 +122,8 @@ function HolidayEvent({ name, dateText, faded }) {
 }
 
 // One date cell: the day number, and the holiday labels of that day.
-function DayCell({ cell, holidayNames, isWeekend, isToday }) {
-  const isHoliday = holidayNames.length > 0
+function DayCell({ cell, holidays, isWeekend, isToday }) {
+  const isHoliday = holidays.length > 0
 
   // Background: a holiday always wins over the weekend grey; days of the
   // previous and next month are greyed too. (Solid colours, so the grid lines
@@ -131,8 +150,8 @@ function DayCell({ cell, holidayNames, isWeekend, isToday }) {
       {isHoliday ? <span className={cn('ml-1.5 size-1.5 rounded-full bg-accent sm:hidden', cell.inMonth ? '' : 'opacity-50')} aria-hidden="true" /> : null}
       {/* Larger screens: one label per holiday. */}
       <div className="hidden min-w-0 flex-col gap-1 sm:flex">
-        {holidayNames.map((name) => (
-          <HolidayEvent key={name} name={name} dateText={cell.dateText} faded={!cell.inMonth} />
+        {holidays.map((holiday) => (
+          <HolidayEvent key={holiday.name + holiday.appliesTo} holiday={holiday} faded={!cell.inMonth} />
         ))}
       </div>
     </div>
@@ -161,6 +180,9 @@ function Legend() {
 
 export default function HolidayCalendarPage() {
   const calendar = useGetWorkCalendarQuery()
+  const { can } = useSession()
+  // HR and the Super Admin manage the holidays, so they see all of them.
+  const seesAllHolidays = can('leave:manage')
   const today = getToday()
   // The month on screen. month: 0 = January ... 11 = December.
   const [shown, setShown] = useState({ year: today.year, month: today.month })
@@ -208,16 +230,20 @@ export default function HolidayCalendarPage() {
   // "2026-12-": every date of the shown month starts with this text.
   const monthPrefix = shown.year + '-' + twoDigits(shown.month + 1) + '-'
 
-  // The holiday names of each date, e.g. { "2026-12-16": ["Victory Day"] }.
-  // A list per date, so more than one entry on the same date is shown too.
+  // The holidays of each date, e.g. { "2026-12-16": [the Victory Day holiday] }.
+  // A list per date, because two religions can have a holiday on the same date.
   // The backend already sorts the holidays by date.
-  const namesByDate = {}
+  const holidaysByDate = {}
   const holidaysThisMonth = []
   for (const holiday of calendar.data.holidays) {
-    if (!namesByDate[holiday.date]) {
-      namesByDate[holiday.date] = []
+    // An employee sees only their own holidays (appliesToMe comes from the backend).
+    if (!seesAllHolidays && !holiday.appliesToMe) {
+      continue
     }
-    namesByDate[holiday.date].push(holiday.name)
+    if (!holidaysByDate[holiday.date]) {
+      holidaysByDate[holiday.date] = []
+    }
+    holidaysByDate[holiday.date].push(holiday)
     if (holiday.date.startsWith(monthPrefix)) {
       holidaysThisMonth.push(holiday)
     }
@@ -230,7 +256,7 @@ export default function HolidayCalendarPage() {
       {header}
 
       {!calendar.data.configured ? (
-        <Alert className="mb-6">The holiday calendar has not been set up yet. The Super Admin sets it up on the Work Calendar page.</Alert>
+        <Alert className="mb-6">The holiday calendar has not been set up yet. It is set up on the Work Calendar page.</Alert>
       ) : null}
 
       <Card className="overflow-hidden">
@@ -265,7 +291,7 @@ export default function HolidayCalendarPage() {
             <DayCell
               key={cell.dateText}
               cell={cell}
-              holidayNames={namesByDate[cell.dateText] || []}
+              holidays={holidaysByDate[cell.dateText] || []}
               isWeekend={calendar.data.weekendDays.includes(cell.weekday)}
               isToday={cell.dateText === today.text}
             />
@@ -293,16 +319,22 @@ export default function HolidayCalendarPage() {
               {holidaysThisMonth.map((holiday) => {
                 const date = new Date(holiday.date + 'T00:00:00.000Z')
                 return (
-                  <li key={holiday.date + holiday.name} className="flex items-center gap-3 py-2.5">
+                  <li key={holiday.date + holiday.appliesTo} className="flex items-center gap-3 py-2.5">
                     {/* A small date tile: the month on top, the day number below. */}
                     <div className="flex w-12 shrink-0 flex-col items-center rounded-md border bg-accent-soft py-1">
                       <span className="text-[10px] font-semibold text-accent-soft-foreground uppercase">{MONTH_NAMES[date.getUTCMonth()].slice(0, 3)}</span>
                       <span className="text-base leading-5 font-semibold tabular-nums">{date.getUTCDate()}</span>
                     </div>
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate font-medium">{holiday.name}</p>
                       <p className="text-sm text-muted-foreground">{longDateText(holiday.date)}</p>
+                      {/* Who gets the day off, and the kind of holiday (if set). */}
+                      <p className="text-sm text-muted-foreground">
+                        For: {HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}
+                        {holiday.category ? ' · ' + HOLIDAY_CATEGORY_LABELS[holiday.category] : ''}
+                      </p>
                     </div>
+                    {holiday.dateStatus === 'tentative' ? <Badge variant="warning">Tentative</Badge> : null}
                   </li>
                 )
               })}

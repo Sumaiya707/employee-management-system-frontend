@@ -41,9 +41,11 @@
 | Shifts and roster | HR / Super Admin: Shifts tab (add, edit, activate / deactivate regular shifts: name, start / end time, working days, grace period; overnight shifts) and Roster tab (assign a shift to an employee for a date range; edit; delete future entries). Employees: "My Roster", their own entries read-only, and "Today's shift" on the dashboard |
 | Leave | Request with an active leave type (its payment type and allowance are shown), counted in working days; cancel own pending request; HR review (approve / reject with note) |
 | Leave balances | Table with allowance, used, pending and remaining per leave type and year (last / this / next year) on My Leave and, for HR / Super Admin, on the employee details page. The request form shows the available days and disables Submit when the request needs more days than are left, or a "per year" request crosses two years. The review dialog shows the balance and disables Approve when approved + pending days are over the current allowance (Reject stays available) |
-| Leave Types, Work Calendar | Super Admin only (HR and employees do not see them and get Forbidden by URL): add, edit, activate / deactivate leave types (paid / unpaid, allowance rule), and delete a leave type that no request uses (active or inactive); choose weekend days and add / remove holidays. Leave cannot be requested until the work calendar is saved |
+| Leave Types | Super Admin only (HR and employees do not see it and get Forbidden by URL): add, edit, activate / deactivate leave types (paid / unpaid, allowance rule), and delete a leave type that no request uses (active or inactive) |
+| Work Calendar | HR and the Super Admin (`leave:manage`; employees get Forbidden by URL): add, edit and delete holidays (category, who it is for, how the date is decided, tentative / confirmed); only the Super Admin chooses the weekend days and saves the calendar for the first time. Leave cannot be requested until the work calendar is saved |
 | Workforce accounts | No separate User Accounts page: every Employee and HR person is created on Employees → New Employee (one Save = one record + one linked login account). The Super Admin chooses the login role (Employee or HR) and changes it on Edit; HR always creates Employees. Details shows the login role; Edit and Reset password are hidden for your own record and, for HR users, for HR people. HR staff with a record get "My workday" on the dashboard and Mine / Organisation (or My roster) views on Attendance, Leave and Shifts |
 | Roles & Permissions | Super Admin: list, create custom roles, edit permissions and data scope, activate / deactivate custom roles |
+| AI Assistant | Everyone (`dashboard:view`): one read-only assistant (Google Gemini, called only by the backend) that answers from the user's own permitted PeopleDesk data. Conversation list with New chat, open / continue / rename / delete own conversations, 25 exchanges at a time with "Load earlier messages", Thinking indicator, error message with Try again (the question stays in the box), questions left today, historical-answer label. Answers are shown as plain text |
 | Theme | Light, dark and system mode, remembered in the browser |
 
 Not built because the backend has no API for it yet: activity log page, reports, forgot password. See [docs/PLAN.md](docs/PLAN.md).
@@ -157,6 +159,7 @@ src/
 ├── layouts/                 AppLayout, Sidebar, Header (user menu, theme, mobile drawer)
 ├── pages/                   Login, forced password change, status pages
 ├── features/
+│   ├── assistant/           AssistantPage, ConversationList, ChatPanel, assistantApi (AI Assistant)
 │   ├── auth/                authApi, authSlice, useSession, ChangePasswordForm
 │   ├── dashboard/           DashboardPage (loads data, picks the dashboard), AdminDashboard,
 │   │                        HrDashboard, EmployeeDashboard, SharedSections, widgets

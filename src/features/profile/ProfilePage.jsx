@@ -14,7 +14,7 @@ import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { useSession } from '@/features/auth/useSession'
 import { EmployeeDocumentsCard } from '@/features/employees/EmployeeDocumentsCard'
 import { normalizeError } from '@/lib/apiError'
-import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
+import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
 import { ContactForm } from './ContactForm'
 import { useGetProfileQuery, useUploadPhotoMutation } from './profileApi'
 
@@ -135,6 +135,8 @@ export default function ProfilePage() {
                     { label: 'Employment type', value: labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType) },
                     { label: 'Joining date', value: formatDate(employee.joiningDate) },
                     { label: 'Gender', value: labelFor(GENDER_LABELS, employee.gender) },
+                    // Shown only: the employee cannot change it (HR or the Super Admin does).
+                    { label: 'Religion', value: employee.religion ? RELIGION_LABELS[employee.religion] : 'Not set' },
                     { label: 'Date of birth', value: employee.dateOfBirth ? formatDate(employee.dateOfBirth) : null },
                   ]}
                 />

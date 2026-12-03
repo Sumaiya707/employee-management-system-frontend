@@ -83,7 +83,8 @@ function EmploymentSection({ record, todayShift, canOpenProfile }) {
 }
 
 // Own attendance from the 1st of this month to today (data.myAttendanceThisMonth).
-// The backend uses the daily rules: holidays, days off, approved leave and today
+// The backend uses the daily rules: my holidays (for everyone or for my religion),
+// days off, approved leave and today
 // are never counted as Absent; today's ongoing clock-in counts as Present or Late.
 function MyMonthSection({ month }) {
   return (

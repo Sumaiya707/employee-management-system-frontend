@@ -9,6 +9,7 @@ import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import {
   ActivityLogPage,
   AnnouncementsPage,
+  AssistantPage,
   AttendancePage,
   DashboardPage,
   DepartmentsPage,
@@ -65,14 +66,19 @@ export const router = createBrowserRouter([
               { path: 'shifts', element: guarded('roster:view', <ShiftsPage />) },
               { path: 'departments', element: guarded('departments:view', <DepartmentsPage />) },
               { path: 'designations', element: guarded('designations:view', <DesignationsPage />) },
-              // Leave Setup: Super Admin only (HR has leave:manage but may not open these).
+              // Leave Types: Super Admin only (HR has leave:manage but may not open it).
               { path: 'leave-types', element: <RequireSuperAdmin><LeaveTypesPage /></RequireSuperAdmin> },
-              { path: 'work-calendar', element: <RequireSuperAdmin><WorkCalendarPage /></RequireSuperAdmin> },
+              // Work Calendar: HR and the Super Admin manage holidays (leave:manage);
+              // the page itself lets only the Super Admin change the weekend days.
+              { path: 'work-calendar', element: guarded('leave:manage', <WorkCalendarPage />) },
               { path: 'roles', element: guarded('roles:view', <RolesPage />) },
               { path: 'roles/new', element: guarded('roles:manage', <RoleFormPage />) },
               { path: 'roles/:id', element: guarded('roles:view', <RoleFormPage />) },
               { path: 'activity', element: guarded('activity:view', <ActivityLogPage />) },
               { path: 'announcements', element: guarded('dashboard:view', <AnnouncementsPage />) },
+              // AI Assistant: everyone with dashboard:view; each user only reaches their own conversations.
+              { path: 'assistant', element: guarded('dashboard:view', <AssistantPage />) },
+              { path: 'assistant/:conversationId', element: guarded('dashboard:view', <AssistantPage />) },
               { path: 'no-access', element: <NoAccessPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],

@@ -8,10 +8,12 @@ import { CountBarChart } from './charts'
 
 // Today's attendance of everyone who still works here (data.todayAttendance).
 // Every person is in at most ONE of the last four cards; "Clocked in" is the
-// total of "Still working" + "Finished". People with no shift today, or on a
-// holiday, are not counted as "Not clocked in yet".
+// total of "Still working" + "Finished". People with no shift today, or on one of
+// their holidays (for everyone or for their religion), are not counted as
+// "Not clocked in yet".
 export function TodayAttendanceSection({ attendance }) {
   let description = formatDate(attendance.date)
+  // isHoliday = today is a holiday for EVERYONE (a religion's holiday is not shown here).
   if (attendance.isHoliday) {
     description = description + ' · Holiday'
   }

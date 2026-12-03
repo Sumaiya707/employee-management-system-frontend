@@ -91,9 +91,13 @@ function RequestForm({ onDone, onCancel }) {
   let requestedDays = null
   if (calendarReady) {
     // countWorkingDays needs only the holiday DATES, so we copy them into a simple list.
+    // Only MY holidays: the backend marks them with appliesToMe (everyone holidays and
+    // those of my religion), using the same rule it uses to count the days when I submit.
     const holidayDates = []
     for (const holiday of calendar.data.holidays) {
-      holidayDates.push(holiday.date)
+      if (holiday.appliesToMe) {
+        holidayDates.push(holiday.date)
+      }
     }
     requestedDays = countWorkingDays(startDate, endDate, calendar.data.weekendDays, holidayDates)
     if (requestedDays !== null) {

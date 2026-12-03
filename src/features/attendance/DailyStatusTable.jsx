@@ -39,9 +39,11 @@ export function DailyStatusTable() {
         {daily.data ? <span className="text-sm text-muted-foreground">{formatDate(daily.data.date)}</span> : null}
       </div>
 
+      {/* isHoliday = a holiday for EVERYONE. A religion's holiday is shown only in
+          the rows of that religion's employees (status "Holiday"). */}
       {daily.data && daily.data.isHoliday ? (
         <div className="p-4 pb-0">
-          <Alert>This day is a holiday: nobody is Late or Absent.</Alert>
+          <Alert>This day is a holiday for everyone: nobody is Late or Absent.</Alert>
         </div>
       ) : null}
 

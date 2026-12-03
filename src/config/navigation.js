@@ -5,6 +5,7 @@
 // Only implemented pages are listed. Backend permissions without an API yet
 // (reports) have no page.
 import {
+  BotIcon,
   BriefcaseBusinessIcon,
   Building2Icon,
   CalendarClockIcon,
@@ -29,6 +30,8 @@ export const NAV_SECTIONS = [
       { to: '/profile', label: 'My Personnel Information', icon: IdCardIcon, permission: 'profile:view' },
       // Everyone: Employees read live announcements; HR and Super Admin also manage them.
       { to: '/announcements', label: 'Announcements', icon: MegaphoneIcon, permission: 'dashboard:view' },
+      // Everyone: the AI Assistant answers from the user's own permitted PeopleDesk data (read-only).
+      { to: '/assistant', label: 'AI Assistant', icon: BotIcon, permission: 'dashboard:view' },
     ],
   },
   {
@@ -53,12 +56,14 @@ export const NAV_SECTIONS = [
     ],
   },
   {
-    // Leave policy: only the Super Admin (superAdminOnly), the same rule as the backend
-    // (middlewares/requireSuperAdmin.js). HR also has leave:manage, but does not see these.
+    // Leave policy. Leave Types: only the Super Admin (superAdminOnly), the same rule
+    // as the backend (middlewares/requireSuperAdmin.js).
+    // Work Calendar: HR and the Super Admin (leave:manage) manage the holidays;
+    // only the Super Admin changes the weekend days (checked on the page and the backend).
     title: 'Leave Setup',
     items: [
       { to: '/leave-types', label: 'Leave Types', icon: ListChecksIcon, permission: 'leave:manage', superAdminOnly: true },
-      { to: '/work-calendar', label: 'Work Calendar', icon: CalendarCogIcon, permission: 'leave:manage', superAdminOnly: true },
+      { to: '/work-calendar', label: 'Work Calendar', icon: CalendarCogIcon, permission: 'leave:manage' },
     ],
   },
   {
