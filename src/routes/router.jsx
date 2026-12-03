@@ -17,6 +17,7 @@ import {
   EmployeeDetailPage,
   EmployeeFormPage,
   EmployeesPage,
+  EventsPage,
   ForcedPasswordPage,
   HolidayCalendarPage,
   LeavePage,
@@ -79,6 +80,8 @@ export const router = createBrowserRouter([
               { path: 'roles/:id', element: guarded('roles:view', <RoleFormPage />) },
               { path: 'activity', element: guarded('activity:view', <ActivityLogPage />) },
               { path: 'announcements', element: guarded('dashboard:view', <AnnouncementsPage />) },
+              // Company Events: everyone views; only HR and the Super Admin manage (the page and the backend check).
+              { path: 'events', element: guarded('dashboard:view', <EventsPage />) },
               // AI Assistant: everyone with dashboard:view; each user only reaches their own conversations.
               { path: 'assistant', element: guarded('dashboard:view', <AssistantPage />) },
               { path: 'assistant/:conversationId', element: guarded('dashboard:view', <AssistantPage />) },

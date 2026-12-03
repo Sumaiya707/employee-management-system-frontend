@@ -1,0 +1,138 @@
+// One event as a gallery card: a large cover picture with the date and category
+// on it, then the title, date, time, location, description and registration status.
+//   canManage     HR / Super Admin: Edit, Registrations and Delete buttons
+//   canRegister   the logged-in person has an employee record (Employees, and HR
+//                 staff who have one): Register / Cancel registration
+//   isPast        the event day is over: no registering any more
+import { CalendarIcon, CheckIcon, Clock3Icon, MapPinIcon, PencilIcon, Trash2Icon, UsersIcon } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { longDateText, MONTH_NAMES } from '@/lib/calendarDates'
+import { normalizeError } from '@/lib/apiError'
+import { EventCover } from './EventCover'
+import { categoryInfo, coverAddress } from './eventCategories'
+import { useCancelEventRegistrationMutation, useRegisterForEventMutation } from './eventsApi'
+
+// Long descriptions are cut to three lines until "Show more" is clicked.
+// 120 characters already fill three lines on a phone-width card.
+const LONG_DESCRIPTION = 120
+
+// "Registration open · 3 registered", "Registration closed · 1 registered" or "No registration needed".
+// Only the number of people is shown, never who.
+function RegistrationStatus({ event }) {
+  if (!event.registrationEnabled && event.registeredCount === 0) {
+    return <Badge variant="outline">No registration needed</Badge>
+  }
+  return (
+    <Badge variant={event.registrationEnabled ? 'success' : 'neutral'}>
+      {event.registrationEnabled ? 'Registration open' : 'Registration closed'} · {event.registeredCount} registered
+    </Badge>
+  )
+}
+
+export function EventCard({ event, canManage, canRegister, isPast, onEdit, onDelete, onShowRegistrations }) {
+  const [registerForEvent, registerState] = useRegisterForEventMutation()
+  const [cancelRegistration, cancelState] = useCancelEventRegistrationMutation()
+  const [expanded, setExpanded] = useState(false)
+  const isWorking = registerState.isLoading || cancelState.isLoading
+
+  async function toggleRegistration() {
+    try {
+      if (event.isRegistered) {
+        await cancelRegistration(event.id).unwrap()
+        toast.success('Your registration was cancelled')
+      } else {
+        await registerForEvent(event.id).unwrap()
+        toast.success('You are registered for "' + event.title + '"')
+      }
+    } catch (error) {
+      toast.error('Not saved', { description: normalizeError(error).message })
+    }
+  }
+
+  // Register: open and not over. Cancel: registered and not over (also after it was closed).
+  const showRegister = canRegister && !isPast && event.registrationEnabled && !event.isRegistered
+  const showCancel = canRegister && !isPast && event.isRegistered
+
+  const [year, month, day] = event.date.split('-')
+  // Long = many characters, or more than three lines (the card shows three).
+  const isLong = event.description.length > LONG_DESCRIPTION || event.description.split('\n').length > 3
+
+  return (
+    <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+      <EventCover category={event.category} src={coverAddress(event)}>
+        {/* The date as a small calendar sheet. */}
+        <div className="absolute top-3 left-3 min-w-14 rounded-lg bg-card/95 px-2 py-1 text-center shadow">
+          <div className="text-[10px] font-semibold tracking-wide text-accent uppercase">{MONTH_NAMES[Number(month) - 1].slice(0, 3)}</div>
+          <div className="text-xl leading-6 font-bold tabular-nums">{Number(day)}</div>
+          <div className="text-[10px] text-muted-foreground tabular-nums">{year}</div>
+        </div>
+        <span className="absolute top-3 right-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+          {categoryInfo(event.category).label}
+        </span>
+        {event.isRegistered ? (
+          <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-white shadow dark:text-black">
+            <CheckIcon className="size-3.5" aria-hidden="true" />
+            You are registered
+          </span>
+        ) : null}
+      </EventCover>
+
+      <div className="flex flex-1 flex-col gap-3 p-4">
+        <h3 className="text-lg leading-snug font-semibold">{event.title}</h3>
+        <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
+          <li className="flex items-center gap-2">
+            <CalendarIcon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            {longDateText(event.date)}
+          </li>
+          <li className="flex items-center gap-2">
+            <Clock3Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <span className="tabular-nums">
+              {event.startTime}–{event.endTime}
+            </span>
+          </li>
+          <li className="flex items-center gap-2">
+            <MapPinIcon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            {event.location}
+          </li>
+        </ul>
+
+        {/* whitespace-pre-line keeps the line breaks that were typed. */}
+        <p className={expanded ? 'text-sm whitespace-pre-line' : 'line-clamp-3 text-sm whitespace-pre-line'}>{event.description}</p>
+        {isLong ? (
+          <Button variant="link" size="sm" className="self-start" onClick={() => setExpanded(!expanded)}>
+            {expanded ? 'Show less' : 'Show more'}
+          </Button>
+        ) : null}
+
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+          <RegistrationStatus event={event} />
+          {showRegister || showCancel ? (
+            <Button size="sm" variant={showCancel ? 'outline' : 'accent'} disabled={isWorking} onClick={toggleRegistration}>
+              {showCancel ? 'Cancel registration' : 'Register'}
+            </Button>
+          ) : null}
+        </div>
+
+        {canManage ? (
+          <div className="flex flex-wrap gap-1 border-t pt-3">
+            <Button variant="ghost" size="sm" onClick={() => onEdit(event)}>
+              <PencilIcon aria-hidden="true" />
+              Edit
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => onShowRegistrations(event)}>
+              <UsersIcon aria-hidden="true" />
+              Registrations
+            </Button>
+            <Button variant="ghost" size="sm" className="text-danger" onClick={() => onDelete(event)}>
+              <Trash2Icon aria-hidden="true" />
+              Delete
+            </Button>
+          </div>
+        ) : null}
+      </div>
+    </article>
+  )
+}

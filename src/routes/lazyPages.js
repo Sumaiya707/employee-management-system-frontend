@@ -21,3 +21,4 @@ export const ActivityLogPage = lazy(() => import('@/features/activity/ActivityLo
 export const AnnouncementsPage = lazy(() => import('@/features/announcements/AnnouncementsPage'))
 export const AssistantPage = lazy(() => import('@/features/assistant/AssistantPage'))
 export const SchedulePage = lazy(() => import('@/features/schedule/SchedulePage'))
+export const EventsPage = lazy(() => import('@/features/events/EventsPage'))

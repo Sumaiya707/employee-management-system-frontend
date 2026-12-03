@@ -1,11 +1,11 @@
-// One item of a day in My Schedule: a shift, a holiday, leave, or a day off.
-// This is the ONLY place that decides how each item type looks, so a new type
-// (e.g. company events later) only needs one more entry in itemLook below.
+// One item of a day in My Schedule: a shift, a holiday, leave, a day off or a
+// company event. This is the ONLY place that decides how each item type looks.
 //
 // Approved and pending leave never differ by colour alone:
 //   approved -> solid green label with a check icon
 //   pending  -> dashed amber outline, a clock icon and "(pending)" in the text
-import { BriefcaseIcon, CalendarHeartIcon, CheckIcon, Clock3Icon, CoffeeIcon, MinusIcon } from 'lucide-react'
+// Company events: a party-popper icon on an outlined card label, "✓" when I registered.
+import { BriefcaseIcon, CalendarHeartIcon, CheckIcon, Clock3Icon, CoffeeIcon, MinusIcon, PartyPopperIcon } from 'lucide-react'
 import { HOLIDAY_CATEGORY_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
@@ -52,6 +52,18 @@ function itemLook(item) {
       long: item.leaveTypeName + ' (pending approval)',
     }
   }
+  if (item.type === 'event') {
+    let registered = ''
+    if (item.isRegistered) {
+      registered = ' · Registered'
+    }
+    return {
+      icon: PartyPopperIcon,
+      style: 'border border-primary/40 bg-card text-foreground',
+      short: (item.startTime ? item.startTime + ' ' : '') + item.title + (item.isRegistered ? ' ✓' : ''),
+      long: item.title + ' · ' + item.startTime + '–' + item.endTime + ' · ' + item.location + registered,
+    }
+  }
   if (item.type === 'dayOff') {
     return { icon: CoffeeIcon, style: 'text-muted-foreground', short: 'Day off', long: 'Weekly day off' }
   }
@@ -86,6 +98,7 @@ export function ScheduleLegend() {
     { type: 'holiday', name: 'Holiday' },
     { type: 'leave', status: 'approved', leaveTypeName: 'Approved leave' },
     { type: 'leave', status: 'pending', leaveTypeName: 'Leave' },
+    { type: 'event', title: 'Company event', startTime: '' },
     { type: 'dayOff' },
   ]
   return (

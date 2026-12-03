@@ -19,6 +19,7 @@ import {
   ListChecksIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
+  PartyPopperIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from 'lucide-react'
@@ -31,6 +32,8 @@ export const NAV_SECTIONS = [
       { to: '/profile', label: 'My Personnel Information', icon: IdCardIcon, permission: 'profile:view' },
       // Everyone: Employees read live announcements; HR and Super Admin also manage them.
       { to: '/announcements', label: 'Announcements', icon: MegaphoneIcon, permission: 'dashboard:view' },
+      // Everyone: Employees view events and register; HR and Super Admin also manage them.
+      { to: '/events', label: 'Company Events', icon: PartyPopperIcon, permission: 'dashboard:view' },
       // Everyone: the AI Assistant answers from the user's own permitted PeopleDesk data (read-only).
       { to: '/assistant', label: 'AI Assistant', icon: BotIcon, permission: 'dashboard:view' },
     ],
