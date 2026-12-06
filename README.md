@@ -48,6 +48,8 @@
 | My Schedule | Everyone with `roster:view` (Workplace → My Schedule, `/schedule`): their OWN shifts, days off, holidays and leave on a Month view (Monday-first grid) or a Week view (seven day columns, Monday to Sunday), with Previous / Today / Next and a legend. Approved leave (green) and pending leave (dashed, "pending") are shown on every date of the request. Dates are Bangladesh-local. A user without an employee record sees a short notice instead. Company events are shown too (party-popper label, "✓" when you registered) |
 | Company Events | Everyone (`dashboard:view`, Overview → Company Events, `/events`), Upcoming / Past, as a responsive gallery (1 / 2 / 3 columns): each card has a large cover photo (or a colourful picture for its category: celebration, annual event, meeting, training, office activity), a date sheet, the title, date, time, location, description (Show more) and the registration status. Anyone with their own employee record (HR staff included) can Register / Cancel registration; only the number registered is shown, never who. HR and the Super Admin (with or without an employee record) also get New event, Edit (with cover image upload, replace and remove: JPG, PNG or WebP up to 2 MB), Registrations (who registered) and Delete with confirmation on each card |
 | AI Assistant | Everyone (`dashboard:view`): one read-only assistant (Google Gemini, called only by the backend) that answers from the user's own permitted PeopleDesk data. Conversation list with New chat, open / continue / rename / delete own conversations, 25 exchanges at a time with "Load earlier messages", Thinking indicator, error message with Try again (the question stays in the box), questions left today, historical-answer label. Answers are shown as plain text |
+| Workplace Reports | Employees only (Workplace → My Reports, `/my-reports`): report a workplace concern or incident to HR, Identified or Anonymous, with category, description, exact or approximate date, optional time and location, person involved (none, or someone outside PeopleDesk), Immediate Danger Yes / No (Yes shows an emergency warning) and up to 5 files (PDF, JPG, PNG, WebP, DOCX, 10 MB each). Own reports only, with status (New, Under Review, Resolved) and its history; edit, delete and change files only while New; messages with HR until Resolved. HR only (Workplace → Workplace Reports, `/workplace-reports`): all reports with category, status and priority filters; reporter name, or "Anonymous"; view files (no editing or uploads); priority; status New → Under Review → Resolved (no going back); messages; delete. The Super Admin has no access |
+| Notifications | Bell in the header with the unread count: HR is told about new reports, the employee about status changes. Mark one or all as read; opening one goes to the report |
 | Theme | Light, dark and system mode, remembered in the browser |
 
 Not built because the backend has no API for it yet: activity log page, reports, forgot password. See [docs/PLAN.md](docs/PLAN.md).
@@ -157,7 +159,7 @@ src/
 ├── app/                     Redux store, theme provider
 ├── api/                     baseApi.js (RTK Query, session handling), health.js
 ├── config/                  brand.js (name and wording), navigation.js (pages + permissions)
-├── routes/                  router.jsx, guards.jsx (session, auth, permission), lazyPages.js
+├── routes/                  router.jsx, guards.jsx (session, auth, permission, role), lazyPages.js
 ├── layouts/                 AppLayout, Sidebar, Header (user menu, theme, mobile drawer)
 ├── pages/                   Login, forced password change, status pages
 ├── features/
@@ -173,6 +175,11 @@ src/
 │   ├── attendance/          AttendancePage, TodayAttendanceCard, correction dialog, DailyStatusTable
 │   ├── shifts/              ShiftsPage (Shifts + Roster tabs, My Roster), shift and roster dialogs, shiftsApi
 │   ├── leave/               LeavePage, request and review dialogs
+│   ├── notifications/       NotificationBell, notificationsApi (header bell)
+│   ├── workplaceReports/    MyReportsPage, MyReportDetailsPage (Employee), WorkplaceReportsPage,
+│   │                        HrReportDetailsPage (HR), ReportFormDialog, AttachmentPicker,
+│   │                        ReportInformation, ReportMessages, ReportStatus, reportOptions,
+│   │                        workplaceReportsApi
 │   └── roles/               RolesPage, RoleFormPage
 ├── components/              Shared pieces (forms, tables, states, dialogs) and ui/ (shadcn-style)
 ├── hooks/                   useListParams (filters in the URL)
@@ -193,5 +200,6 @@ Run backend and frontend, then for **each role** (Super Admin, HR, Employee):
 5. HR: review leave, correct attendance, set an employee to Resigned (login blocked) and back to Active (login restored).
 6. HR: create a shift (also an overnight one), assign it in the roster, try an overlapping entry (refused), open the Daily status tab.
 7. Super Admin: create an HR person on New Employee (login role HR) → log in as them → change the temporary password → clock in, request leave, open My roster; set them to Terminated and back to Active; edit a role, deactivate a custom role.
-8. Log out → back on the login page; the browser back button does not reopen the app.
-9. Switch light / dark mode; try a phone-sized window.
+8. Workplace Reports: Employee submits an Identified and an Anonymous report (with a file), edits and messages while New; HR sees the name or "Anonymous", sets priority, starts review, resolves; the employee gets notifications and can no longer edit, then no longer message. The Super Admin gets "Access denied" on both pages.
+9. Log out → back on the login page; the browser back button does not reopen the app.
+10. Switch light / dark mode; try a phone-sized window.

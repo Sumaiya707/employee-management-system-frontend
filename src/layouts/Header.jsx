@@ -11,6 +11,7 @@ import { Dialog, SheetContent } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useLogoutMutation } from '@/features/auth/authApi'
 import { useSession } from '@/features/auth/useSession'
+import { NotificationBell } from '@/features/notifications/NotificationBell'
 import { normalizeError } from '@/lib/apiError'
 import { fullName } from '@/lib/format'
 import { SidebarAccount, SidebarNav } from './Sidebar'
@@ -96,6 +97,7 @@ export function Header() {
       </div>
 
       <div className="ml-auto flex items-center gap-1">
+        <NotificationBell />
         <ThemeToggle />
         <UserMenu />
       </div>

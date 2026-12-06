@@ -119,6 +119,17 @@ export function RequireSuperAdmin({ children }) {
   return children
 }
 
+// A page only one role may open (Workplace Reports). The backend
+// checks the same rule (requireEmployeeRole.js / requireHrRole.js).
+export function RequireRole({ roleKey, children }) {
+  const { user } = useSession()
+  // Block users whose role does not match
+  if (!user || !user.role || user.role.key !== roleKey) {
+    return <ForbiddenPage />
+  }
+  return children
+}
+
 export function HomeRedirect() {
   const { user } = useSession()
   return <Navigate to={homePathFor(user)} replace />

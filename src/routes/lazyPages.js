@@ -22,3 +22,7 @@ export const AnnouncementsPage = lazy(() => import('@/features/announcements/Ann
 export const AssistantPage = lazy(() => import('@/features/assistant/AssistantPage'))
 export const SchedulePage = lazy(() => import('@/features/schedule/SchedulePage'))
 export const EventsPage = lazy(() => import('@/features/events/EventsPage'))
+export const MyReportsPage = lazy(() => import('@/features/workplaceReports/MyReportsPage'))
+export const MyReportDetailsPage = lazy(() => import('@/features/workplaceReports/MyReportDetailsPage'))
+export const WorkplaceReportsPage = lazy(() => import('@/features/workplaceReports/WorkplaceReportsPage'))
+export const HrReportDetailsPage = lazy(() => import('@/features/workplaceReports/HrReportDetailsPage'))

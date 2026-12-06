@@ -19,7 +19,9 @@ import {
   ListChecksIcon,
   LayoutDashboardIcon,
   MegaphoneIcon,
+  MessageSquareWarningIcon,
   PartyPopperIcon,
+  ShieldAlertIcon,
   ShieldCheckIcon,
   UsersIcon,
 } from 'lucide-react'
@@ -52,6 +54,9 @@ export const NAV_SECTIONS = [
       { to: '/shifts', label: 'Shifts', selfLabel: 'My Roster', icon: Clock3Icon, permission: 'roster:view' },
       // Everyone with roster:view: their OWN shifts, days off, holidays and leave as a calendar.
       { to: '/schedule', label: 'My Schedule', icon: CalendarRangeIcon, permission: 'roster:view' },
+      // Workplace concerns: only Employees report, only HR manages (roleKey).
+      { to: '/my-reports', label: 'My Reports', icon: MessageSquareWarningIcon, permission: 'dashboard:view', roleKey: 'employee' },
+      { to: '/workplace-reports', label: 'Workplace Reports', icon: ShieldAlertIcon, permission: 'dashboard:view', roleKey: 'hr' },
     ],
   },
   {
@@ -98,6 +103,10 @@ function canOpenItem(user, item) {
     isSuperAdmin = true
   }
   if (item.superAdminOnly && !isSuperAdmin) {
+    return false
+  }
+  // Show role-specific pages only to that role
+  if (item.roleKey && (!user.role || user.role.key !== item.roleKey)) {
     return false
   }
   return true

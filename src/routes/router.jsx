@@ -20,19 +20,28 @@ import {
   EventsPage,
   ForcedPasswordPage,
   HolidayCalendarPage,
+  HrReportDetailsPage,
   LeavePage,
   LeaveTypesPage,
+  MyReportDetailsPage,
+  MyReportsPage,
   ProfilePage,
   RoleFormPage,
   RolesPage,
   SchedulePage,
   ShiftsPage,
   WorkCalendarPage,
+  WorkplaceReportsPage,
 } from './lazyPages'
-import { GuestOnly, HomeRedirect, RequireAuth, RequirePermission, RequireSuperAdmin, SessionGate } from './guards'
+import { GuestOnly, HomeRedirect, RequireAuth, RequirePermission, RequireRole, RequireSuperAdmin, SessionGate } from './guards'
 
 function guarded(permission, element) {
   return <RequirePermission permission={permission}>{element}</RequirePermission>
+}
+
+// Allow the page only for one role
+function roleOnly(roleKey, element) {
+  return <RequireRole roleKey={roleKey}>{element}</RequireRole>
 }
 
 export const router = createBrowserRouter([
@@ -85,6 +94,11 @@ export const router = createBrowserRouter([
               // AI Assistant: everyone with dashboard:view; each user only reaches their own conversations.
               { path: 'assistant', element: guarded('dashboard:view', <AssistantPage />) },
               { path: 'assistant/:conversationId', element: guarded('dashboard:view', <AssistantPage />) },
+              // Workplace Reports: Employees submit their own; only HR manages all of them.
+              { path: 'my-reports', element: roleOnly('employee', <MyReportsPage />) },
+              { path: 'my-reports/:id', element: roleOnly('employee', <MyReportDetailsPage />) },
+              { path: 'workplace-reports', element: roleOnly('hr', <WorkplaceReportsPage />) },
+              { path: 'workplace-reports/:id', element: roleOnly('hr', <HrReportDetailsPage />) },
               { path: 'no-access', element: <NoAccessPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],
