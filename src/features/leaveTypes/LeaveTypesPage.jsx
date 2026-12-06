@@ -86,7 +86,7 @@ export default function LeaveTypesPage() {
   const addButton = (
     <Button onClick={() => setFormState({ open: true, leaveType: null })}>
       <PlusIcon aria-hidden="true" />
-      Add Leave Type
+      Add leave type
     </Button>
   )
 
@@ -149,15 +149,15 @@ export default function LeaveTypesPage() {
                     </TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, leaveType: leaveType })}>
+                        <Button variant="row" size="sm" onClick={() => setFormState({ open: true, leaveType: leaveType })}>
                           <PencilIcon aria-hidden="true" />
                           Edit
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setStatusTarget(leaveType)}>
+                        <Button variant="row" size="sm" onClick={() => setStatusTarget(leaveType)}>
                           <PowerIcon aria-hidden="true" />
                           {leaveType.isActive ? 'Deactivate' : 'Activate'}
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(leaveType)}>
+                        <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(leaveType)}>
                           <Trash2Icon aria-hidden="true" />
                           Delete
                         </Button>

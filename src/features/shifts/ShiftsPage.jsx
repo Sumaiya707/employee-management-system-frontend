@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
@@ -86,7 +87,7 @@ function ShiftsSection({ canManage }) {
         {canManage ? (
           <Button className="sm:ml-auto" onClick={() => setFormState({ open: true, shift: null })}>
             <PlusIcon aria-hidden="true" />
-            Add Shift
+            Add shift
           </Button>
         ) : null}
       </ListToolbar>
@@ -128,11 +129,11 @@ function ShiftsSection({ canManage }) {
                   {canManage ? (
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, shift: shift })}>
+                        <Button variant="row" size="sm" onClick={() => setFormState({ open: true, shift: shift })}>
                           <PencilIcon aria-hidden="true" />
                           Edit
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setStatusTarget(shift)}>
+                        <Button variant="row" size="sm" onClick={() => setStatusTarget(shift)}>
                           <PowerIcon aria-hidden="true" />
                           {shift.isActive ? 'Deactivate' : 'Activate'}
                         </Button>
@@ -275,7 +276,7 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
         {canManage ? (
           <Button className="sm:ml-auto" onClick={() => setFormState({ open: true, entry: null })}>
             <CalendarPlusIcon aria-hidden="true" />
-            Assign Shift
+            Assign shift
           </Button>
         ) : null}
       </ListToolbar>
@@ -318,19 +319,19 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
                   <TableCell>{formatDate(entry.startDate)}</TableCell>
                   <TableCell>{formatDate(entry.endDate)}</TableCell>
                   <TableCell>
-                    <Badge variant={PERIOD_VARIANT[entry.period]}>{PERIOD_TEXT[entry.period]}</Badge>
+                    <Badge variant={PERIOD_VARIANT[entry.period]} dot>{PERIOD_TEXT[entry.period]}</Badge>
                   </TableCell>
                   {canManage ? (
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         {entry.period !== 'ended' ? (
-                          <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, entry: entry })}>
+                          <Button variant="row" size="sm" onClick={() => setFormState({ open: true, entry: entry })}>
                             <PencilIcon aria-hidden="true" />
                             Edit
                           </Button>
                         ) : null}
                         {entry.period === 'future' ? (
-                          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(entry)}>
+                          <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(entry)}>
                             <Trash2Icon aria-hidden="true" />
                             Delete
                           </Button>
@@ -389,23 +390,20 @@ export default function ShiftsPage() {
     )
   }
 
+  // Tab choices; "My roster" only with an own employee record.
+  const tabOptions = [
+    { value: 'shifts', label: 'Shifts' },
+    { value: 'roster', label: 'Roster' },
+  ]
+  if (own.employee) {
+    tabOptions.push({ value: 'mine', label: 'My roster' })
+  }
+
   return (
     <>
       <PageHeader title="Shifts" description="Regular shifts, and who works which shift in which date range." />
-      {/* Two buttons switch between the tabs; aria-pressed tells screen readers which one is open. */}
-      <div className="mb-4 flex gap-2">
-        <Button variant={tab === 'shifts' ? 'default' : 'outline'} aria-pressed={tab === 'shifts'} onClick={() => setTab('shifts')}>
-          Shifts
-        </Button>
-        <Button variant={tab === 'roster' ? 'default' : 'outline'} aria-pressed={tab === 'roster'} onClick={() => setTab('roster')}>
-          Roster
-        </Button>
-        {own.employee ? (
-          <Button variant={tab === 'mine' ? 'default' : 'outline'} aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>
-            My roster
-          </Button>
-        ) : null}
-      </div>
+      {/* Tabs switch between Shifts, Roster and My roster. */}
+      <SegmentedTabs label="Shifts view" options={tabOptions} value={tab} onChange={setTab} className="mb-4" />
       {tab === 'shifts' ? <ShiftsSection canManage={canManage} /> : null}
       {tab === 'roster' ? <RosterSection organisation={true} canManage={canManage} /> : null}
       {tab === 'mine' && own.employee ? <RosterSection organisation={false} canManage={false} onlyEmployeeId={own.employee.id} /> : null}

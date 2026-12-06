@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
@@ -93,6 +94,13 @@ export default function AttendancePage() {
   const canClock = can('attendance:clock') && Boolean(own.employee)
   const filtered = Boolean(params.from || params.to || params.status || params.employeeId || params.departmentId)
 
+  // Tab choices; "Mine" only when the user has an employee record.
+  const tabOptions = [{ value: 'records', label: 'Organisation' }]
+  if (ownEmployeeId) {
+    tabOptions.push({ value: 'mine', label: 'Mine' })
+  }
+  tabOptions.push({ value: 'daily', label: 'Daily status' })
+
   // The list (loading, error, empty or table) is only shown for a valid date range.
   const isRangeValid = !rangeInvalid
 
@@ -119,22 +127,8 @@ export default function AttendancePage() {
         </div>
       ) : null}
 
-      {/* Two buttons switch between the tabs (HR / Super Admin only); aria-pressed tells screen readers which one is open. */}
-      {organisation ? (
-        <div className="mb-4 flex gap-2">
-          <Button variant={tab === 'records' ? 'default' : 'outline'} aria-pressed={tab === 'records'} onClick={() => setTab('records')}>
-            Organisation
-          </Button>
-          {ownEmployeeId ? (
-            <Button variant={tab === 'mine' ? 'default' : 'outline'} aria-pressed={tab === 'mine'} onClick={() => setTab('mine')}>
-              Mine
-            </Button>
-          ) : null}
-          <Button variant={tab === 'daily' ? 'default' : 'outline'} aria-pressed={tab === 'daily'} onClick={() => setTab('daily')}>
-            Daily status
-          </Button>
-        </div>
-      ) : null}
+      {/* Tabs switch between the views (HR / Super Admin only). */}
+      {organisation ? <SegmentedTabs label="Attendance view" options={tabOptions} value={tab} onChange={setTab} className="mb-4" /> : null}
 
       {organisation && tab === 'daily' ? <DailyStatusTable /> : null}
 
@@ -250,7 +244,7 @@ export default function AttendancePage() {
                     </TableCell>
                     {canCorrect ? (
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm" onClick={() => setCorrecting(record)} aria-label={'Correct attendance of ' + fullName(record.employee) + ' on ' + formatDate(record.workDate)}>
+                        <Button variant="row" size="sm" onClick={() => setCorrecting(record)} aria-label={'Correct attendance of ' + fullName(record.employee) + ' on ' + formatDate(record.workDate)}>
                           <PencilIcon aria-hidden="true" />
                           Correct
                         </Button>

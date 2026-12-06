@@ -23,10 +23,10 @@ const LONG_DESCRIPTION = 120
 // Only the number of people is shown, never who.
 function RegistrationStatus({ event }) {
   if (!event.registrationEnabled && event.registeredCount === 0) {
-    return <Badge variant="outline">No registration needed</Badge>
+    return <Badge variant="outline" dot>No registration needed</Badge>
   }
   return (
-    <Badge variant={event.registrationEnabled ? 'success' : 'neutral'}>
+    <Badge variant={event.registrationEnabled ? 'success' : 'neutral'} dot>
       {event.registrationEnabled ? 'Registration open' : 'Registration closed'} · {event.registeredCount} registered
     </Badge>
   )

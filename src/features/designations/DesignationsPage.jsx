@@ -107,7 +107,7 @@ export default function DesignationsPage() {
     addButton = (
       <Button onClick={() => setFormState({ open: true, designation: null })}>
         <PlusIcon aria-hidden="true" />
-        Add Designation
+        Add designation
       </Button>
     )
   }
@@ -182,15 +182,15 @@ export default function DesignationsPage() {
                     {canManage ? (
                       <TableCell>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, designation: designation })}>
+                          <Button variant="row" size="sm" onClick={() => setFormState({ open: true, designation: designation })}>
                             <PencilIcon aria-hidden="true" />
                             Edit
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => setStatusTarget(designation)}>
+                          <Button variant="row" size="sm" onClick={() => setStatusTarget(designation)}>
                             <PowerIcon aria-hidden="true" />
                             {designation.isActive ? 'Deactivate' : 'Activate'}
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(designation)}>
+                          <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(designation)}>
                             <Trash2Icon aria-hidden="true" />
                             Delete
                           </Button>

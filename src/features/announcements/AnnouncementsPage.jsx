@@ -144,18 +144,18 @@ function ManagerView() {
                       ) : null}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={STATE_BADGES[announcement.state].variant}>{STATE_BADGES[announcement.state].label}</Badge>
+                      <Badge variant={STATE_BADGES[announcement.state].variant} dot>{STATE_BADGES[announcement.state].label}</Badge>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{formatDate(announcement.publishDate)}</TableCell>
                     <TableCell className="whitespace-nowrap">{announcement.expiryDate ? formatDate(announcement.expiryDate) : 'Never'}</TableCell>
                     <TableCell>{fullName(announcement.createdBy)}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
-                        <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
+                        <Button variant="row" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
                           <PencilIcon aria-hidden="true" />
                           Edit
                         </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(announcement)}>
+                        <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(announcement)}>
                           <Trash2Icon aria-hidden="true" />
                           Delete
                         </Button>

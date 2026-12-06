@@ -14,11 +14,18 @@ import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { addDays, buildCalendarCells, buildWeekCells, MONTH_NAMES, todayInBangladesh, twoDigits } from '@/lib/calendarDates'
 import { MonthView } from './MonthView'
 import { ScheduleLegend } from './ScheduleItem'
 import { WeekView } from './WeekView'
 import { useGetMyScheduleQuery } from './scheduleApi'
+
+// The Month / Week tabs above the calendar.
+const VIEW_TABS = [
+  { value: 'month', label: 'Month' },
+  { value: 'week', label: 'Week' },
+]
 
 // "2030-03-15" -> { year: 2030, month: 2 } (month: 0 = January)
 function yearAndMonth(dateText) {
@@ -113,14 +120,8 @@ export default function SchedulePage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex" role="group" aria-label="Calendar view">
-              <Button variant={view === 'month' ? 'default' : 'outline'} size="sm" className="rounded-r-none" aria-pressed={view === 'month'} onClick={() => setView('month')}>
-                Month
-              </Button>
-              <Button variant={view === 'week' ? 'default' : 'outline'} size="sm" className="-ml-px rounded-l-none" aria-pressed={view === 'week'} onClick={() => setView('week')}>
-                Week
-              </Button>
-            </div>
+            {/* Thinner track (p-0.5) so it matches the 32px buttons beside it. */}
+            <SegmentedTabs label="Calendar view" size="sm" options={VIEW_TABS} value={view} onChange={setView} className="p-0.5" />
             <Button variant="outline" size="sm" onClick={goToToday}>
               Today
             </Button>

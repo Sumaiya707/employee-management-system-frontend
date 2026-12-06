@@ -12,7 +12,7 @@ export function ActiveBadge({ isActive, activeText = 'Active', inactiveText = 'I
 const EMPLOYMENT_VARIANTS = { active: 'success', on_leave: 'warning', resigned: 'neutral', terminated: 'danger' }
 
 export function EmploymentStatusBadge({ status }) {
-  return <Badge variant={EMPLOYMENT_VARIANTS[status] || 'neutral'}>{labelFor(EMPLOYMENT_STATUS_LABELS, status)}</Badge>
+  return <Badge variant={EMPLOYMENT_VARIANTS[status] || 'neutral'} dot>{labelFor(EMPLOYMENT_STATUS_LABELS, status)}</Badge>
 }
 
 const LEAVE_VARIANTS = { pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'neutral' }
@@ -60,5 +60,5 @@ const DAY_STATUS_VARIANTS = {
 
 // Present, Late, Absent, On leave ... (one of DAY_STATUS_LABELS in lib/format.js).
 export function DayStatusBadge({ status }) {
-  return <Badge variant={DAY_STATUS_VARIANTS[status] || 'neutral'}>{labelFor(DAY_STATUS_LABELS, status)}</Badge>
+  return <Badge variant={DAY_STATUS_VARIANTS[status] || 'neutral'} dot>{labelFor(DAY_STATUS_LABELS, status)}</Badge>
 }

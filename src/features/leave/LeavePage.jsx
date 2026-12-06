@@ -10,11 +10,11 @@ import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { LEAVE_STATUS_LABELS, formatDate, fullName } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import { LeaveBalanceTable } from './LeaveBalanceTable'
 import { LeaveDetailsDialog } from './LeaveDetailsDialog'
 import { LeaveRequestDialog } from './LeaveRequestDialog'
@@ -29,6 +29,12 @@ const STATUS_TABS = [
   { value: 'approved', label: LEAVE_STATUS_LABELS.approved },
   { value: 'rejected', label: LEAVE_STATUS_LABELS.rejected },
   { value: 'cancelled', label: LEAVE_STATUS_LABELS.cancelled },
+]
+
+// The Organisation / Mine tabs for HR and Super Admin.
+const VIEW_TABS = [
+  { value: 'organisation', label: 'Organisation' },
+  { value: 'mine', label: 'Mine' },
 ]
 
 // One row of the leave table. Clicking the row or its button opens the details.
@@ -181,33 +187,11 @@ export default function LeavePage() {
       {organisation && view === 'organisation' ? <AllBalancesExport /> : null}
       {/* Organisation / Mine (only for HR and Super Admin who have their own employee record). */}
       {organisation && ownEmployeeId ? (
-        <div className="mb-4 flex gap-2">
-          <Button variant={view === 'organisation' ? 'default' : 'outline'} aria-pressed={view === 'organisation'} onClick={() => setView('organisation')}>
-            Organisation
-          </Button>
-          <Button variant={view === 'mine' ? 'default' : 'outline'} aria-pressed={view === 'mine'} onClick={() => setView('mine')}>
-            Mine
-          </Button>
-        </div>
+        <SegmentedTabs label="Leave view" options={VIEW_TABS} value={view} onChange={setView} className="mb-4" />
       ) : null}
       <Card>
         <ListToolbar>
-          <div role="group" aria-label="Filter by status" className="flex flex-wrap gap-1 rounded-md bg-muted p-1">
-            {STATUS_TABS.map((tab) => (
-              <button
-                key={tab.value || 'all'}
-                type="button"
-                onClick={() => setParam('status', tab.value)}
-                aria-pressed={params.status === tab.value}
-                className={cn(
-                  'h-7 rounded-sm px-3 text-[13px] transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                  params.status === tab.value ? 'bg-card font-medium text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <SegmentedTabs label="Filter by status" size="sm" options={STATUS_TABS} value={params.status} onChange={(value) => setParam('status', value)} />
           <FilterSelect
             id="leave-sort"
             label="Sort order"

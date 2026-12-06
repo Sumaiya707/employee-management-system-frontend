@@ -10,7 +10,7 @@ import { statusBadgeVariant, statusWithTime } from './reportOptions'
 
 // Show the current status with its relative time
 export function StatusBadge({ report }) {
-  return <Badge variant={statusBadgeVariant(report.status)}>{statusWithTime(report)}</Badge>
+  return <Badge variant={statusBadgeVariant(report.status)} dot>{statusWithTime(report)}</Badge>
 }
 
 // Display status history using the stored timestamps

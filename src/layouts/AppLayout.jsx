@@ -15,7 +15,7 @@ export function AppLayout() {
         Skip to content
       </a>
       <Sidebar />
-      <div className="flex min-h-svh flex-col lg:pl-60">
+      <div className="flex min-h-svh flex-col lg:pl-64">
         <Header />
         <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
           <Suspense fallback={<LoadingBlock />}>

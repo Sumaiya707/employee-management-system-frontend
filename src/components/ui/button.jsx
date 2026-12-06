@@ -13,6 +13,9 @@ export const buttonVariants = cva(
         outline: 'border border-input bg-card text-foreground hover:bg-muted',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-foreground hover:bg-muted',
+        // Quiet buttons inside table rows (Edit, Deactivate, Delete).
+        row: 'text-muted-foreground hover:bg-muted hover:text-foreground',
+        'row-danger': 'text-danger hover:bg-danger-soft hover:text-danger',
         destructive: 'bg-danger text-white hover:bg-danger/90 dark:text-[#1a0d0b]',
         'destructive-outline': 'border border-danger/40 bg-card text-danger hover:bg-danger-soft',
         link: 'h-auto px-0 text-accent underline-offset-4 hover:underline',

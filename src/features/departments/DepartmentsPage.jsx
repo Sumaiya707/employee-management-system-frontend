@@ -89,7 +89,7 @@ export default function DepartmentsPage() {
     addButton = (
       <Button onClick={() => setFormState({ open: true, department: null })}>
         <PlusIcon aria-hidden="true" />
-        Add Department
+        Add department
       </Button>
     )
   }
@@ -149,15 +149,15 @@ export default function DepartmentsPage() {
                     {canManage ? (
                       <TableCell>
                         <div className="flex justify-end gap-1">
-                          <Button variant="ghost" size="sm" onClick={() => setFormState({ open: true, department: department })}>
+                          <Button variant="row" size="sm" onClick={() => setFormState({ open: true, department: department })}>
                             <PencilIcon aria-hidden="true" />
                             Edit
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => setStatusTarget(department)}>
+                          <Button variant="row" size="sm" onClick={() => setStatusTarget(department)}>
                             <PowerIcon aria-hidden="true" />
                             {department.isActive ? 'Deactivate' : 'Activate'}
                           </Button>
-                          <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(department)}>
+                          <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(department)}>
                             <Trash2Icon aria-hidden="true" />
                             Delete
                           </Button>

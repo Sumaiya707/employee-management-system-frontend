@@ -55,7 +55,7 @@ function HolidayEvent({ holiday, faded }) {
           <p className="mt-0.5 text-sm text-muted-foreground">For: {HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</p>
           {/* Tentative: the date may still change after the official announcement. */}
           {holiday.dateStatus === 'tentative' ? (
-            <Badge variant="warning" className="mt-2">
+            <Badge variant="warning" dot className="mt-2">
               Tentative date
             </Badge>
           ) : null}
@@ -278,7 +278,7 @@ export default function HolidayCalendarPage() {
                         {holiday.category ? ' · ' + HOLIDAY_CATEGORY_LABELS[holiday.category] : ''}
                       </p>
                     </div>
-                    {holiday.dateStatus === 'tentative' ? <Badge variant="warning">Tentative</Badge> : null}
+                    {holiday.dateStatus === 'tentative' ? <Badge variant="warning" dot>Tentative</Badge> : null}
                   </li>
                 )
               })}

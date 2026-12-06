@@ -13,18 +13,10 @@ export function Textarea({ className, rows = 3, ...props }) {
 
 // A styled native <select>: fully keyboard and screen-reader accessible, and
 // it works with React Hook Form's register() without extra code.
+// "select-arrow" (src/index.css) draws the down arrow on the right.
 export function NativeSelect({ className, children, ...props }) {
   return (
-    <select
-      data-slot="select"
-      className={cn(
-        fieldClasses,
-        'h-9 appearance-none bg-[length:16px] bg-[right_0.6rem_center] bg-no-repeat pr-9',
-        "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]",
-        className,
-      )}
-      {...props}
-    >
+    <select data-slot="select" className={cn(fieldClasses, 'select-arrow h-9 appearance-none pr-9', className)} {...props}>
       {children}
     </select>
   )

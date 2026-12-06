@@ -125,16 +125,16 @@ export function EmployeeDocumentsCard({ employeeId, canDelete = false }) {
               </div>
             </div>
             <div className="flex gap-1">
-              <Button variant="ghost" size="sm" onClick={() => view(document)}>
+              <Button variant="row" size="sm" onClick={() => view(document)}>
                 <EyeIcon aria-hidden="true" />
                 View
               </Button>
-              <Button variant="ghost" size="sm" onClick={() => download(document)}>
+              <Button variant="row" size="sm" onClick={() => download(document)}>
                 <DownloadIcon aria-hidden="true" />
                 Download
               </Button>
               {canDelete ? (
-                <Button variant="ghost" size="sm" onClick={() => setDeleteTarget(document)}>
+                <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(document)}>
                   <Trash2Icon aria-hidden="true" />
                   Delete
                 </Button>

@@ -285,15 +285,15 @@ export default function WorkCalendarPage() {
                         </TableCell>
                         <TableCell>{HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</TableCell>
                         <TableCell>
-                          {holiday.dateStatus === 'tentative' ? <Badge variant="warning">Tentative</Badge> : <Badge variant="success">Confirmed</Badge>}
+                          {holiday.dateStatus === 'tentative' ? <Badge variant="warning" dot>Tentative</Badge> : <Badge variant="success" dot>Confirmed</Badge>}
                         </TableCell>
                         <TableCell>
                           <div className="flex justify-end gap-1">
-                            <Button variant="ghost" size="sm" onClick={() => openForm(index)} disabled={isBusy}>
+                            <Button variant="row" size="sm" onClick={() => openForm(index)} disabled={isBusy}>
                               <PencilIcon aria-hidden="true" />
                               Edit
                             </Button>
-                            <Button variant="ghost" size="sm" onClick={() => setDeleteIndex(index)} disabled={isBusy}>
+                            <Button variant="row-danger" size="sm" onClick={() => setDeleteIndex(index)} disabled={isBusy}>
                               <Trash2Icon aria-hidden="true" />
                               Delete
                             </Button>
