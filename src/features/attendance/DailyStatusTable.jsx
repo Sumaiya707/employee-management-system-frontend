@@ -4,6 +4,7 @@
 // Absent, or Not clocked in yet. The backend works these out when asked
 // (nothing is stored); the rules are explained in DAY_STATUS_LABELS (lib/format.js).
 import { useState } from 'react'
+import { FilterSelect } from '@/components/ListToolbar'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { DayStatusBadge } from '@/components/StatusBadges'
@@ -11,14 +12,30 @@ import { Alert } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { useSession } from '@/features/auth/useSession'
+import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { formatDate, formatTime, fullName, shiftTimeText } from '@/lib/format'
 import { useGetDailyStatusQuery } from './attendanceApi'
 
 export function DailyStatusTable() {
+  const { can } = useSession()
   // '' = today (the backend uses its own "today" in the company time zone).
   const [date, setDate] = useState('')
+  // '' = all departments.
+  const [departmentId, setDepartmentId] = useState('')
   const [page, setPage] = useState(1)
-  const daily = useGetDailyStatusQuery({ date: date, page: page, limit: 15 })
+  const daily = useGetDailyStatusQuery({ date: date, departmentId: departmentId, page: page, limit: 15 })
+
+  // The Department filter is shown only to users who may see departments.
+  const canViewDepartments = can('departments:view')
+  const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !canViewDepartments })
+  // Choices for the Department filter: "All departments", then every department.
+  const departmentOptions = [{ value: '', label: 'All departments' }]
+  if (departments.data) {
+    for (const department of departments.data.items) {
+      departmentOptions.push({ value: department.id, label: department.name })
+    }
+  }
 
   return (
     <Card>
@@ -37,6 +54,18 @@ export function DailyStatusTable() {
           className="w-auto"
         />
         {daily.data ? <span className="text-sm text-muted-foreground">{formatDate(daily.data.date)}</span> : null}
+        {canViewDepartments ? (
+          <FilterSelect
+            id="daily-department"
+            label="Department"
+            value={departmentId}
+            onChange={(value) => {
+              setDepartmentId(value)
+              setPage(1)
+            }}
+            options={departmentOptions}
+          />
+        ) : null}
       </div>
 
       {/* isHoliday = a holiday for EVERYONE. A religion's holiday is shown only in
@@ -49,7 +78,13 @@ export function DailyStatusTable() {
 
       {daily.isLoading ? <LoadingRows /> : null}
       {daily.isError ? <ErrorState error={daily.error} onRetry={daily.refetch} /> : null}
-      {daily.data && daily.data.items.length === 0 ? <EmptyState title="No employees" text="Enabled employees who had joined by this day appear here." /> : null}
+      {daily.data && daily.data.items.length === 0 ? (
+        departmentId ? (
+          <EmptyState filtered title="No matching employees" text="No employees in this department had joined by this day." />
+        ) : (
+          <EmptyState title="No employees" text="Enabled employees who had joined by this day appear here." />
+        )
+      ) : null}
       {daily.data && daily.data.items.length > 0 ? (
         <div aria-busy={daily.isFetching}>
           <Table>
