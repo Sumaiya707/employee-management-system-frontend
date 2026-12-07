@@ -93,9 +93,26 @@ export default function EmployeeDetailPage() {
 
   return (
     <>
+      {/* Header: photo (or initials), name, "#01 · Department — Designation" and badges.
+          currentStatus: Active, On leave (approved leave today), Resigned or Terminated.
+          Login access is changed only through the job status on the Edit page. */}
       <PageHeader
         title={name}
         description={headerText}
+        avatar={
+          <UserAvatar
+            person={employee}
+            photoPath={'/employees/' + employee.id + '/photo'}
+            photoVersion={account ? account.photoUpdatedAt : null}
+            className="size-16 shrink-0 text-xl"
+          />
+        }
+        badges={
+          <>
+            <EmploymentStatusBadge status={employee.currentStatus} />
+            {account && account.mustChangePassword ? <Badge variant="warning">Password change pending</Badge> : null}
+          </>
+        }
         actions={
           <>
             {can('employees:password') && mayManage ? (
@@ -117,20 +134,6 @@ export default function EmployeeDetailPage() {
       >
         <BackLink />
       </PageHeader>
-
-      {/* currentStatus: Active, On leave (approved leave today), Resigned or Terminated.
-          Login access is changed only through the job status on the Edit page. */}
-      <div className="mb-6 flex flex-wrap items-center gap-2">
-        {/* The employee's profile photo, or their initials when they have not uploaded one. */}
-        <UserAvatar
-          person={employee}
-          photoPath={'/employees/' + employee.id + '/photo'}
-          photoVersion={account ? account.photoUpdatedAt : null}
-          className="mr-2 size-14 text-lg"
-        />
-        <EmploymentStatusBadge status={employee.currentStatus} />
-        {account && account.mustChangePassword ? <Badge variant="warning">Password change pending</Badge> : null}
-      </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="flex flex-col gap-6 xl:col-span-2">

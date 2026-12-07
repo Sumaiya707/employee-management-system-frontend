@@ -3,18 +3,36 @@ import { pageTitle } from '@/config/brand'
 
 // Page title, optional description and actions; also sets the browser tab title.
 // documentTitle: browser tab text when it should differ from the heading.
-export function PageHeader({ title, documentTitle, description, actions, children }) {
+// avatar: optional photo left of the title, with optional badges below
+// (used by the Employee details page).
+export function PageHeader({ title, documentTitle, description, actions, avatar, badges, children }) {
   const tabTitle = documentTitle || title
   useEffect(() => {
     document.title = pageTitle(tabTitle)
   }, [tabTitle])
 
+  // The title, description and badges.
+  const heading = (
+    <>
+      <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[22px]">{title}</h1>
+      {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+      {badges ? <div className="mt-2 flex flex-wrap items-center gap-2">{badges}</div> : null}
+    </>
+  )
+
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         {children}
-        <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-[22px]">{title}</h1>
-        {description ? <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p> : null}
+        {avatar ? (
+          // Photo on the left, the heading on the right.
+          <div className="flex items-center gap-4">
+            {avatar}
+            <div className="min-w-0">{heading}</div>
+          </div>
+        ) : (
+          heading
+        )}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

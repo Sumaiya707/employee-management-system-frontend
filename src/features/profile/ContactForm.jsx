@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { FormField } from '@/components/FormField'
+import { FormField, FormSection } from '@/components/FormField'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input, Textarea } from '@/components/ui/input'
@@ -69,9 +69,10 @@ export function ContactForm({ employee }) {
   const fieldError = (path) => errorAt(errors, path)
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
       {formError ? <Alert variant="danger">{formError}</Alert> : null}
-      <div className="grid gap-4 sm:grid-cols-2">
+      {/* Three sections, each with a heading and a dividing line (heading above the fields). */}
+      <FormSection title="Contact" className="lg:grid-cols-1">
         <FormField id="phone" label="Phone" error={fieldError('phone')} required>
           <Input type="tel" autoComplete="tel" {...fieldA11y('phone', fieldError('phone'))} {...register('phone')} />
         </FormField>
@@ -82,9 +83,8 @@ export function ContactForm({ employee }) {
         <FormField id="permanentAddress" label="Permanent address" error={fieldError('permanentAddress')}>
           <Textarea rows={2} {...fieldA11y('permanentAddress', fieldError('permanentAddress'))} {...register('permanentAddress')} />
         </FormField>
-      </div>
-      <fieldset className="grid gap-4 rounded-md border p-4 sm:grid-cols-3">
-        <legend className="px-1 text-[13px] font-medium">Emergency contact</legend>
+      </FormSection>
+      <FormSection title="Emergency contact" className="lg:grid-cols-1">
         <FormField id="ec-name" label="Name" error={fieldError('emergencyContact.name')}>
           <Input {...fieldA11y('ec-name', fieldError('emergencyContact.name'))} {...register('emergencyContact.name')} />
         </FormField>
@@ -94,9 +94,8 @@ export function ContactForm({ employee }) {
         <FormField id="ec-relationship" label="Relationship" error={fieldError('emergencyContact.relationship')}>
           <Input {...fieldA11y('ec-relationship', fieldError('emergencyContact.relationship'))} {...register('emergencyContact.relationship')} />
         </FormField>
-      </fieldset>
-      <fieldset className="grid gap-4 rounded-md border p-4 sm:grid-cols-2">
-        <legend className="px-1 text-[13px] font-medium">Family (optional)</legend>
+      </FormSection>
+      <FormSection title="Family (optional)" className="lg:grid-cols-1">
         <FormField id="family-father" label="Father's name" error={fieldError('family.fatherName')}>
           <Input {...fieldA11y('family-father', fieldError('family.fatherName'))} {...register('family.fatherName')} />
         </FormField>
@@ -109,17 +108,23 @@ export function ContactForm({ employee }) {
         <FormField id="family-children" label="Number of children" error={fieldError('family.numberOfChildren')}>
           <Input inputMode="numeric" {...fieldA11y('family-children', fieldError('family.numberOfChildren'))} {...register('family.numberOfChildren')} />
         </FormField>
-      </fieldset>
-      <div className="flex items-center gap-2">
-        <Button type="submit" disabled={isLoading || !isDirty}>
-          {isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
-          {isLoading ? 'Saving…' : 'Save changes'}
-        </Button>
-        {isDirty ? (
-          <Button variant="ghost" onClick={() => reset()} disabled={isLoading}>
-            Discard
+      </FormSection>
+      {/* Footer: says why Save is off, or that there are unsaved changes. */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
+          {isDirty ? 'You have unsaved changes.' : 'No changes yet.'}
+        </p>
+        <div className="flex items-center gap-2">
+          {isDirty ? (
+            <Button variant="ghost" onClick={() => reset()} disabled={isLoading}>
+              Discard
+            </Button>
+          ) : null}
+          <Button type="submit" disabled={isLoading || !isDirty}>
+            {isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
+            {isLoading ? 'Saving…' : 'Save changes'}
           </Button>
-        ) : null}
+        </div>
       </div>
     </form>
   )

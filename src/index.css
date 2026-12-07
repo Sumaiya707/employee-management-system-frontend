@@ -131,6 +131,11 @@
   input[type="radio"] {
     accent-color: var(--accent);
   }
+  /* Dark unticked boxes in dark mode, not bright white. */
+  .dark input[type="checkbox"],
+  .dark input[type="radio"] {
+    color-scheme: dark;
+  }
   ::selection {
     background-color: var(--accent-soft);
     color: var(--accent-soft-foreground);

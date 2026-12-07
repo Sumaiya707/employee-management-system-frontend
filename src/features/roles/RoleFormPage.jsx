@@ -48,15 +48,33 @@ const MODULE_LABELS = {
   profile: 'My profile',
   reports: 'Reports',
   roles: 'Roles & permissions',
+  roster: 'Roster',
+  shifts: 'Shifts',
   users: 'User accounts',
 }
 
+// How many permissions of one group are ticked, e.g. "2 of 3".
+// selected follows the checkboxes live (useWatch), so the count updates at once.
+function groupCountText(group, selected, isSuperAdminRole) {
+  let ticked = 0
+  for (const permission of group.permissions) {
+    if (isSuperAdminRole || selected.includes(permission.key)) {
+      ticked = ticked + 1
+    }
+  }
+  return ticked + ' of ' + group.permissions.length
+}
+
 function PermissionPicker({ catalogue, register, readOnly, isSuperAdminRole, selected }) {
+  // Newspaper-style columns: each box is only as tall as its own list.
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className="gap-4 md:columns-2 xl:columns-3">
       {catalogue.modules.map((group) => (
-        <fieldset key={group.module} className="rounded-md border p-4">
-          <legend className="px-1 text-[13px] font-semibold">{MODULE_LABELS[group.module] || group.module}</legend>
+        <fieldset key={group.module} className="mb-4 w-full break-inside-avoid rounded-md border p-4">
+          <legend className="px-1 text-[13px] font-semibold">
+            {MODULE_LABELS[group.module] || group.module}
+            <span className="ml-1.5 font-normal text-muted-foreground tabular-nums">{groupCountText(group, selected, isSuperAdminRole)}</span>
+          </legend>
           <ul className="mt-1 flex flex-col gap-2.5">
             {group.permissions.map((permission) => {
               const locked = permission.superAdminOnly

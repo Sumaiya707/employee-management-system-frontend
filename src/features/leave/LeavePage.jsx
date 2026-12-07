@@ -53,16 +53,22 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
         <TableCell>
           <span className="font-medium">{fullName(leave.employee)}</span>
           <span className="block text-xs text-muted-foreground">#{leave.employee ? leave.employee.employeeCode : ''}</span>
+          {/* On phones the leave type goes here, to save a column. */}
+          <span className="block text-xs text-muted-foreground md:hidden">{leave.leaveTypeName}</span>
         </TableCell>
       ) : null}
-      <TableCell>{leave.leaveTypeName}</TableCell>
+      <TableCell className={showEmployee ? 'hidden md:table-cell' : undefined}>{leave.leaveTypeName}</TableCell>
       {/* On phones the end date goes on a second line. */}
       <TableCell>
         {formatDate(leave.startDate)}
         {leave.endDate !== leave.startDate ? <span className="block md:inline">{' – ' + formatDate(leave.endDate)}</span> : null}
+        {/* On phones the status goes under the dates, so it is visible without scrolling. */}
+        <span className="mt-1 block md:hidden">
+          <LeaveStatusBadge status={leave.status} />
+        </span>
       </TableCell>
       <TableCell className="hidden md:table-cell tabular-nums">{leave.days}</TableCell>
-      <TableCell>
+      <TableCell className="hidden md:table-cell">
         <LeaveStatusBadge status={leave.status} />
       </TableCell>
       <TableCell className="hidden md:table-cell text-muted-foreground">{formatDate(leave.createdAt)}</TableCell>
@@ -77,7 +83,8 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
           }}
           aria-label={'Open ' + leave.leaveTypeName + ' from ' + formatDate(leave.startDate)}
         >
-          {buttonText}
+          {/* Icon only on phones; the aria-label names the request. */}
+          <span className="sr-only md:not-sr-only">{buttonText}</span>
           <ChevronRightIcon aria-hidden="true" />
         </Button>
       </TableCell>
@@ -92,8 +99,9 @@ function AllBalancesExport() {
   const [year, setYear] = useState(thisYear)
 
   return (
-    <Card className="mb-6">
-      <CardHeader>
+    <Card>
+      {/* pb-5: this card has a header only, so it needs its own bottom space. */}
+      <CardHeader className="pb-5">
         <div>
           <CardTitle>Leave balance report</CardTitle>
           <CardDescription>The leave balances of all currently employed employees for one year.</CardDescription>
@@ -180,12 +188,12 @@ export default function LeavePage() {
           ) : null
         }
       />
-      {showOwnBalance ? (
+      {/* Employees (My Leave): own balance first, then the requests. */}
+      {showOwnBalance && !organisation ? (
         <div className="mb-6">
           <LeaveBalanceTable showExport />
         </div>
       ) : null}
-      {organisation && view === 'organisation' ? <AllBalancesExport /> : null}
       {/* Organisation / Mine (only for HR and Super Admin who have their own employee record). */}
       {organisation && ownEmployeeId ? (
         <SegmentedTabs label="Leave view" options={VIEW_TABS} value={view} onChange={setView} className="mb-4" />
@@ -232,11 +240,12 @@ export default function LeavePage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   {organisation ? <TableHead>Employee</TableHead> : null}
-                  <TableHead>Type</TableHead>
+                  {/* With the Employee column, Type is hidden on phones (shown under the name). */}
+                  <TableHead className={organisation ? 'hidden md:table-cell' : undefined}>Type</TableHead>
                   <TableHead>Period</TableHead>
-                  {/* Days and Submitted are hidden on phones. */}
+                  {/* Days, Status and Submitted are hidden on phones (Status shows under Period). */}
                   <TableHead className="hidden md:table-cell">Days</TableHead>
-                  <TableHead>Status</TableHead>
+                  <TableHead className="hidden md:table-cell">Status</TableHead>
                   <TableHead className="hidden md:table-cell">Submitted</TableHead>
                   <TableHead>
                     <span className="sr-only">Details</span>
@@ -259,6 +268,18 @@ export default function LeavePage() {
           </div>
         ) : null}
       </Card>
+
+      {/* HR and Super Admin: the requests come first, then own balance and the report. */}
+      {showOwnBalance && organisation ? (
+        <div className="mt-6">
+          <LeaveBalanceTable showExport />
+        </div>
+      ) : null}
+      {organisation && view === 'organisation' ? (
+        <div className="mt-6">
+          <AllBalancesExport />
+        </div>
+      ) : null}
 
       <LeaveDetailsDialog
         leave={selected}
