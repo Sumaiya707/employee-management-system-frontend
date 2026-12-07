@@ -15,7 +15,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { ActiveBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListParams } from '@/hooks/useListParams'
@@ -156,9 +156,9 @@ export default function DesignationsPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Designation</TableHead>
-                  {/* Description is hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Description</TableHead>
-                  <TableHead>Employees</TableHead>
+                  {/* Below 1024px Description and Employees move under the name. */}
+                  <TableHead className="hidden lg:table-cell">Description</TableHead>
+                  <TableHead className="hidden lg:table-cell">Employees</TableHead>
                   <TableHead>Status</TableHead>
                   {canManage ? (
                     <TableHead>
@@ -172,11 +172,13 @@ export default function DesignationsPage() {
                   <TableRow key={designation.id}>
                     {/* "Department — Designation" or "Company — Designation"; the active/inactive
                         state has its own column, so only the name and level are passed. */}
-                    <TableCell className="font-medium">
+                    <TableCell className="whitespace-normal font-medium lg:whitespace-nowrap">
                       {designationLabel(designation.department, { name: designation.name, isCompanyLevel: designation.isCompanyLevel })}
+                      {/* Phones and tablets: employees and description. */}
+                      <TableCellNote className="font-normal">{designation.employeeCount + (designation.employeeCount === 1 ? ' employee · ' : ' employees · ') + (designation.description || 'No description')}</TableCellNote>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell max-w-sm text-muted-foreground">{designation.description || '—'}</TableCell>
-                    <TableCell className="tabular-nums">{designation.employeeCount}</TableCell>
+                    <TableCell className="hidden lg:table-cell max-w-sm text-muted-foreground">{designation.description || '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{designation.employeeCount}</TableCell>
                     <TableCell>
                       <ActiveBadge isActive={designation.isActive} />
                     </TableCell>
@@ -185,15 +187,15 @@ export default function DesignationsPage() {
                         <div className="flex justify-end gap-1">
                           <Button variant="row" size="sm" onClick={() => setFormState({ open: true, designation: designation })}>
                             <PencilIcon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">Edit</span>
+                            <span className="sr-only lg:not-sr-only">Edit</span>
                           </Button>
                           <Button variant="row" size="sm" onClick={() => setStatusTarget(designation)}>
                             <PowerIcon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">{designation.isActive ? 'Deactivate' : 'Activate'}</span>
+                            <span className="sr-only lg:not-sr-only">{designation.isActive ? 'Deactivate' : 'Activate'}</span>
                           </Button>
                           <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(designation)}>
                             <Trash2Icon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">Delete</span>
+                            <span className="sr-only lg:not-sr-only">Delete</span>
                           </Button>
                         </div>
                       </TableCell>

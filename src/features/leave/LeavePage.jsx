@@ -9,7 +9,7 @@ import { LeaveStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
@@ -53,25 +53,26 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
         <TableCell>
           <span className="font-medium">{fullName(leave.employee)}</span>
           <span className="block text-xs text-muted-foreground">#{leave.employee ? leave.employee.employeeCode : ''}</span>
-          {/* On phones the leave type goes here, to save a column. */}
-          <span className="block text-xs text-muted-foreground md:hidden">{leave.leaveTypeName}</span>
+          {/* Phones and tablets: the leave type goes here, to save a column. */}
+          <span className="block text-xs text-muted-foreground lg:hidden">{leave.leaveTypeName}</span>
         </TableCell>
       ) : null}
-      <TableCell className={showEmployee ? 'hidden md:table-cell' : undefined}>{leave.leaveTypeName}</TableCell>
-      {/* On phones the end date goes on a second line. */}
+      <TableCell className={showEmployee ? 'hidden lg:table-cell' : undefined}>{leave.leaveTypeName}</TableCell>
+      {/* Phones and tablets: the end date goes on a second line. */}
       <TableCell>
         {formatDate(leave.startDate)}
-        {leave.endDate !== leave.startDate ? <span className="block md:inline">{' – ' + formatDate(leave.endDate)}</span> : null}
-        {/* On phones the status goes under the dates, so it is visible without scrolling. */}
-        <span className="mt-1 block md:hidden">
+        {leave.endDate !== leave.startDate ? <span className="block lg:inline">{' – ' + formatDate(leave.endDate)}</span> : null}
+        {/* Phones and tablets: days and submitted date, then the status under the dates. */}
+        <TableCellNote>{leave.days + (leave.days === 1 ? ' day' : ' days') + ' · Submitted ' + formatDate(leave.createdAt)}</TableCellNote>
+        <span className="mt-1 block lg:hidden">
           <LeaveStatusBadge status={leave.status} />
         </span>
       </TableCell>
-      <TableCell className="hidden md:table-cell tabular-nums">{leave.days}</TableCell>
-      <TableCell className="hidden md:table-cell">
+      <TableCell className="hidden lg:table-cell tabular-nums">{leave.days}</TableCell>
+      <TableCell className="hidden lg:table-cell">
         <LeaveStatusBadge status={leave.status} />
       </TableCell>
-      <TableCell className="hidden md:table-cell text-muted-foreground">{formatDate(leave.createdAt)}</TableCell>
+      <TableCell className="hidden lg:table-cell text-muted-foreground">{formatDate(leave.createdAt)}</TableCell>
       <TableCell className="text-right">
         <Button
           variant="row"
@@ -83,8 +84,8 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
           }}
           aria-label={'Open ' + leave.leaveTypeName + ' from ' + formatDate(leave.startDate)}
         >
-          {/* Icon only on phones; the aria-label names the request. */}
-          <span className="sr-only md:not-sr-only">{buttonText}</span>
+          {/* Icon only on phones and tablets; the aria-label names the request. */}
+          <span className="sr-only lg:not-sr-only">{buttonText}</span>
           <ChevronRightIcon aria-hidden="true" />
         </Button>
       </TableCell>
@@ -200,7 +201,7 @@ export default function LeavePage() {
       ) : null}
       <Card>
         <ListToolbar>
-          <SegmentedTabs label="Filter by status" size="sm" options={STATUS_TABS} value={params.status} onChange={(value) => setParam('status', value)} />
+          <SegmentedTabs label="Filter by status" size="sm" className="col-span-2" options={STATUS_TABS} value={params.status} onChange={(value) => setParam('status', value)} />
           <FilterSelect
             id="leave-sort"
             label="Sort order"
@@ -212,7 +213,7 @@ export default function LeavePage() {
               { value: 'startDate', label: 'Start date (soonest)' },
               { value: '-startDate', label: 'Start date (latest)' },
             ]}
-            className="sm:ml-auto"
+            className="col-span-2 sm:ml-auto"
           />
           {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own requests). */}
           <ExportButtons path="/leaves/export" params={{ ...params, employeeId: employeeIdFilter }} fileName="leave-requests-report" />
@@ -240,13 +241,13 @@ export default function LeavePage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   {organisation ? <TableHead>Employee</TableHead> : null}
-                  {/* With the Employee column, Type is hidden on phones (shown under the name). */}
-                  <TableHead className={organisation ? 'hidden md:table-cell' : undefined}>Type</TableHead>
+                  {/* With the Employee column, Type is hidden below 1024px (shown under the name). */}
+                  <TableHead className={organisation ? 'hidden lg:table-cell' : undefined}>Type</TableHead>
                   <TableHead>Period</TableHead>
-                  {/* Days, Status and Submitted are hidden on phones (Status shows under Period). */}
-                  <TableHead className="hidden md:table-cell">Days</TableHead>
-                  <TableHead className="hidden md:table-cell">Status</TableHead>
-                  <TableHead className="hidden md:table-cell">Submitted</TableHead>
+                  {/* Below 1024px Days, Status and Submitted show under Period. */}
+                  <TableHead className="hidden lg:table-cell">Days</TableHead>
+                  <TableHead className="hidden lg:table-cell">Status</TableHead>
+                  <TableHead className="hidden lg:table-cell">Submitted</TableHead>
                   <TableHead>
                     <span className="sr-only">Details</span>
                   </TableHead>

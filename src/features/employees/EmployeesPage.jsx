@@ -10,7 +10,7 @@ import { EmploymentStatusBadge } from '@/components/StatusBadges'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
@@ -141,15 +141,16 @@ export default function EmployeesPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead>Employee ID</TableHead>
+                  {/* Phones: the ID shows under the name instead. */}
+                  <TableHead className="hidden sm:table-cell">Employee ID</TableHead>
                   <TableHead>Name</TableHead>
-                  {/* Department, Role, Type and Joined are hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Department</TableHead>
-                  <TableHead>Designation</TableHead>
-                  <TableHead className="hidden md:table-cell">Role</TableHead>
-                  <TableHead className="hidden md:table-cell">Type</TableHead>
+                  {/* Below 1024px these columns move under the name (TableCellNote). */}
+                  <TableHead className="hidden lg:table-cell">Department</TableHead>
+                  <TableHead className="hidden lg:table-cell">Designation</TableHead>
+                  <TableHead className="hidden lg:table-cell">Role</TableHead>
+                  <TableHead className="hidden lg:table-cell">Type</TableHead>
                   <TableHead>Job status</TableHead>
-                  <TableHead className="hidden md:table-cell">Joined</TableHead>
+                  <TableHead className="hidden lg:table-cell">Joined</TableHead>
                   <TableHead>
                     <span className="sr-only">Open</span>
                   </TableHead>
@@ -158,7 +159,7 @@ export default function EmployeesPage() {
               <TableBody className={employees.isFetching ? 'opacity-60' : undefined}>
                 {employees.data.items.map((employee) => (
                   <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate('/employees/' + employee.id)}>
-                    <TableCell className="font-medium tabular-nums">#{employee.employeeCode}</TableCell>
+                    <TableCell className="hidden sm:table-cell font-medium tabular-nums">#{employee.employeeCode}</TableCell>
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <UserAvatar
@@ -175,20 +176,28 @@ export default function EmployeesPage() {
                             {fullName(employee)}
                           </Link>
                           <p className="text-xs text-muted-foreground">{employee.email}</p>
+                          {/* Phones and tablets: department and designation, role, type, joined. */}
+                          <TableCellNote>
+                            <span className="sm:hidden">{'#' + employee.employeeCode + ' · '}</span>
+                            {employee.designation ? designationLabel(employee.department, employee.designation) : employee.department ? employee.department.name : '—'}
+                            {' · ' + (employee.account && employee.account.role ? employee.account.role.name : '—')}
+                            {' · ' + labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}
+                            {' · Joined ' + formatDate(employee.joiningDate)}
+                          </TableCellNote>
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
                     {/* The position as "Department — Designation" ("—" for an older record without one). */}
-                    <TableCell>{employee.designation ? designationLabel(employee.department, employee.designation) : '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{employee.designation ? designationLabel(employee.department, employee.designation) : '—'}</TableCell>
                     {/* The login role of the linked account: Employee or HR. */}
-                    <TableCell className="hidden md:table-cell text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>
                     <TableCell>
                       {/* currentStatus shows "On leave" automatically during approved leave. */}
                       <EmploymentStatusBadge status={employee.currentStatus} />
                     </TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground">{formatDate(employee.joiningDate)}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">{formatDate(employee.joiningDate)}</TableCell>
                     <TableCell className="text-right">
                       <ChevronRightIcon className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
                     </TableCell>

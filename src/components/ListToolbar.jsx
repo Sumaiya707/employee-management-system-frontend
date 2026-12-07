@@ -53,7 +53,7 @@ export function SearchBox({ value, onChange, placeholder, label = 'Search' }) {
   }, [waitedText])
 
   return (
-    <div className="relative w-full sm:w-64">
+    <div className="relative col-span-2 w-full sm:w-64">
       <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <Input type="search" value={text} onChange={(event) => setText(event.target.value)} placeholder={placeholder} aria-label={label} maxLength={100} className="pl-9" />
     </div>
@@ -78,12 +78,14 @@ export function FilterSelect({ id, label, value, onChange, options, className })
   )
 }
 
+// Phones: filters in two columns; a lone or odd last item takes the whole row.
+// From 640px: one wrapping row, as before.
 export function ListToolbar({ children, onClear, showClear }) {
   return (
-    <div className="flex flex-col gap-2 border-b p-4 sm:flex-row sm:flex-wrap sm:items-center">
+    <div className="grid grid-cols-2 items-end gap-2 border-b p-4 sm:flex sm:flex-row sm:flex-wrap sm:items-center [&>*:last-child:nth-child(odd)]:col-span-2">
       {children}
       {showClear ? (
-        <Button variant="ghost" size="sm" onClick={onClear} className="self-start sm:self-auto">
+        <Button variant="ghost" size="sm" onClick={onClear} className="col-span-2 justify-self-start sm:self-auto">
           <XIcon aria-hidden="true" />
           Clear filters
         </Button>

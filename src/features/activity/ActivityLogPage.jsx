@@ -8,7 +8,7 @@ import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { activityLabel, formatDateTime, fullName } from '@/lib/format'
@@ -60,11 +60,12 @@ const MODULES = [
 // A labelled date input (the same as on the Attendance page).
 function DateFilter({ id, label, value, onChange }) {
   return (
-    <div className="flex items-center gap-2">
+    // Phones: label above, the input fills its column of the filter bar.
+    <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
       <label htmlFor={id} className="text-[13px] text-muted-foreground">
         {label}
       </label>
-      <Input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} className="w-auto" />
+      <Input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} className="w-full min-w-0 sm:w-auto" />
     </div>
   )
 }
@@ -153,17 +154,18 @@ export default function ActivityLogPage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead>Date &amp; time</TableHead>
+                  {/* Below 1024px Date & time, Module and Action move under the person. */}
+                  <TableHead className="hidden lg:table-cell">Date &amp; time</TableHead>
                   <TableHead>Done by</TableHead>
-                  <TableHead>Module</TableHead>
-                  <TableHead>Action</TableHead>
+                  <TableHead className="hidden lg:table-cell">Module</TableHead>
+                  <TableHead className="hidden lg:table-cell">Action</TableHead>
                   <TableHead>Details</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className={logs.isFetching ? 'opacity-60' : undefined}>
                 {logs.data.items.map((log) => (
                   <TableRow key={log.id}>
-                    <TableCell className="whitespace-nowrap tabular-nums">{formatDateTime(log.createdAt)}</TableCell>
+                    <TableCell className="hidden lg:table-cell whitespace-nowrap tabular-nums">{formatDateTime(log.createdAt)}</TableCell>
                     <TableCell>
                       {/* No person = done by the system (for example a failed login with an unknown email). */}
                       {log.actor ? (
@@ -174,9 +176,15 @@ export default function ActivityLogPage() {
                       ) : (
                         <span className="text-muted-foreground">System</span>
                       )}
+                      {/* Phones and tablets: date and time, module and action. */}
+                      <TableCellNote>
+                        {formatDateTime(log.createdAt) + ' · '}
+                        <span className="capitalize">{log.module}</span>
+                        {' · ' + activityLabel(log.action)}
+                      </TableCellNote>
                     </TableCell>
-                    <TableCell className="capitalize">{log.module}</TableCell>
-                    <TableCell className="whitespace-nowrap">{activityLabel(log.action)}</TableCell>
+                    <TableCell className="hidden lg:table-cell capitalize">{log.module}</TableCell>
+                    <TableCell className="hidden lg:table-cell whitespace-nowrap">{activityLabel(log.action)}</TableCell>
                     <TableCell className="max-w-md whitespace-normal text-muted-foreground">{log.description}</TableCell>
                   </TableRow>
                 ))}

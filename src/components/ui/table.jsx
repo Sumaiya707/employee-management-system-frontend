@@ -26,12 +26,20 @@ export function TableHead({ className, ...props }) {
     <th
       data-slot="table-head"
       scope="col"
-      className={cn('h-10 whitespace-nowrap px-4 text-left align-middle text-xs font-medium text-muted-foreground', className)}
+      className={cn('h-10 whitespace-nowrap px-3 text-left sm:px-4 align-middle text-xs font-medium text-muted-foreground', className)}
       {...props}
     />
   )
 }
 
 export function TableCell({ className, ...props }) {
-  return <td data-slot="table-cell" className={cn('whitespace-nowrap px-4 py-3 align-middle', className)} {...props} />
+  // Phones: px-3 (12px) side padding, from 640px: px-4 as before.
+  return <td data-slot="table-cell" className={cn('whitespace-nowrap px-3 py-3 align-middle sm:px-4', className)} {...props} />
+}
+
+// Small grey line under a cell's main text, shown only below 1024px.
+// It carries the values of columns that are hidden on phones and tablets,
+// so no information is lost. Long text wraps onto more lines.
+export function TableCellNote({ className, ...props }) {
+  return <span data-slot="table-cell-note" className={cn('mt-0.5 block whitespace-normal text-xs text-muted-foreground lg:hidden', className)} {...props} />
 }

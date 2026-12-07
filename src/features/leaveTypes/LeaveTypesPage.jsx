@@ -14,7 +14,7 @@ import { ActiveBadge } from '@/components/StatusBadges'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
 import { allowanceText, paidText } from '@/lib/format'
@@ -123,10 +123,10 @@ export default function LeaveTypesPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Leave type</TableHead>
-                  <TableHead>Payment</TableHead>
-                  <TableHead>Allowance</TableHead>
-                  {/* Requests is hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Requests</TableHead>
+                  {/* Below 1024px these columns move under the name (TableCellNote). */}
+                  <TableHead className="hidden lg:table-cell">Payment</TableHead>
+                  <TableHead className="hidden lg:table-cell">Allowance</TableHead>
+                  <TableHead className="hidden lg:table-cell">Requests</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
@@ -139,12 +139,14 @@ export default function LeaveTypesPage() {
                     <TableCell>
                       <p className="font-medium">{leaveType.name}</p>
                       {leaveType.description ? <p className="max-w-xs truncate text-xs text-muted-foreground">{leaveType.description}</p> : null}
+                      {/* Phones and tablets: payment, allowance and requests. */}
+                      <TableCellNote>{paidText(leaveType.isPaid) + ' · ' + allowanceText(leaveType) + ' · ' + leaveType.requestCount + (leaveType.requestCount === 1 ? ' request' : ' requests')}</TableCellNote>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden lg:table-cell">
                       <Badge variant={leaveType.isPaid ? 'success' : 'neutral'}>{paidText(leaveType.isPaid)}</Badge>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{allowanceText(leaveType)}</TableCell>
-                    <TableCell className="hidden md:table-cell tabular-nums">{leaveType.requestCount}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">{allowanceText(leaveType)}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{leaveType.requestCount}</TableCell>
                     <TableCell>
                       <ActiveBadge isActive={leaveType.isActive} />
                     </TableCell>
@@ -152,15 +154,15 @@ export default function LeaveTypesPage() {
                       <div className="flex justify-end gap-1">
                         <Button variant="row" size="sm" onClick={() => setFormState({ open: true, leaveType: leaveType })}>
                           <PencilIcon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">Edit</span>
+                          <span className="sr-only lg:not-sr-only">Edit</span>
                         </Button>
                         <Button variant="row" size="sm" onClick={() => setStatusTarget(leaveType)}>
                           <PowerIcon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">{leaveType.isActive ? 'Deactivate' : 'Activate'}</span>
+                          <span className="sr-only lg:not-sr-only">{leaveType.isActive ? 'Deactivate' : 'Activate'}</span>
                         </Button>
                         <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(leaveType)}>
                           <Trash2Icon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">Delete</span>
+                          <span className="sr-only lg:not-sr-only">Delete</span>
                         </Button>
                       </div>
                     </TableCell>

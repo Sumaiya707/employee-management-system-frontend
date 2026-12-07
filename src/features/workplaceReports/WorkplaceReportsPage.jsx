@@ -8,7 +8,7 @@ import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useListParams } from '@/hooks/useListParams'
 import { StatusBadge } from './ReportStatus'
 import { CATEGORIES, PRIORITIES, STATUSES, priorityBadgeVariant, priorityLabel, reportTitle } from './reportOptions'
@@ -88,23 +88,29 @@ export default function WorkplaceReportsPage() {
             <TableHeader>
               <TableRow>
                 <TableHead>Report</TableHead>
-                <TableHead>Reporter</TableHead>
-                <TableHead>Priority</TableHead>
+                {/* Below 1024px Reporter and Priority move under the report title. */}
+                <TableHead className="hidden lg:table-cell">Reporter</TableHead>
+                <TableHead className="hidden lg:table-cell">Priority</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {items.map((report) => (
                 <TableRow key={report.id}>
-                  <TableCell>
+                  <TableCell className="whitespace-normal lg:whitespace-nowrap">
                     <Link to={'/workplace-reports/' + report.id} className="font-medium text-foreground hover:underline">
                       {reportTitle(report)}
                     </Link>
+                    {/* Phones and tablets: reporter and priority. */}
+                    <TableCellNote className="mt-1 flex flex-wrap items-center gap-2">
+                      <ReporterText reporter={report.reporter} />
+                      <Badge variant={priorityBadgeVariant(report.priority)}>{priorityLabel(report.priority)}</Badge>
+                    </TableCellNote>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     <ReporterText reporter={report.reporter} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     <Badge variant={priorityBadgeVariant(report.priority)}>{priorityLabel(report.priority)}</Badge>
                   </TableCell>
                   <TableCell>

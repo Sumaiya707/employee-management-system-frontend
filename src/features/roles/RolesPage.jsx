@@ -10,7 +10,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { ActiveBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
@@ -18,6 +18,17 @@ import { useListRolesQuery, useSetRoleStatusMutation } from './rolesApi'
 import { RoleTypeBadge } from './RoleTypeBadge'
 
 const DEFAULTS = { search: '', status: '', sort: 'name' }
+
+// The role type as text, the same words as RoleTypeBadge (used on phones and tablets).
+function roleTypeText(role) {
+  if (role.isSuperAdmin) {
+    return 'Super Admin'
+  }
+  if (role.isSystem) {
+    return 'System'
+  }
+  return 'Custom'
+}
 
 export default function RolesPage() {
   const { can } = useSession()
@@ -95,12 +106,12 @@ export default function RolesPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Role</TableHead>
-                  {/* Key and Data scope are hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Key</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead className="hidden md:table-cell">Data scope</TableHead>
-                  <TableHead>Permissions</TableHead>
-                  <TableHead>Users</TableHead>
+                  {/* Below 1024px these columns move under the role name. */}
+                  <TableHead className="hidden lg:table-cell">Key</TableHead>
+                  <TableHead className="hidden lg:table-cell">Type</TableHead>
+                  <TableHead className="hidden lg:table-cell">Data scope</TableHead>
+                  <TableHead className="hidden lg:table-cell">Permissions</TableHead>
+                  <TableHead className="hidden lg:table-cell">Users</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
@@ -115,16 +126,21 @@ export default function RolesPage() {
                         {role.name}
                       </Link>
                       {role.description ? <p className="text-xs text-muted-foreground">{role.description}</p> : null}
+                      {/* Phones and tablets: type, key, data scope, permissions and users. */}
+                      <TableCellNote>
+                        {roleTypeText(role) + ' · ' + role.key + ' · ' + (role.dataScope === 'all' ? 'Organisation' : 'Own records')}
+                        {' · ' + (role.isSuperAdmin ? 'All' : role.permissions.length) + ' permissions · ' + role.userCount + (role.userCount === 1 ? ' user' : ' users')}
+                      </TableCellNote>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell">
+                    <TableCell className="hidden lg:table-cell">
                       <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{role.key}</code>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden lg:table-cell">
                       <RoleTypeBadge role={role} />
                     </TableCell>
-                    <TableCell className="hidden md:table-cell text-muted-foreground">{role.dataScope === 'all' ? 'Organisation' : 'Own records'}</TableCell>
-                    <TableCell className="tabular-nums">{role.isSuperAdmin ? 'All' : role.permissions.length}</TableCell>
-                    <TableCell className="tabular-nums">{role.userCount}</TableCell>
+                    <TableCell className="hidden lg:table-cell text-muted-foreground">{role.dataScope === 'all' ? 'Organisation' : 'Own records'}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{role.isSuperAdmin ? 'All' : role.permissions.length}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{role.userCount}</TableCell>
                     <TableCell>
                       <ActiveBadge isActive={role.isActive} />
                     </TableCell>
@@ -140,7 +156,8 @@ export default function RolesPage() {
                             }}
                           >
                             <PowerIcon aria-hidden="true" />
-                            {role.isActive ? 'Deactivate' : 'Activate'}
+                            {/* Icon only below 1024px; the text stays for screen readers. */}
+                            <span className="sr-only lg:not-sr-only">{role.isActive ? 'Deactivate' : 'Activate'}</span>
                           </Button>
                         ) : null}
                         <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />

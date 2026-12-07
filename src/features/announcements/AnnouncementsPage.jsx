@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
@@ -124,10 +124,10 @@ function ManagerView() {
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Title</TableHead>
                   <TableHead>State</TableHead>
-                  <TableHead>Publish date</TableHead>
-                  {/* Expires and Created by are hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Expires</TableHead>
-                  <TableHead className="hidden md:table-cell">Created by</TableHead>
+                  {/* Below 1024px the dates and author move under the title. */}
+                  <TableHead className="hidden lg:table-cell">Publish date</TableHead>
+                  <TableHead className="hidden lg:table-cell">Expires</TableHead>
+                  <TableHead className="hidden lg:table-cell">Created by</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
                   </TableHead>
@@ -143,22 +143,26 @@ function ManagerView() {
                           Important
                         </Badge>
                       ) : null}
+                      {/* Phones and tablets: publish date, expiry and author. */}
+                      <TableCellNote>
+                        {'Published ' + formatDate(announcement.publishDate) + ' · Expires ' + (announcement.expiryDate ? formatDate(announcement.expiryDate) : 'never') + ' · By ' + fullName(announcement.createdBy)}
+                      </TableCellNote>
                     </TableCell>
                     <TableCell>
                       <Badge variant={STATE_BADGES[announcement.state].variant} dot>{STATE_BADGES[announcement.state].label}</Badge>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">{formatDate(announcement.publishDate)}</TableCell>
-                    <TableCell className="hidden md:table-cell whitespace-nowrap">{announcement.expiryDate ? formatDate(announcement.expiryDate) : 'Never'}</TableCell>
-                    <TableCell className="hidden md:table-cell">{fullName(announcement.createdBy)}</TableCell>
+                    <TableCell className="hidden lg:table-cell whitespace-nowrap">{formatDate(announcement.publishDate)}</TableCell>
+                    <TableCell className="hidden lg:table-cell whitespace-nowrap">{announcement.expiryDate ? formatDate(announcement.expiryDate) : 'Never'}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{fullName(announcement.createdBy)}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <Button variant="row" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
                           <PencilIcon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">Edit</span>
+                          <span className="sr-only lg:not-sr-only">Edit</span>
                         </Button>
                         <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(announcement)}>
                           <Trash2Icon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">Delete</span>
+                          <span className="sr-only lg:not-sr-only">Delete</span>
                         </Button>
                       </div>
                     </TableCell>

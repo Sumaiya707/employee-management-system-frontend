@@ -12,7 +12,7 @@ import { ExportButtons } from '@/components/ExportButtons'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ALLOWANCE_RULE_LABELS, paidText } from '@/lib/format'
 import { useGetLeaveBalancesQuery } from './leaveApi'
 
@@ -83,7 +83,13 @@ export function LeaveBalanceTable({ employeeId, showExport = false, action }) {
         <TableBody>
           {balances.data.balances.map((row) => (
             <TableRow key={row.code}>
-              <TableCell className="font-medium">{row.name}</TableCell>
+              {/* Phones: the name may wrap, and Payment, Allowance rule and Allowance show under it. */}
+              <TableCell className="whitespace-normal font-medium md:whitespace-nowrap">
+                {row.name}
+                <TableCellNote className="font-normal md:hidden">
+                  {paidText(row.isPaid) + ' · ' + ALLOWANCE_RULE_LABELS[row.allowanceRule] + ' · Allowance ' + allowanceCell(row)}
+                </TableCellNote>
+              </TableCell>
               <TableCell className="hidden md:table-cell">{paidText(row.isPaid)}</TableCell>
               <TableCell className="hidden md:table-cell">{ALLOWANCE_RULE_LABELS[row.allowanceRule]}</TableCell>
               <TableCell className="hidden md:table-cell tabular-nums">{allowanceCell(row)}</TableCell>

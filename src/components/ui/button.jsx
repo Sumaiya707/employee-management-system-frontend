@@ -14,9 +14,10 @@ export const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-foreground hover:bg-muted',
         // Quiet buttons inside table rows (Edit, Deactivate, Delete).
-        // In tables the label is "sr-only md:not-sr-only": icon only on phones.
-        row: 'text-muted-foreground hover:bg-muted hover:text-foreground',
-        'row-danger': 'text-danger hover:bg-danger-soft hover:text-danger',
+        // In tables the label is "sr-only lg:not-sr-only": icon only below 1024px,
+        // where max-lg:px-2 makes the button square.
+        row: 'text-muted-foreground hover:bg-muted hover:text-foreground max-lg:px-2',
+        'row-danger': 'text-danger hover:bg-danger-soft hover:text-danger max-lg:px-2',
         destructive: 'bg-danger text-white hover:bg-danger/90 dark:text-[#1a0d0b]',
         'destructive-outline': 'border border-danger/40 bg-card text-danger hover:bg-danger-soft',
         link: 'h-auto px-0 text-accent underline-offset-4 hover:underline',

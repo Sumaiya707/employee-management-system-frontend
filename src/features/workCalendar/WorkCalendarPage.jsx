@@ -22,7 +22,7 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { normalizeError } from '@/lib/apiError'
 import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS, HOLIDAY_DATE_RULE_LABELS, formatDate } from '@/lib/format'
@@ -262,11 +262,11 @@ export default function WorkCalendarPage() {
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
-                      <TableHead>Date</TableHead>
+                      {/* Below 1024px Date, Category and Holiday for move under the name. */}
+                      <TableHead className="hidden lg:table-cell">Date</TableHead>
                       <TableHead>Holiday</TableHead>
-                      {/* Category is hidden on phones. */}
-                      <TableHead className="hidden md:table-cell">Category</TableHead>
-                      <TableHead>Holiday for</TableHead>
+                      <TableHead className="hidden lg:table-cell">Category</TableHead>
+                      <TableHead className="hidden lg:table-cell">Holiday for</TableHead>
                       <TableHead>Date status</TableHead>
                       <TableHead>
                         <span className="sr-only">Actions</span>
@@ -276,16 +276,20 @@ export default function WorkCalendarPage() {
                   <TableBody>
                     {data.holidays.map((holiday, index) => (
                       <TableRow key={holiday.date + holiday.appliesTo}>
-                        <TableCell className="whitespace-nowrap tabular-nums">{formatDate(holiday.date)}</TableCell>
-                        <TableCell>
+                        <TableCell className="hidden lg:table-cell whitespace-nowrap tabular-nums">{formatDate(holiday.date)}</TableCell>
+                        <TableCell className="whitespace-normal lg:whitespace-nowrap">
                           <p className="font-medium">{holiday.name}</p>
                           <p className="text-xs text-muted-foreground">{HOLIDAY_DATE_RULE_LABELS[holiday.dateRule]}</p>
+                          {/* Phones and tablets: date, category and who the holiday is for. */}
+                          <TableCellNote>
+                            {formatDate(holiday.date) + ' · ' + (holiday.category ? HOLIDAY_CATEGORY_LABELS[holiday.category] : 'Category not set') + ' · ' + HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}
+                          </TableCellNote>
                         </TableCell>
                         {/* Older holidays have no category until they are edited. */}
-                        <TableCell className={holiday.category ? 'hidden md:table-cell' : 'hidden md:table-cell text-muted-foreground'}>
+                        <TableCell className={holiday.category ? 'hidden lg:table-cell' : 'hidden lg:table-cell text-muted-foreground'}>
                           {holiday.category ? HOLIDAY_CATEGORY_LABELS[holiday.category] : 'Not set'}
                         </TableCell>
-                        <TableCell>{HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</TableCell>
+                        <TableCell className="hidden lg:table-cell">{HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</TableCell>
                         <TableCell>
                           {holiday.dateStatus === 'tentative' ? <Badge variant="warning" dot>Tentative</Badge> : <Badge variant="success" dot>Confirmed</Badge>}
                         </TableCell>
@@ -293,11 +297,11 @@ export default function WorkCalendarPage() {
                           <div className="flex justify-end gap-1">
                             <Button variant="row" size="sm" onClick={() => openForm(index)} disabled={isBusy}>
                               <PencilIcon aria-hidden="true" />
-                              <span className="sr-only md:not-sr-only">Edit</span>
+                              <span className="sr-only lg:not-sr-only">Edit</span>
                             </Button>
                             <Button variant="row-danger" size="sm" onClick={() => setDeleteIndex(index)} disabled={isBusy}>
                               <Trash2Icon aria-hidden="true" />
-                              <span className="sr-only md:not-sr-only">Delete</span>
+                              <span className="sr-only lg:not-sr-only">Delete</span>
                             </Button>
                           </div>
                         </TableCell>

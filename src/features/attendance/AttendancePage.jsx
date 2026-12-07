@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
@@ -27,13 +27,34 @@ const DEFAULTS = { from: '', to: '', status: '', employeeId: '', departmentId: '
 
 function DateFilter({ id, label, value, onChange }) {
   return (
-    <div className="flex items-center gap-2">
+    // Phones: label above, the input fills its column of the filter bar.
+    <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
       <label htmlFor={id} className="text-[13px] text-muted-foreground">
         {label}
       </label>
-      <Input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} className="w-auto" />
+      <Input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} className="w-full min-w-0 sm:w-auto" />
     </div>
   )
+}
+
+// Phones and tablets: the hidden columns of one record as a short grey line,
+// e.g. "Dec 3, 2026 · In 09:02 AM · Out 05:10 PM · Worked 8 h 8 min · Morning Shift".
+//   showDate  also show the date (the organisation list hides the Date column)
+function AttendanceNote({ record, showDate = false }) {
+  let text = 'In ' + formatTime(record.clockIn)
+  text = text + ' · Out ' + (record.clockOut ? formatTime(record.clockOut) : '—')
+  text = text + ' · Worked ' + formatMinutes(record.workedMinutes)
+  text = text + ' · ' + (record.shift ? record.shift.name : 'No shift')
+  if (showDate) {
+    text = formatDate(record.workDate) + ' · ' + text
+  }
+  if (record.correctedBy) {
+    text = text + ' · Corrected by ' + fullName(record.correctedBy)
+    if (record.correctionNote) {
+      text = text + ': ' + record.correctionNote
+    }
+  }
+  return <TableCellNote className="font-normal">{text}</TableCellNote>
 }
 
 export default function AttendancePage() {
@@ -195,15 +216,16 @@ export default function AttendancePage() {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead>Date</TableHead>
+                  {/* Below 1024px the times, shift and correction move under the
+                      employee (or under the date on your own list). */}
+                  <TableHead className={organisation ? 'hidden lg:table-cell' : undefined}>Date</TableHead>
                   {organisation ? <TableHead>Employee</TableHead> : null}
-                  {/* Shift, Worked and Correction are hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Shift</TableHead>
-                  <TableHead>Clock in</TableHead>
-                  <TableHead>Clock out</TableHead>
-                  <TableHead className="hidden md:table-cell">Worked</TableHead>
+                  <TableHead className="hidden lg:table-cell">Shift</TableHead>
+                  <TableHead className="hidden lg:table-cell">Clock in</TableHead>
+                  <TableHead className="hidden lg:table-cell">Clock out</TableHead>
+                  <TableHead className="hidden lg:table-cell">Worked</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="hidden md:table-cell">Correction</TableHead>
+                  <TableHead className="hidden lg:table-cell">Correction</TableHead>
                   {canCorrect ? (
                     <TableHead>
                       <span className="sr-only">Actions</span>
@@ -214,18 +236,22 @@ export default function AttendancePage() {
               <TableBody className={attendance.isFetching ? 'opacity-60' : undefined}>
                 {attendance.data.items.map((record) => (
                   <TableRow key={record.id}>
-                    <TableCell className="font-medium">{formatDate(record.workDate)}</TableCell>
+                    <TableCell className={organisation ? 'hidden lg:table-cell font-medium' : 'font-medium'}>
+                      {formatDate(record.workDate)}
+                      {organisation ? null : <AttendanceNote record={record} />}
+                    </TableCell>
                     {organisation ? (
                       <TableCell>
                         <span className="font-medium">{fullName(record.employee)}</span>
                         <span className="block text-xs text-muted-foreground">#{record.employee ? record.employee.employeeCode : ''}</span>
+                        <AttendanceNote record={record} showDate />
                       </TableCell>
                     ) : null}
                     {/* The shift planned for that day ("—" = no shift or a day off). */}
-                    <TableCell className="hidden md:table-cell">{record.shift ? record.shift.name : '—'}</TableCell>
-                    <TableCell className="tabular-nums">{formatTime(record.clockIn)}</TableCell>
-                    <TableCell className="tabular-nums">{record.clockOut ? formatTime(record.clockOut) : '—'}</TableCell>
-                    <TableCell className="hidden md:table-cell tabular-nums">{formatMinutes(record.workedMinutes)}</TableCell>
+                    <TableCell className="hidden lg:table-cell">{record.shift ? record.shift.name : '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{formatTime(record.clockIn)}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{record.clockOut ? formatTime(record.clockOut) : '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{formatMinutes(record.workedMinutes)}</TableCell>
                     <TableCell>
                       {/* Present / Late (older records have none), and Clocked in / Incomplete / Completed. */}
                       <div className="flex flex-wrap gap-1">
@@ -233,7 +259,7 @@ export default function AttendancePage() {
                         <AttendanceStatusBadge record={record} />
                       </div>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell max-w-64 whitespace-normal">
+                    <TableCell className="hidden lg:table-cell max-w-64 whitespace-normal">
                       {record.correctedBy ? (
                         <div>
                           <Badge variant="outline">Corrected by {fullName(record.correctedBy)}</Badge>
@@ -247,7 +273,7 @@ export default function AttendancePage() {
                       <TableCell className="text-right">
                         <Button variant="row" size="sm" onClick={() => setCorrecting(record)} aria-label={'Correct attendance of ' + fullName(record.employee) + ' on ' + formatDate(record.workDate)}>
                           <PencilIcon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">Correct</span>
+                          <span className="sr-only lg:not-sr-only">Correct</span>
                         </Button>
                       </TableCell>
                     ) : null}

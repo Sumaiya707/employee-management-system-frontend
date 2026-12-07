@@ -10,7 +10,7 @@ import { DayStatusBadge } from '@/components/StatusBadges'
 import { Alert } from '@/components/ui/alert'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { formatDate, formatTime, fullName, shiftTimeText } from '@/lib/format'
 import { useGetDailyStatusQuery } from './attendanceApi'
 
@@ -56,9 +56,10 @@ export function DailyStatusTable() {
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>Employee</TableHead>
-                <TableHead>Shift</TableHead>
-                <TableHead>Clock in</TableHead>
-                <TableHead>Clock out</TableHead>
+                {/* Below 1024px Shift, Clock in and Clock out move under the employee. */}
+                <TableHead className="hidden lg:table-cell">Shift</TableHead>
+                <TableHead className="hidden lg:table-cell">Clock in</TableHead>
+                <TableHead className="hidden lg:table-cell">Clock out</TableHead>
                 <TableHead>Status</TableHead>
               </TableRow>
             </TableHeader>
@@ -68,8 +69,12 @@ export function DailyStatusTable() {
                   <TableCell>
                     <span className="font-medium">{fullName(row.employee)}</span>
                     <span className="block text-xs text-muted-foreground">#{row.employee.employeeCode}</span>
+                    {/* Phones and tablets: shift and clock times. */}
+                    <TableCellNote>
+                      {(row.shift ? row.shift.name + ' ' + shiftTimeText(row.shift) : 'No shift') + ' · In ' + formatTime(row.clockIn) + ' · Out ' + formatTime(row.clockOut)}
+                    </TableCellNote>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     {row.shift ? (
                       <div>
                         <span className="font-medium">{row.shift.name}</span>
@@ -79,8 +84,8 @@ export function DailyStatusTable() {
                       <span className="text-muted-foreground">—</span>
                     )}
                   </TableCell>
-                  <TableCell className="tabular-nums">{formatTime(row.clockIn)}</TableCell>
-                  <TableCell className="tabular-nums">{formatTime(row.clockOut)}</TableCell>
+                  <TableCell className="hidden lg:table-cell tabular-nums">{formatTime(row.clockIn)}</TableCell>
+                  <TableCell className="hidden lg:table-cell tabular-nums">{formatTime(row.clockOut)}</TableCell>
                   <TableCell>
                     <DayStatusBadge status={row.status} />
                   </TableCell>

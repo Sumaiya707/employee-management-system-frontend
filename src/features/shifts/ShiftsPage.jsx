@@ -19,7 +19,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
@@ -85,7 +85,7 @@ function ShiftsSection({ canManage }) {
           ]}
         />
         {canManage ? (
-          <Button className="sm:ml-auto" onClick={() => setFormState({ open: true, shift: null })}>
+          <Button className="col-span-2 sm:ml-auto" onClick={() => setFormState({ open: true, shift: null })}>
             <PlusIcon aria-hidden="true" />
             Add shift
           </Button>
@@ -103,11 +103,11 @@ function ShiftsSection({ canManage }) {
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead>Shift</TableHead>
-                <TableHead>Time</TableHead>
-                {/* Working days, Grace period and Assigned are hidden on phones. */}
-                <TableHead className="hidden md:table-cell">Working days</TableHead>
-                <TableHead className="hidden md:table-cell">Grace period</TableHead>
-                <TableHead className="hidden md:table-cell">Assigned now or later</TableHead>
+                {/* Below 1024px these columns move under the shift name. */}
+                <TableHead className="hidden lg:table-cell">Time</TableHead>
+                <TableHead className="hidden lg:table-cell">Working days</TableHead>
+                <TableHead className="hidden lg:table-cell">Grace period</TableHead>
+                <TableHead className="hidden lg:table-cell">Assigned now or later</TableHead>
                 <TableHead>Status</TableHead>
                 {canManage ? (
                   <TableHead>
@@ -119,11 +119,17 @@ function ShiftsSection({ canManage }) {
             <TableBody className={shifts.isFetching ? 'opacity-60' : undefined}>
               {shifts.data.items.map((shift) => (
                 <TableRow key={shift.id}>
-                  <TableCell className="font-medium">{shift.name}</TableCell>
-                  <TableCell className="tabular-nums">{shiftTimeText(shift)}</TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">{workingDaysText(shift.workingDays)}</TableCell>
-                  <TableCell className="hidden md:table-cell tabular-nums">{shift.graceMinutes} min</TableCell>
-                  <TableCell className="hidden md:table-cell tabular-nums">{shift.activeAssignmentCount}</TableCell>
+                  <TableCell className="font-medium">
+                    {shift.name}
+                    {/* Phones and tablets: time, working days, grace period and assigned. */}
+                    <TableCellNote className="font-normal">
+                      {shiftTimeText(shift) + ' · ' + workingDaysText(shift.workingDays) + ' · Grace ' + shift.graceMinutes + ' min · Assigned ' + shift.activeAssignmentCount}
+                    </TableCellNote>
+                  </TableCell>
+                  <TableCell className="hidden lg:table-cell tabular-nums">{shiftTimeText(shift)}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-muted-foreground">{workingDaysText(shift.workingDays)}</TableCell>
+                  <TableCell className="hidden lg:table-cell tabular-nums">{shift.graceMinutes} min</TableCell>
+                  <TableCell className="hidden lg:table-cell tabular-nums">{shift.activeAssignmentCount}</TableCell>
                   <TableCell>
                     <ActiveBadge isActive={shift.isActive} />
                   </TableCell>
@@ -132,11 +138,11 @@ function ShiftsSection({ canManage }) {
                       <div className="flex justify-end gap-1">
                         <Button variant="row" size="sm" onClick={() => setFormState({ open: true, shift: shift })}>
                           <PencilIcon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">Edit</span>
+                          <span className="sr-only lg:not-sr-only">Edit</span>
                         </Button>
                         <Button variant="row" size="sm" onClick={() => setStatusTarget(shift)}>
                           <PowerIcon aria-hidden="true" />
-                          <span className="sr-only md:not-sr-only">{shift.isActive ? 'Deactivate' : 'Activate'}</span>
+                          <span className="sr-only lg:not-sr-only">{shift.isActive ? 'Deactivate' : 'Activate'}</span>
                         </Button>
                       </div>
                     </TableCell>
@@ -259,7 +265,8 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
             options={employeeOptions}
           />
         ) : null}
-        <div className="flex items-center gap-2">
+        {/* Phones: label above, the date input fills its column of the filter bar. */}
+        <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
           <label htmlFor="roster-date" className="text-[13px] text-muted-foreground">
             On date
           </label>
@@ -271,11 +278,11 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
               setDate(event.target.value)
               setPage(1)
             }}
-            className="w-auto"
+            className="w-full min-w-0 sm:w-auto"
           />
         </div>
         {canManage ? (
-          <Button className="sm:ml-auto" onClick={() => setFormState({ open: true, entry: null })}>
+          <Button className="col-span-2 sm:ml-auto" onClick={() => setFormState({ open: true, entry: null })}>
             <CalendarPlusIcon aria-hidden="true" />
             Assign shift
           </Button>
@@ -291,11 +298,11 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 {organisation ? <TableHead>Employee</TableHead> : null}
-                <TableHead>Shift</TableHead>
-                {/* Working days is hidden on phones. */}
-                <TableHead className="hidden md:table-cell">Working days</TableHead>
-                <TableHead>From</TableHead>
-                <TableHead>To</TableHead>
+                {/* Below 1024px these columns move under the employee (or the shift). */}
+                <TableHead className={organisation ? 'hidden lg:table-cell' : undefined}>Shift</TableHead>
+                <TableHead className="hidden lg:table-cell">Working days</TableHead>
+                <TableHead className="hidden lg:table-cell">From</TableHead>
+                <TableHead className="hidden lg:table-cell">To</TableHead>
                 <TableHead>Period</TableHead>
                 {canManage ? (
                   <TableHead>
@@ -311,15 +318,21 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
                     <TableCell>
                       <span className="font-medium">{fullName(entry.employee)}</span>
                       <span className="block text-xs text-muted-foreground">#{entry.employee ? entry.employee.employeeCode : ''}</span>
+                      {/* Phones and tablets: shift, dates and working days. */}
+                      <TableCellNote>
+                        {entry.shift.name + ' ' + shiftTimeText(entry.shift) + ' · ' + formatDate(entry.startDate) + ' – ' + formatDate(entry.endDate) + ' · ' + workingDaysText(entry.shift.workingDays)}
+                      </TableCellNote>
                     </TableCell>
                   ) : null}
-                  <TableCell>
+                  <TableCell className={organisation ? 'hidden lg:table-cell' : undefined}>
                     <span className="font-medium">{entry.shift.name}</span>
                     <span className="block text-xs text-muted-foreground tabular-nums">{shiftTimeText(entry.shift)}</span>
+                    {/* Own roster on phones and tablets: dates and working days. */}
+                    {organisation ? null : <TableCellNote>{formatDate(entry.startDate) + ' – ' + formatDate(entry.endDate) + ' · ' + workingDaysText(entry.shift.workingDays)}</TableCellNote>}
                   </TableCell>
-                  <TableCell className="hidden md:table-cell text-muted-foreground">{workingDaysText(entry.shift.workingDays)}</TableCell>
-                  <TableCell>{formatDate(entry.startDate)}</TableCell>
-                  <TableCell>{formatDate(entry.endDate)}</TableCell>
+                  <TableCell className="hidden lg:table-cell text-muted-foreground">{workingDaysText(entry.shift.workingDays)}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{formatDate(entry.startDate)}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{formatDate(entry.endDate)}</TableCell>
                   <TableCell>
                     <Badge variant={PERIOD_VARIANT[entry.period]} dot>{PERIOD_TEXT[entry.period]}</Badge>
                   </TableCell>
@@ -329,13 +342,13 @@ function RosterSection({ organisation, canManage, onlyEmployeeId }) {
                         {entry.period !== 'ended' ? (
                           <Button variant="row" size="sm" onClick={() => setFormState({ open: true, entry: entry })}>
                             <PencilIcon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">Edit</span>
+                            <span className="sr-only lg:not-sr-only">Edit</span>
                           </Button>
                         ) : null}
                         {entry.period === 'future' ? (
                           <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(entry)}>
                             <Trash2Icon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">Delete</span>
+                            <span className="sr-only lg:not-sr-only">Delete</span>
                           </Button>
                         ) : null}
                       </div>

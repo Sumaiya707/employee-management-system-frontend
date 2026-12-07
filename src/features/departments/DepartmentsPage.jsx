@@ -13,7 +13,7 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { ActiveBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
@@ -127,9 +127,9 @@ export default function DepartmentsPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Department</TableHead>
-                  {/* Description is hidden on phones. */}
-                  <TableHead className="hidden md:table-cell">Description</TableHead>
-                  <TableHead>Employees</TableHead>
+                  {/* Below 1024px Description and Employees move under the name. */}
+                  <TableHead className="hidden lg:table-cell">Description</TableHead>
+                  <TableHead className="hidden lg:table-cell">Employees</TableHead>
                   <TableHead>Status</TableHead>
                   {canManage ? (
                     <TableHead>
@@ -141,9 +141,13 @@ export default function DepartmentsPage() {
               <TableBody className={departments.isFetching ? 'opacity-60' : undefined}>
                 {departments.data.items.map((department) => (
                   <TableRow key={department.id}>
-                    <TableCell className="font-medium">{department.name}</TableCell>
-                    <TableCell className="hidden md:table-cell max-w-sm text-muted-foreground">{department.description || '—'}</TableCell>
-                    <TableCell className="tabular-nums">{department.employeeCount}</TableCell>
+                    <TableCell className="whitespace-normal font-medium lg:whitespace-nowrap">
+                      {department.name}
+                      {/* Phones and tablets: employees and description. */}
+                      <TableCellNote className="font-normal">{department.employeeCount + (department.employeeCount === 1 ? ' employee · ' : ' employees · ') + (department.description || 'No description')}</TableCellNote>
+                    </TableCell>
+                    <TableCell className="hidden lg:table-cell max-w-sm text-muted-foreground">{department.description || '—'}</TableCell>
+                    <TableCell className="hidden lg:table-cell tabular-nums">{department.employeeCount}</TableCell>
                     <TableCell>
                       <ActiveBadge isActive={department.isActive} />
                     </TableCell>
@@ -152,15 +156,15 @@ export default function DepartmentsPage() {
                         <div className="flex justify-end gap-1">
                           <Button variant="row" size="sm" onClick={() => setFormState({ open: true, department: department })}>
                             <PencilIcon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">Edit</span>
+                            <span className="sr-only lg:not-sr-only">Edit</span>
                           </Button>
                           <Button variant="row" size="sm" onClick={() => setStatusTarget(department)}>
                             <PowerIcon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">{department.isActive ? 'Deactivate' : 'Activate'}</span>
+                            <span className="sr-only lg:not-sr-only">{department.isActive ? 'Deactivate' : 'Activate'}</span>
                           </Button>
                           <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(department)}>
                             <Trash2Icon aria-hidden="true" />
-                            <span className="sr-only md:not-sr-only">Delete</span>
+                            <span className="sr-only lg:not-sr-only">Delete</span>
                           </Button>
                         </div>
                       </TableCell>
