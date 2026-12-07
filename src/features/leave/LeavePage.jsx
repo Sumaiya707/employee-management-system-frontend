@@ -8,10 +8,11 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { NativeSelect } from '@/components/ui/input'
+import { Input, NativeSelect } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
+import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { LEAVE_STATUS_LABELS, formatDate, fullName } from '@/lib/format'
@@ -20,7 +21,20 @@ import { LeaveDetailsDialog } from './LeaveDetailsDialog'
 import { LeaveRequestDialog } from './LeaveRequestDialog'
 import { useListLeavesQuery } from './leaveApi'
 
-const DEFAULTS = { status: '', sort: '-createdAt' }
+const DEFAULTS = { status: '', from: '', to: '', employeeId: '', sort: '-createdAt' }
+
+// A labelled date box for the From / To filters (the same as on Attendance).
+function DateFilter({ id, label, value, onChange }) {
+  return (
+    // Phones: label above, the input fills its column of the filter bar.
+    <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+      <label htmlFor={id} className="text-[13px] text-muted-foreground">
+        {label}
+      </label>
+      <Input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} className="w-full min-w-0 sm:w-auto" />
+    </div>
+  )
+}
 
 // The status tabs above the table. The value '' means "all statuses".
 const STATUS_TABS = [
@@ -123,7 +137,7 @@ function AllBalancesExport() {
 export default function LeavePage() {
   const { can, scope } = useSession()
   const own = useOwnEmployee()
-  const { params, setParam, searchParams, setSearchParams } = useListParams(DEFAULTS)
+  const { params, setParam, clear, searchParams, setSearchParams } = useListParams(DEFAULTS)
   const [selectedId, setSelectedId] = useState(null)
   // HR / Super Admin with their own employee record can switch between
   // "organisation" (everyone's requests) and "mine" (only their own requests).
@@ -135,12 +149,48 @@ export default function LeavePage() {
   const requestOpen = canRequest && searchParams.get('new') === '1'
   const ownEmployeeId = own.employee ? own.employee.id : null
 
-  // "Mine" filters the list by the own employee id.
+  // The Employee filter is only for HR / Super Admin on the Organisation tab.
+  const showEmployeeFilter = organisation && view === 'organisation'
+
+  // Which employee's requests to show: the chosen one (Organisation tab),
+  // or always the own record on "Mine".
   let employeeIdFilter = undefined
+  if (showEmployeeFilter && params.employeeId) {
+    employeeIdFilter = params.employeeId
+  }
   if (view === 'mine' && ownEmployeeId) {
     employeeIdFilter = ownEmployeeId
   }
-  const leaves = useListLeavesQuery({ ...params, limit: 15, employeeId: employeeIdFilter })
+
+  // Sending from > to would be refused by the backend; show it here instead.
+  const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
+  const leaves = useListLeavesQuery({ ...params, limit: 15, employeeId: employeeIdFilter }, { skip: rangeInvalid })
+
+  // Choices for the Employee filter: "All employees", then every employee (up to 100).
+  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
+  const employeeOptions = [{ value: '', label: 'All employees' }]
+  if (employees.data) {
+    for (const employee of employees.data.items) {
+      employeeOptions.push({ value: employee.id, label: '#' + employee.employeeCode + ' ' + fullName(employee) })
+    }
+  }
+
+  // Is any filter in use? (Shows "Clear filters" and the "no matching" texts.)
+  const employeeChosen = showEmployeeFilter && Boolean(params.employeeId)
+  const dateOrEmployeeFiltered = Boolean(params.from || params.to) || employeeChosen
+  const filtered = Boolean(params.status) || dateOrEmployeeFiltered
+
+  // The text shown when the list is empty.
+  let emptyTitle = 'No leave requests yet'
+  let emptyText = undefined
+  if (dateOrEmployeeFiltered) {
+    emptyTitle = 'No matching requests'
+    emptyText = 'Try different dates or clear the filters.'
+  } else if (params.status) {
+    emptyTitle = 'No ' + LEAVE_STATUS_LABELS[params.status].toLowerCase() + ' requests'
+  } else if (canRequest) {
+    emptyText = 'Requests you submit will appear here.'
+  }
 
   // "My leave balance" is shown to employees (the table itself shows a short note
   // when no employee record is linked). On the organisation view of HR and
@@ -200,8 +250,21 @@ export default function LeavePage() {
         <SegmentedTabs label="Leave view" options={VIEW_TABS} value={view} onChange={setView} className="mb-4" />
       ) : null}
       <Card>
-        <ListToolbar>
+        <ListToolbar onClear={() => clear(['status', 'from', 'to', 'employeeId'])} showClear={filtered}>
           <SegmentedTabs label="Filter by status" size="sm" className="col-span-2" options={STATUS_TABS} value={params.status} onChange={(value) => setParam('status', value)} />
+          {/* Requests with at least one day between From and To. */}
+          <DateFilter id="leave-from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
+          <DateFilter id="leave-to" label="To" value={params.to} onChange={(value) => setParam('to', value)} />
+          {showEmployeeFilter ? (
+            <FilterSelect
+              id="leave-employee"
+              label="Employee"
+              value={params.employeeId}
+              onChange={(value) => setParam('employeeId', value)}
+              options={employeeOptions}
+              className="col-span-2"
+            />
+          ) : null}
           <FilterSelect
             id="leave-sort"
             label="Sort order"
@@ -216,18 +279,19 @@ export default function LeavePage() {
             className="col-span-2 sm:ml-auto"
           />
           {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own requests). */}
-          <ExportButtons path="/leaves/export" params={{ ...params, employeeId: employeeIdFilter }} fileName="leave-requests-report" />
+          <ExportButtons path="/leaves/export" params={{ ...params, employeeId: employeeIdFilter }} fileName="leave-requests-report" disabled={rangeInvalid} />
         </ListToolbar>
 
-        {leaves.isLoading ? <LoadingRows /> : null}
-        {leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} /> : null}
-        {leaves.data && leaves.data.items.length === 0 ? (
+        {rangeInvalid ? <EmptyState filtered title="Check the dates" text="The From date must be on or before the To date." /> : null}
+        {!rangeInvalid && leaves.isLoading ? <LoadingRows /> : null}
+        {!rangeInvalid && leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} /> : null}
+        {!rangeInvalid && leaves.data && leaves.data.items.length === 0 ? (
           <EmptyState
-            filtered={Boolean(params.status)}
-            title={params.status ? 'No ' + LEAVE_STATUS_LABELS[params.status].toLowerCase() + ' requests' : 'No leave requests yet'}
-            text={!params.status && canRequest ? 'Requests you submit will appear here.' : undefined}
+            filtered={filtered}
+            title={emptyTitle}
+            text={emptyText}
             action={
-              !params.status && canRequest ? (
+              !filtered && canRequest ? (
                 <Button size="sm" onClick={() => setRequestOpen(true)}>
                   Request leave
                 </Button>
@@ -235,7 +299,7 @@ export default function LeavePage() {
             }
           />
         ) : null}
-        {leaves.data && leaves.data.items.length > 0 ? (
+        {!rangeInvalid && leaves.data && leaves.data.items.length > 0 ? (
           <div aria-busy={leaves.isFetching}>
             <Table>
               <TableHeader>

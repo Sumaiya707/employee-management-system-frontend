@@ -10,7 +10,7 @@ import { CalendarPlusIcon, PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from 'l
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
@@ -34,7 +34,11 @@ import { useDeleteRosterEntryMutation, useListRosterQuery, useListShiftsQuery, u
 function ShiftsSection({ canManage }) {
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState('')
-  const shifts = useListShiftsQuery({ page: page, limit: 15, status: status })
+  // Part of a shift name; upper or lower case does not matter.
+  const [search, setSearch] = useState('')
+  // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
+  const [searchResetCount, setSearchResetCount] = useState(0)
+  const shifts = useListShiftsQuery({ page: page, limit: 15, status: status, search: search })
   const [setShiftStatus, statusState] = useSetShiftStatusMutation()
   const [formState, setFormState] = useState({ open: false, shift: null })
   const [statusTarget, setStatusTarget] = useState(null)
@@ -67,9 +71,28 @@ function ShiftsSection({ canManage }) {
     }
   }
 
+  const filtered = Boolean(status || search)
+
+  function clearFilters() {
+    setStatus('')
+    setSearch('')
+    setSearchResetCount((count) => count + 1)
+    setPage(1)
+  }
+
   return (
     <Card>
-      <ListToolbar showClear={Boolean(status)} onClear={() => setStatus('')}>
+      <ListToolbar showClear={filtered} onClear={clearFilters}>
+        <SearchBox
+          key={searchResetCount}
+          value={search}
+          onChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+          placeholder="Search shift name"
+          label="Search shifts"
+        />
         <FilterSelect
           id="shift-status"
           label="Status"
@@ -95,7 +118,11 @@ function ShiftsSection({ canManage }) {
       {shifts.isLoading ? <LoadingRows /> : null}
       {shifts.isError ? <ErrorState error={shifts.error} onRetry={shifts.refetch} /> : null}
       {shifts.data && shifts.data.items.length === 0 ? (
-        <EmptyState filtered={Boolean(status)} title="No shifts" text={canManage ? 'Add the first shift, then assign it in the roster.' : 'Shifts will appear here.'} />
+        search ? (
+          <EmptyState filtered title="No matching shifts" text="Try a different search or clear the filters." />
+        ) : (
+          <EmptyState filtered={Boolean(status)} title="No shifts" text={canManage ? 'Add the first shift, then assign it in the roster.' : 'Shifts will appear here.'} />
+        )
       ) : null}
       {shifts.data && shifts.data.items.length > 0 ? (
         <div aria-busy={shifts.isFetching}>
