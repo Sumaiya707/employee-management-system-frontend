@@ -1,7 +1,7 @@
 import { ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
@@ -12,7 +12,9 @@ import { Input, NativeSelect } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
+import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
+import { useListActiveLeaveTypesQuery } from '@/features/leaveTypes/leaveTypesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { LEAVE_STATUS_LABELS, formatDate, fullName } from '@/lib/format'
@@ -21,7 +23,7 @@ import { LeaveDetailsDialog } from './LeaveDetailsDialog'
 import { LeaveRequestDialog } from './LeaveRequestDialog'
 import { useListLeavesQuery } from './leaveApi'
 
-const DEFAULTS = { status: '', from: '', to: '', employeeId: '', sort: '-createdAt' }
+const DEFAULTS = { status: '', search: '', from: '', to: '', employeeId: '', departmentId: '', leaveType: '', sort: '-createdAt' }
 
 // A labelled date box for the From / To filters (the same as on Attendance).
 function DateFilter({ id, label, value, onChange }) {
@@ -139,6 +141,8 @@ export default function LeavePage() {
   const own = useOwnEmployee()
   const { params, setParam, clear, searchParams, setSearchParams } = useListParams(DEFAULTS)
   const [selectedId, setSelectedId] = useState(null)
+  // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
+  const [searchResetCount, setSearchResetCount] = useState(0)
   // HR / Super Admin with their own employee record can switch between
   // "organisation" (everyone's requests) and "mine" (only their own requests).
   // This only changes what the list shows; reviewing works exactly as before.
@@ -149,7 +153,7 @@ export default function LeavePage() {
   const requestOpen = canRequest && searchParams.get('new') === '1'
   const ownEmployeeId = own.employee ? own.employee.id : null
 
-  // The Employee filter is only for HR / Super Admin on the Organisation tab.
+  // Search, Employee and Department are only for HR / Super Admin on the Organisation tab.
   const showEmployeeFilter = organisation && view === 'organisation'
 
   // Which employee's requests to show: the chosen one (Organisation tab),
@@ -161,10 +165,19 @@ export default function LeavePage() {
   if (view === 'mine' && ownEmployeeId) {
     employeeIdFilter = ownEmployeeId
   }
+  // Search and Department: only on the Organisation tab ("Mine" ignores them).
+  let searchFilter = ''
+  let departmentIdFilter = ''
+  if (showEmployeeFilter) {
+    searchFilter = params.search
+    departmentIdFilter = params.departmentId
+  }
+  // The filters sent to the list and to the export.
+  const peopleFilters = { employeeId: employeeIdFilter, search: searchFilter, departmentId: departmentIdFilter }
 
   // Sending from > to would be refused by the backend; show it here instead.
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const leaves = useListLeavesQuery({ ...params, limit: 15, employeeId: employeeIdFilter }, { skip: rangeInvalid })
+  const leaves = useListLeavesQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid })
 
   // Choices for the Employee filter: "All employees", then every employee (up to 100).
   const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
@@ -175,17 +188,43 @@ export default function LeavePage() {
     }
   }
 
+  // Choices for the Department filter: "All departments", then every department.
+  const canViewDepartments = can('departments:view')
+  const showDepartmentFilter = showEmployeeFilter && canViewDepartments
+  const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !canViewDepartments })
+  const departmentOptions = [{ value: '', label: 'All departments' }]
+  if (departments.data) {
+    for (const department of departments.data.items) {
+      departmentOptions.push({ value: department.id, label: department.name })
+    }
+  }
+
+  // Choices for the Leave type filter: "All leave types", then every ACTIVE leave type.
+  const canListLeaveTypes = can('leave:request')
+  const leaveTypes = useListActiveLeaveTypesQuery(undefined, { skip: !canListLeaveTypes })
+  const leaveTypeOptions = [{ value: '', label: 'All leave types' }]
+  if (leaveTypes.data) {
+    for (const leaveType of leaveTypes.data) {
+      leaveTypeOptions.push({ value: leaveType.code, label: leaveType.name })
+    }
+  }
+
+  function clearFilters() {
+    clear(['status', 'search', 'from', 'to', 'employeeId', 'departmentId', 'leaveType'])
+    setSearchResetCount((count) => count + 1)
+  }
+
   // Is any filter in use? (Shows "Clear filters" and the "no matching" texts.)
   const employeeChosen = showEmployeeFilter && Boolean(params.employeeId)
-  const dateOrEmployeeFiltered = Boolean(params.from || params.to) || employeeChosen
-  const filtered = Boolean(params.status) || dateOrEmployeeFiltered
+  const otherFiltered = Boolean(params.from || params.to || params.leaveType || searchFilter || departmentIdFilter) || employeeChosen
+  const filtered = Boolean(params.status) || otherFiltered
 
   // The text shown when the list is empty.
   let emptyTitle = 'No leave requests yet'
   let emptyText = undefined
-  if (dateOrEmployeeFiltered) {
+  if (otherFiltered) {
     emptyTitle = 'No matching requests'
-    emptyText = 'Try different dates or clear the filters.'
+    emptyText = 'Try other filters or clear them.'
   } else if (params.status) {
     emptyTitle = 'No ' + LEAVE_STATUS_LABELS[params.status].toLowerCase() + ' requests'
   } else if (canRequest) {
@@ -250,8 +289,11 @@ export default function LeavePage() {
         <SegmentedTabs label="Leave view" options={VIEW_TABS} value={view} onChange={setView} className="mb-4" />
       ) : null}
       <Card>
-        <ListToolbar onClear={() => clear(['status', 'from', 'to', 'employeeId'])} showClear={filtered}>
+        <ListToolbar onClear={clearFilters} showClear={filtered}>
           <SegmentedTabs label="Filter by status" size="sm" className="col-span-2" options={STATUS_TABS} value={params.status} onChange={(value) => setParam('status', value)} />
+          {showEmployeeFilter ? (
+            <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setParam('search', value)} placeholder="Search name or ID" label="Search employees" />
+          ) : null}
           {/* Requests with at least one day between From and To. */}
           <DateFilter id="leave-from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
           <DateFilter id="leave-to" label="To" value={params.to} onChange={(value) => setParam('to', value)} />
@@ -263,6 +305,26 @@ export default function LeavePage() {
               onChange={(value) => setParam('employeeId', value)}
               options={employeeOptions}
               className="col-span-2"
+            />
+          ) : null}
+          {showDepartmentFilter ? (
+            <FilterSelect
+              id="leave-department"
+              label="Department"
+              value={params.departmentId}
+              onChange={(value) => setParam('departmentId', value)}
+              options={departmentOptions}
+            />
+          ) : null}
+          {canListLeaveTypes ? (
+            <FilterSelect
+              id="leave-type"
+              label="Leave type"
+              value={params.leaveType}
+              onChange={(value) => setParam('leaveType', value)}
+              options={leaveTypeOptions}
+              // Phones: next to Department, or a whole row when Department is hidden.
+              className={showDepartmentFilter ? undefined : 'col-span-2'}
             />
           ) : null}
           <FilterSelect
@@ -279,7 +341,7 @@ export default function LeavePage() {
             className="col-span-2 sm:ml-auto"
           />
           {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own requests). */}
-          <ExportButtons path="/leaves/export" params={{ ...params, employeeId: employeeIdFilter }} fileName="leave-requests-report" disabled={rangeInvalid} />
+          <ExportButtons path="/leaves/export" params={{ ...params, ...peopleFilters }} fileName="leave-requests-report" disabled={rangeInvalid} />
         </ListToolbar>
 
         {rangeInvalid ? <EmptyState filtered title="Check the dates" text="The From date must be on or before the To date." /> : null}
