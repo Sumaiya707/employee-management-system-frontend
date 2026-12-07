@@ -44,7 +44,7 @@ function HolidayForm({ holiday, onSave, onCancel }) {
 
   // A new holiday starts as a fixed, confirmed holiday for everyone.
   let startValues = { name: '', date: '', category: '', appliesTo: 'everyone', dateRule: 'fixed', dateStatus: 'confirmed' }
-  let title = 'Add holiday'
+  let title = 'New holiday'
   let submitText = 'Add holiday'
   if (isEdit) {
     // Older holidays have no category yet (null): the dropdown then starts empty.

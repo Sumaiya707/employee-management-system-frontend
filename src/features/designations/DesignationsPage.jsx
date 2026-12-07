@@ -107,7 +107,7 @@ export default function DesignationsPage() {
     addButton = (
       <Button onClick={() => setFormState({ open: true, designation: null })}>
         <PlusIcon aria-hidden="true" />
-        Add designation
+        New designation
       </Button>
     )
   }

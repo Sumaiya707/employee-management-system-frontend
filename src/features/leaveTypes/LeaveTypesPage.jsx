@@ -86,7 +86,7 @@ export default function LeaveTypesPage() {
   const addButton = (
     <Button onClick={() => setFormState({ open: true, leaveType: null })}>
       <PlusIcon aria-hidden="true" />
-      Add leave type
+      New leave type
     </Button>
   )
 

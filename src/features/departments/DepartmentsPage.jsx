@@ -89,7 +89,7 @@ export default function DepartmentsPage() {
     addButton = (
       <Button onClick={() => setFormState({ open: true, department: null })}>
         <PlusIcon aria-hidden="true" />
-        Add department
+        New department
       </Button>
     )
   }

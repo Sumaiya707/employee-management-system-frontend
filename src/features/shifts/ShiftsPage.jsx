@@ -87,7 +87,7 @@ function ShiftsSection({ canManage }) {
         {canManage ? (
           <Button className="col-span-2 sm:ml-auto" onClick={() => setFormState({ open: true, shift: null })}>
             <PlusIcon aria-hidden="true" />
-            Add shift
+            New shift
           </Button>
         ) : null}
       </ListToolbar>

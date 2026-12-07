@@ -136,6 +136,12 @@
   .dark input[type="radio"] {
     color-scheme: dark;
   }
+  /* Dark date and time pickers (icon and calendar) in dark mode. */
+  .dark input[type="date"],
+  .dark input[type="time"],
+  .dark input[type="datetime-local"] {
+    color-scheme: dark;
+  }
   ::selection {
     background-color: var(--accent-soft);
     color: var(--accent-soft-foreground);

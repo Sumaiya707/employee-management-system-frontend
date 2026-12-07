@@ -252,7 +252,7 @@ export default function WorkCalendarPage() {
               </div>
               <Button onClick={() => openForm(null)} disabled={isBusy}>
                 <PlusIcon aria-hidden="true" />
-                Add holiday
+                New holiday
               </Button>
             </CardHeader>
             {/* The table runs edge to edge, like the other lists. */}
