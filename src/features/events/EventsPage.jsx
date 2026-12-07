@@ -10,6 +10,7 @@ import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { FilterSelect } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
@@ -23,9 +24,10 @@ import { normalizeError } from '@/lib/apiError'
 import { EventCard } from './EventCard'
 import { EventFormDialog } from './EventFormDialog'
 import { EventRegistrationsDialog } from './EventRegistrationsDialog'
+import { EVENT_CATEGORIES } from './eventCategories'
 import { useDeleteEventMutation, useListEventsQuery } from './eventsApi'
 
-const DEFAULTS = { period: 'upcoming' }
+const DEFAULTS = { period: 'upcoming', category: '' }
 
 // The Upcoming / Past tabs above the events.
 const PERIOD_TABS = [
@@ -62,9 +64,15 @@ export default function EventsPage() {
     }
   }
 
+  let emptyTitle = isPast ? 'No past events' : 'No upcoming events'
   let emptyText = 'Company events will be shown here.'
   if (canManage && !isPast) {
     emptyText = 'Create the first company event.'
+  }
+  // A category is chosen but none of its events are in this tab.
+  if (params.category) {
+    emptyTitle = 'No matching events'
+    emptyText = 'Try another category.'
   }
 
   return (
@@ -86,14 +94,23 @@ export default function EventsPage() {
         }
       />
 
-      {/* Tabs choose Upcoming or Past events (no extra card needed). */}
-      <SegmentedTabs label="Which events" options={PERIOD_TABS} value={params.period} onChange={(value) => setParam('period', value)} className="mb-5" />
+      {/* Tabs choose Upcoming or Past events; the list can also show one category only. */}
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <SegmentedTabs label="Which events" options={PERIOD_TABS} value={params.period} onChange={(value) => setParam('period', value)} />
+        <FilterSelect
+          id="event-category"
+          label="Category"
+          value={params.category}
+          onChange={(value) => setParam('category', value)}
+          options={[{ value: '', label: 'All categories' }, ...EVENT_CATEGORIES]}
+        />
+      </div>
 
       {events.isLoading ? <LoadingRows /> : null}
       {events.isError ? <ErrorState error={events.error} onRetry={events.refetch} /> : null}
       {events.data && events.data.items.length === 0 ? (
         <Card>
-          <EmptyState title={isPast ? 'No past events' : 'No upcoming events'} text={emptyText} />
+          <EmptyState filtered={Boolean(params.category)} title={emptyTitle} text={emptyText} />
         </Card>
       ) : null}
 
