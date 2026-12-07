@@ -26,9 +26,11 @@ import {
   UsersIcon,
 } from 'lucide-react'
 
+// Two groups: "Workplace" for everyday work, "Management" for company setup.
+// The item order matters: after login, users land on their first allowed page.
 export const NAV_SECTIONS = [
   {
-    title: 'Overview',
+    title: 'Workplace',
     items: [
       { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboardIcon, permission: 'dashboard:view' },
       { to: '/profile', label: 'My Personnel Information', icon: IdCardIcon, permission: 'profile:view' },
@@ -38,11 +40,6 @@ export const NAV_SECTIONS = [
       { to: '/events', label: 'Company Events', icon: PartyPopperIcon, permission: 'dashboard:view' },
       // Everyone: the AI Assistant answers from the user's own permitted PeopleDesk data (read-only).
       { to: '/assistant', label: 'AI Assistant', icon: BotIcon, permission: 'dashboard:view' },
-    ],
-  },
-  {
-    title: 'Workplace',
-    items: [
       // Employee Records: every employee's record, personal information and documents (HR, Super Admin).
       { to: '/employees', label: 'Employee Records', icon: UsersIcon, permission: 'employees:view' },
       // Labels change with the data scope: "self" users only see their own records.
@@ -60,26 +57,16 @@ export const NAV_SECTIONS = [
     ],
   },
   {
-    title: 'Organisation',
+    title: 'Management',
     items: [
       { to: '/departments', label: 'Departments', icon: Building2Icon, permission: 'departments:view' },
       { to: '/designations', label: 'Designations', icon: BriefcaseBusinessIcon, permission: 'designations:view' },
-    ],
-  },
-  {
-    // Leave policy. Leave Types: only the Super Admin (superAdminOnly), the same rule
-    // as the backend (middlewares/requireSuperAdmin.js).
-    // Work Calendar: HR and the Super Admin (leave:manage) manage the holidays;
-    // only the Super Admin changes the weekend days (checked on the page and the backend).
-    title: 'Leave Setup',
-    items: [
+      // Leave policy. Leave Types: only the Super Admin (superAdminOnly), the same rule
+      // as the backend (middlewares/requireSuperAdmin.js).
+      // Work Calendar: HR and the Super Admin (leave:manage) manage the holidays;
+      // only the Super Admin changes the weekend days (checked on the page and the backend).
       { to: '/leave-types', label: 'Leave Types', icon: ListChecksIcon, permission: 'leave:manage', superAdminOnly: true },
       { to: '/work-calendar', label: 'Work Calendar', icon: CalendarCogIcon, permission: 'leave:manage' },
-    ],
-  },
-  {
-    title: 'Administration',
-    items: [
       // There is no User Accounts page: every workforce member (Employee or HR) and
       // their login account is created and managed on the Employees page.
       { to: '/roles', label: 'Roles & Permissions', icon: ShieldCheckIcon, permission: 'roles:view' },
