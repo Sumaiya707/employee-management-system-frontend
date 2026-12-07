@@ -1,28 +1,30 @@
 // Super Admin dashboard (the backend sends layout "admin").
-// Shows today's attendance, approved leave this month, employees by department
-// and the recent activity across the system.
-import { ApprovedLeaveSection, DepartmentSection, TodayAttendanceSection } from './SharedSections'
-import { SectionCard } from './cards'
+// Shows today's attendance, the department chart with two number tiles
+// (current employees, approved leave this month) and the recent activity.
+import { useSession } from '@/features/auth/useSession'
+import { PeopleOverview, TodayAttendanceSection } from './SharedSections'
+import { SectionCard, ViewAllLink } from './cards'
 import { ActivityList } from './lists'
 
 // data = the "data" part of the GET /api/dashboard answer.
 // A section is shown only if the backend included it.
 export function AdminDashboard({ data }) {
+  const { can } = useSession()
+
+  // "View all" opens the Activity Log, only for users who may open it.
+  let activityLink = null
+  if (can('activity:view')) {
+    activityLink = <ViewAllLink to="/activity" />
+  }
+
   return (
     <div className="flex flex-col gap-6">
-      {data.todayAttendance ? <TodayAttendanceSection attendance={data.todayAttendance} /> : null}
+      {data.todayAttendance ? <TodayAttendanceSection attendance={data.todayAttendance} title="Attendance today" /> : null}
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        {data.approvedLeaveThisMonth ? <ApprovedLeaveSection approvedLeave={data.approvedLeaveThisMonth} /> : null}
-        {data.employeesByDepartment ? (
-          <div className="xl:col-span-2">
-            <DepartmentSection departments={data.employeesByDepartment} />
-          </div>
-        ) : null}
-      </div>
+      <PeopleOverview data={data} />
 
       {data.recentActivity ? (
-        <SectionCard title="Recent activity" description="Latest actions across the system">
+        <SectionCard title="Recent activity" description="Latest actions across the system" action={activityLink}>
           <ActivityList items={data.recentActivity} />
         </SectionCard>
       ) : null}

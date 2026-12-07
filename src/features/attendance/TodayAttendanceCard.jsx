@@ -19,7 +19,9 @@ function Detail({ label, value }) {
 
 // Clock in / clock out for the logged-in employee's own record.
 // Only shown when the user has an employee record and attendance:clock.
-export function TodayAttendanceCard() {
+//   title      the card title (the dashboard uses "My attendance today")
+//   shift      optional: today's shift (text or a small block), a fourth detail
+export function TodayAttendanceCard({ title = "Today's attendance", shift }) {
   const today = useGetTodayAttendanceQuery()
   const [clockIn, clockInState] = useClockInMutation()
   const [clockOut, clockOutState] = useClockOutMutation()
@@ -88,10 +90,11 @@ export function TodayAttendanceCard() {
   } else {
     body = (
       <div className="flex flex-col gap-5">
-        <dl className="grid grid-cols-3 gap-4">
+        <dl className={shift ? 'grid grid-cols-2 gap-4 sm:grid-cols-4' : 'grid grid-cols-3 gap-4'}>
           <Detail label="Clock in" value={clockInText} />
           <Detail label="Clock out" value={clockOutText} />
           <Detail label="Worked" value={workedText} />
+          {shift ? <Detail label="Today's shift" value={shift} /> : null}
         </dl>
         <div className="flex flex-wrap items-center gap-3">
           {status === 'not_started' ? (
@@ -117,7 +120,7 @@ export function TodayAttendanceCard() {
     <Card>
       <CardHeader>
         <div>
-          <CardTitle>Today's attendance</CardTitle>
+          <CardTitle>{title}</CardTitle>
           <CardDescription>{dateText}</CardDescription>
         </div>
         {record ? (

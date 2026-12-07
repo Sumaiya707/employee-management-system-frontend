@@ -2,6 +2,7 @@
 // page (your own balance) and on the Employee details page (HR / Super Admin).
 //   employeeId  the employee to show; leave it out for your own balance
 //   showExport  show the CSV / PDF buttons (Leave Balance Report of this table)
+//   action      optional button in the header (the dashboard's "Request leave")
 //
 // For every active leave type: Allowance, Used (approved), Pending and Remaining.
 // Remaining = Allowance - Used - Pending, because pending requests reserve their
@@ -43,7 +44,7 @@ function remainingClass(row) {
   return 'font-medium tabular-nums'
 }
 
-export function LeaveBalanceTable({ employeeId, showExport = false }) {
+export function LeaveBalanceTable({ employeeId, showExport = false, action }) {
   // The dropdown offers last year, this year and next year; this year is chosen first.
   const thisYear = new Date().getFullYear()
   const [year, setYear] = useState(thisYear)
@@ -106,6 +107,7 @@ export function LeaveBalanceTable({ employeeId, showExport = false }) {
           </CardDescription>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {action}
           {/* Export only when there is a balance to export (an employee record is linked). */}
           {showExport && balances.data && balances.data.employee ? (
             <ExportButtons path="/leaves/balances/export" params={{ employeeId: employeeId, year: year }} fileName="leave-balance-report" />

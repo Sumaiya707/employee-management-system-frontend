@@ -1,6 +1,7 @@
 // Employee dashboard (the backend sends layout "personal").
-// Shows today's attendance, the employee's own job details, own attendance this
-// month, the latest announcements, own pending leave requests and own leave balances.
+// Shows the employee's own attendance today (with today's shift), own job
+// details, own attendance this month, own leave balances (full width), own
+// pending leave requests and the latest announcements.
 import { AlarmClockIcon, CircleAlertIcon, CircleCheckIcon, CircleXIcon, PlusIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
@@ -13,16 +14,17 @@ import { useSession } from '@/features/auth/useSession'
 import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
 import { RecentLeaveList } from '@/features/leave/RecentLeaveList'
 import { EMPLOYMENT_TYPE_LABELS, formatDate, labelFor, shiftTimeText } from '@/lib/format'
-import { SectionCard, StatCard, StatGrid, ViewAllLink } from './cards'
+import { SectionCard, StatItem, StatStrip, ViewAllLink } from './cards'
 
-// Clock in / clock out card, or a short message if clocking is not possible.
-function AttendanceSection({ canClock }) {
+// Clock in / clock out card with today's shift, or a short message if
+// clocking is not possible.
+function AttendanceSection({ canClock, shiftText }) {
   if (canClock) {
-    return <TodayAttendanceCard />
+    return <TodayAttendanceCard title="My attendance today" shift={shiftText} />
   }
 
   return (
-    <SectionCard title="Today's attendance">
+    <SectionCard title="My attendance today">
       <p className="text-sm text-muted-foreground">Clocking in needs an employee record linked to your account. Please contact HR.</p>
     </SectionCard>
   )
@@ -48,9 +50,9 @@ function BadgeItem({ label, children }) {
   )
 }
 
-// The employee's own job details, from the dashboard answer (data.me.employee),
-// and today's shift from the roster (data.me.todayShift, null = no shift today).
-function EmploymentSection({ record, todayShift, canOpenProfile }) {
+// The employee's own job details, from the dashboard answer (data.me.employee).
+// Today's shift is shown here only when the attendance card cannot show it.
+function EmploymentSection({ record, shiftText, showShift, canOpenProfile }) {
   let profileLink = null
   if (canOpenProfile) {
     profileLink = <ViewAllLink to="/profile">Profile</ViewAllLink>
@@ -72,7 +74,7 @@ function EmploymentSection({ record, todayShift, canOpenProfile }) {
         <DetailItem label="Designation">{record.designation ? record.designation.name : '—'}</DetailItem>
         <DetailItem label="Employment type">{labelFor(EMPLOYMENT_TYPE_LABELS, record.employmentType)}</DetailItem>
         <DetailItem label="Joined">{formatDate(record.joiningDate)}</DetailItem>
-        <DetailItem label="Today's shift">{todayShift ? todayShift.name + ' · ' + shiftTimeText(todayShift) : 'No shift today'}</DetailItem>
+        {showShift ? <DetailItem label="Today's shift">{shiftText}</DetailItem> : null}
         {/* currentStatus shows "On leave" automatically during approved leave. */}
         <BadgeItem label="Job status">
           <EmploymentStatusBadge status={record.currentStatus} />
@@ -88,31 +90,24 @@ function EmploymentSection({ record, todayShift, canOpenProfile }) {
 // are never counted as Absent; today's ongoing clock-in counts as Present or Late.
 function MyMonthSection({ month }) {
   return (
-    <SectionCard title="My attendance this month" description="From the 1st of the month to today">
-      <StatGrid>
-        <StatCard label="Present" value={month.present} icon={CircleCheckIcon} to="/attendance" hint="On time" />
-        <StatCard label="Late" value={month.late} icon={AlarmClockIcon} hint="After start + grace period" />
-        <StatCard label="Absent" value={month.absent} icon={CircleXIcon} hint="Planned working day, no clock-in" />
-        <StatCard label="Incomplete" value={month.incomplete} icon={CircleAlertIcon} hint="Clocked in, never out" />
-      </StatGrid>
-    </SectionCard>
+    <StatStrip title="My attendance this month" description="From the 1st of the month to today" gridClassName="grid-cols-2 xl:grid-cols-4">
+      <StatItem label="Present" value={month.present} icon={CircleCheckIcon} to="/attendance" hint="On time" />
+      <StatItem label="Late" value={month.late} icon={AlarmClockIcon} hint="After start + grace period" />
+      <StatItem label="Absent" value={month.absent} icon={CircleXIcon} hint="Planned working day, no clock-in" />
+      <StatItem label="Incomplete" value={month.incomplete} icon={CircleAlertIcon} hint="Clocked in, never out" />
+    </StatStrip>
   )
 }
 
-// The buttons in the header of "My pending leave requests".
-function LeaveSectionButtons({ canRequestLeave }) {
+// "Request leave" in the header of the leave balance.
+function RequestLeaveButton() {
   return (
-    <div className="flex items-center gap-1">
-      {canRequestLeave ? (
-        <Button asChild size="sm" variant="outline">
-          <Link to="/leave?new=1">
-            <PlusIcon aria-hidden="true" />
-            Request leave
-          </Link>
-        </Button>
-      ) : null}
-      <ViewAllLink to="/leave" />
-    </div>
+    <Button asChild size="sm" variant="outline">
+      <Link to="/leave?new=1">
+        <PlusIcon aria-hidden="true" />
+        Request leave
+      </Link>
+    </Button>
   )
 }
 
@@ -146,10 +141,10 @@ export function EmployeeDashboard({ data }) {
     record = data.me.employee
   }
 
-  // Today's shift from the roster (null when no entry covers today or it is a day off).
-  let todayShift = null
+  // Today's shift from the roster (no entry or a day off = "No shift today").
+  let shiftText = 'No shift today'
   if (data.me && data.me.todayShift) {
-    todayShift = data.me.todayShift
+    shiftText = data.me.todayShift.name + ' · ' + shiftTimeText(data.me.todayShift)
   }
 
   // Clocking in and requesting leave both need an employee record.
@@ -160,25 +155,26 @@ export function EmployeeDashboard({ data }) {
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 xl:grid-cols-5">
         <div className="xl:col-span-3">
-          <AttendanceSection canClock={canClock} />
+          <AttendanceSection canClock={canClock} shiftText={shiftText} />
         </div>
-        <EmploymentSection record={record} todayShift={todayShift} canOpenProfile={can('profile:view')} />
+        <EmploymentSection record={record} shiftText={shiftText} showShift={!canClock} canOpenProfile={can('profile:view')} />
       </div>
 
       {data.myAttendanceThisMonth ? <MyMonthSection month={data.myAttendanceThisMonth} /> : null}
 
-      <AnnouncementsSection />
+      {/* Own leave balances, full width so every column fits. */}
+      {can('leave:view') ? <LeaveBalanceTable action={canRequestLeave ? <RequestLeaveButton /> : null} /> : null}
 
-      {can('leave:view') ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          {/* Own requests waiting for a decision (the backend only returns your own). */}
-          <SectionCard title="My pending leave requests" description="Waiting for a decision" action={<LeaveSectionButtons canRequestLeave={canRequestLeave} />}>
+      {/* Two columns only when both cards are shown. */}
+      <div className={can('leave:view') ? 'grid gap-4 xl:grid-cols-2' : 'grid gap-4'}>
+        {/* Own requests waiting for a decision (the backend only returns your own). */}
+        {can('leave:view') ? (
+          <SectionCard title="My pending leave requests" description="Waiting for a decision" action={<ViewAllLink to="/leave" />}>
             <RecentLeaveList params={{ status: 'pending' }} emptyTitle="No pending requests" emptyText="Requests waiting for a decision appear here." />
           </SectionCard>
-          {/* Own leave balances (allowance, used, pending, remaining). */}
-          <LeaveBalanceTable />
-        </div>
-      ) : null}
+        ) : null}
+        <AnnouncementsSection />
+      </div>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 // Dashboard chart: one series of counts as a bar chart (Recharts).
-import { Bar, BarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { EmptyState } from '@/components/QueryState'
 
 function ChartTooltip({ active, payload, label, unit }) {
@@ -21,17 +21,19 @@ export function CountBarChart({ rows, unit = 'employees', caption }) {
   if (total === 0) {
     return <EmptyState title="No data yet" text="The chart appears once there are active employee records." className="py-8" />
   }
+  // Horizontal bars (largest first, as the backend sends them): long names
+  // stay readable and the chart fits phones. One row = 40px of height.
+  const height = rows.length * 40 + 8
   return (
     <figure>
-      <div className="h-56 w-full" aria-hidden="true">
+      <div className="w-full" style={{ height: height }} aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} margin={{ top: 22, right: 8, bottom: 0, left: -18 }} barCategoryGap="32%">
-            <CartesianGrid vertical={false} stroke="var(--border)" />
-            <XAxis dataKey="label" tickLine={false} axisLine={{ stroke: 'var(--border)' }} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} />
-            <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} width={44} />
+          <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 32, bottom: 0, left: 0 }} barCategoryGap="28%">
+            <XAxis type="number" hide allowDecimals={false} />
+            <YAxis type="category" dataKey="label" tickLine={false} axisLine={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }} width={120} />
             <Tooltip cursor={{ fill: 'var(--muted)', opacity: 0.6 }} content={<ChartTooltip unit={unit} />} />
-            <Bar dataKey="value" fill="var(--chart-1)" radius={[4, 4, 0, 0]} maxBarSize={48}>
-              <LabelList dataKey="value" position="top" fill="var(--muted-foreground)" fontSize={12} />
+            <Bar dataKey="value" fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={24}>
+              <LabelList dataKey="value" position="right" fill="var(--foreground)" fontSize={12} />
             </Bar>
           </BarChart>
         </ResponsiveContainer>

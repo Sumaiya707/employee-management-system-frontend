@@ -1,38 +1,57 @@
 // HR dashboard (the backend sends layout "organisation").
-// Shows the HR person's own workday (if they have an employee record), today's
-// attendance, approved leave this month, employees by department, and activity.
+// Shows the HR person's own attendance today (if they have an employee record),
+// the organisation's attendance today, the department chart with two number
+// tiles, and activity.
+import { Link } from 'react-router'
 import { TodayAttendanceCard } from '@/features/attendance/TodayAttendanceCard'
 import { useSession } from '@/features/auth/useSession'
 import { shiftTimeText } from '@/lib/format'
-import { ApprovedLeaveSection, DepartmentSection, TodayAttendanceSection } from './SharedSections'
+import { PeopleOverview, TodayAttendanceSection } from './SharedSections'
 import { SectionCard, ViewAllLink } from './cards'
 import { ActivityList } from './lists'
 
 // HR staff are employees too. When the HR account has its own employee record
-// (data.me.employee), the dashboard starts with their own workday:
+// (data.me.employee), the dashboard starts with their own attendance today:
 // clock in / clock out and today's shift from the roster (data.me.todayShift).
-function MyWorkdaySection({ data, canClock }) {
-  let todayShift = null
+function MyAttendanceTodaySection({ data, canClock, canOpenRoster }) {
+  let shiftText = 'No shift today'
   if (data.me && data.me.todayShift) {
-    todayShift = data.me.todayShift
+    shiftText = data.me.todayShift.name + ' · ' + shiftTimeText(data.me.todayShift)
   }
 
+  // "Roster" link only for users who may open the Shifts page.
+  const shift = (
+    <span className="flex flex-wrap items-center gap-x-2">
+      {shiftText}
+      {canOpenRoster ? (
+        <Link to="/shifts" className="text-xs font-normal text-accent hover:underline">
+          Roster
+        </Link>
+      ) : null}
+    </span>
+  )
+
+  if (canClock) {
+    return <TodayAttendanceCard title="My attendance today" shift={shift} />
+  }
+
+  // Without attendance:clock: only today's shift.
   return (
-    <div className="grid gap-4 xl:grid-cols-5">
-      <div className="xl:col-span-3">{canClock ? <TodayAttendanceCard /> : null}</div>
-      <SectionCard title="Today's shift" className="xl:col-span-2" action={<ViewAllLink to="/shifts">Roster</ViewAllLink>}>
-        <p className="text-sm">{todayShift ? todayShift.name + ' · ' + shiftTimeText(todayShift) : 'No shift today'}</p>
-      </SectionCard>
-    </div>
+    <SectionCard title="My attendance today">
+      <dl className="text-sm">
+        <dt className="text-xs text-muted-foreground">Today's shift</dt>
+        <dd className="mt-0.5 font-medium">{shift}</dd>
+      </dl>
+    </SectionCard>
   )
 }
 
 // Everyone's recent activity if the backend sent it (needs activity:view),
 // otherwise the HR user's own recent activity.
-function ActivitySection({ data }) {
+function ActivitySection({ data, canOpenActivityLog }) {
   if (data.recentActivity) {
     return (
-      <SectionCard title="Recent activity">
+      <SectionCard title="Recent activity" action={canOpenActivityLog ? <ViewAllLink to="/activity" /> : null}>
         <ActivityList items={data.recentActivity} />
       </SectionCard>
     )
@@ -57,19 +76,12 @@ export function HrDashboard({ data }) {
 
   return (
     <div className="flex flex-col gap-6">
-      {ownRecord ? <MyWorkdaySection data={data} canClock={can('attendance:clock')} /> : null}
-      {data.todayAttendance ? <TodayAttendanceSection attendance={data.todayAttendance} /> : null}
+      {ownRecord ? <MyAttendanceTodaySection data={data} canClock={can('attendance:clock')} canOpenRoster={can('roster:view')} /> : null}
+      {data.todayAttendance ? <TodayAttendanceSection attendance={data.todayAttendance} title="Organisation attendance today" /> : null}
 
-      <div className="grid gap-4 xl:grid-cols-3">
-        {data.approvedLeaveThisMonth ? <ApprovedLeaveSection approvedLeave={data.approvedLeaveThisMonth} /> : null}
-        {data.employeesByDepartment ? (
-          <div className="xl:col-span-2">
-            <DepartmentSection departments={data.employeesByDepartment} />
-          </div>
-        ) : null}
-      </div>
+      <PeopleOverview data={data} />
 
-      <ActivitySection data={data} />
+      <ActivitySection data={data} canOpenActivityLog={can('activity:view')} />
     </div>
   )
 }
