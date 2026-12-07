@@ -1,13 +1,15 @@
 // Workplace Reports page (HR role only): every report in one list with filters.
 // Anonymous reports show the reporter as "Anonymous" (the backend never sends who).
 import { EyeOffIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useListParams } from '@/hooks/useListParams'
 import { StatusBadge } from './ReportStatus'
@@ -15,7 +17,20 @@ import { CATEGORIES, PRIORITIES, STATUSES, priorityBadgeVariant, priorityLabel, 
 import { useListAllReportsQuery } from './workplaceReportsApi'
 
 // The filters start empty: show every report
-const DEFAULTS = { category: '', status: '', priority: '' }
+const DEFAULTS = { category: '', status: '', priority: '', search: '', from: '', to: '' }
+
+// A labelled date box for the From / To filters (the same as on Leave).
+function DateFilter({ id, label, value, onChange }) {
+  return (
+    // Phones: label above, the input fills its column of the filter bar.
+    <div className="flex min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
+      <label htmlFor={id} className="text-[13px] text-muted-foreground">
+        {label}
+      </label>
+      <Input id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} className="w-full min-w-0 sm:w-auto" />
+    </div>
+  )
+}
 
 // Show the reporter's name, or "Anonymous"
 function ReporterText({ reporter }) {
@@ -38,22 +53,32 @@ function ReporterText({ reporter }) {
 export default function WorkplaceReportsPage() {
   // Filters are kept in the address bar, so Back keeps them
   const { params, setParam, clear } = useListParams(DEFAULTS)
+  // Changing this number empties the search box (used by "Clear filters")
+  const [searchResetCount, setSearchResetCount] = useState(0)
+  // From after To: do not load, ask HR to check the dates instead
+  const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
   // Load all reports with HR's chosen filters
-  const reports = useListAllReportsQuery({ ...params, limit: 10 })
+  const reports = useListAllReportsQuery({ ...params, limit: 10 }, { skip: rangeInvalid })
 
   let items = []
-  if (reports.data) {
+  if (reports.data && !rangeInvalid) {
     items = reports.data.items
   }
-  const hasFilters = Boolean(params.category || params.status || params.priority)
+  const hasFilters = Boolean(params.category || params.status || params.priority || params.search || params.from || params.to)
+
+  function clearFilters() {
+    clear(['category', 'status', 'priority', 'search', 'from', 'to'])
+    setSearchResetCount((count) => count + 1)
+  }
 
   return (
     <>
       <PageHeader title="Workplace Reports" description="Concerns and incidents reported by employees. Review them, message the reporter and update the status." />
 
       <Card className="overflow-hidden p-0">
-        {/* Filter reports by category, status and priority */}
-        <ListToolbar onClear={() => clear(['category', 'status', 'priority'])} showClear={hasFilters}>
+        {/* Search the report text, and filter by category, status, priority and submitted date */}
+        <ListToolbar onClear={clearFilters} showClear={hasFilters}>
+          <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setParam('search', value)} placeholder="Search report text" label="Search reports" />
           <FilterSelect
             id="report-category"
             label="Category"
@@ -75,11 +100,15 @@ export default function WorkplaceReportsPage() {
             onChange={(value) => setParam('priority', value)}
             options={[{ value: '', label: 'All priorities' }, ...PRIORITIES]}
           />
+          {/* Reports submitted between From and To (both days included) */}
+          <DateFilter id="report-from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
+          <DateFilter id="report-to" label="To" value={params.to} onChange={(value) => setParam('to', value)} />
         </ListToolbar>
 
-        {reports.isLoading ? <LoadingRows /> : null}
-        {reports.isError ? <ErrorState error={reports.error} onRetry={reports.refetch} /> : null}
-        {reports.data && items.length === 0 ? (
+        {rangeInvalid ? <EmptyState filtered title="Check the dates" text="The From date must be on or before the To date." /> : null}
+        {!rangeInvalid && reports.isLoading ? <LoadingRows /> : null}
+        {!rangeInvalid && reports.isError ? <ErrorState error={reports.error} onRetry={reports.refetch} /> : null}
+        {!rangeInvalid && reports.data && items.length === 0 ? (
           <EmptyState filtered={hasFilters} title={hasFilters ? 'No reports match these filters' : 'No reports yet'} text="New workplace reports appear here." />
         ) : null}
 
@@ -122,7 +151,7 @@ export default function WorkplaceReportsPage() {
           </Table>
         ) : null}
 
-        <Pagination meta={reports.data ? reports.data.meta : null} onPageChange={(page) => setParam('page', page)} isFetching={reports.isFetching} />
+        <Pagination meta={reports.data && !rangeInvalid ? reports.data.meta : null} onPageChange={(page) => setParam('page', page)} isFetching={reports.isFetching} />
       </Card>
     </>
   )
