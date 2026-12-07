@@ -10,8 +10,7 @@
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { PageHeader } from '@/components/PageHeader'
-import { ErrorState, LoadingBlock } from '@/components/QueryState'
-import { Alert } from '@/components/ui/alert'
+import { EmptyState, ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { SegmentedTabs } from '@/components/ui/tabs'
@@ -107,7 +106,9 @@ export default function SchedulePage() {
     return (
       <>
         {header}
-        <Alert>Your account has no employee record, so there is no personal work schedule to show.</Alert>
+        <Card>
+          <EmptyState title="No personal schedule" text="Your account has no employee record, so there is no personal work schedule to show." />
+        </Card>
       </>
     )
   }

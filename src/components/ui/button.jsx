@@ -14,6 +14,7 @@ export const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-foreground hover:bg-muted',
         // Quiet buttons inside table rows (Edit, Deactivate, Delete).
+        // In tables the label is "sr-only md:not-sr-only": icon only on phones.
         row: 'text-muted-foreground hover:bg-muted hover:text-foreground',
         'row-danger': 'text-danger hover:bg-danger-soft hover:text-danger',
         destructive: 'bg-danger text-white hover:bg-danger/90 dark:text-[#1a0d0b]',

@@ -70,9 +70,10 @@ export function LeaveBalanceTable({ employeeId, showExport = false }) {
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead>Leave type</TableHead>
-            <TableHead>Payment</TableHead>
-            <TableHead>Allowance rule</TableHead>
-            <TableHead>Allowance</TableHead>
+            {/* Payment, Allowance rule and Allowance are hidden on phones. */}
+            <TableHead className="hidden md:table-cell">Payment</TableHead>
+            <TableHead className="hidden md:table-cell">Allowance rule</TableHead>
+            <TableHead className="hidden md:table-cell">Allowance</TableHead>
             <TableHead>Used</TableHead>
             <TableHead>Pending</TableHead>
             <TableHead>Remaining</TableHead>
@@ -82,9 +83,9 @@ export function LeaveBalanceTable({ employeeId, showExport = false }) {
           {balances.data.balances.map((row) => (
             <TableRow key={row.code}>
               <TableCell className="font-medium">{row.name}</TableCell>
-              <TableCell>{paidText(row.isPaid)}</TableCell>
-              <TableCell>{ALLOWANCE_RULE_LABELS[row.allowanceRule]}</TableCell>
-              <TableCell className="tabular-nums">{allowanceCell(row)}</TableCell>
+              <TableCell className="hidden md:table-cell">{paidText(row.isPaid)}</TableCell>
+              <TableCell className="hidden md:table-cell">{ALLOWANCE_RULE_LABELS[row.allowanceRule]}</TableCell>
+              <TableCell className="hidden md:table-cell tabular-nums">{allowanceCell(row)}</TableCell>
               <TableCell className="tabular-nums">{row.approvedDays}</TableCell>
               <TableCell className="tabular-nums">{row.pendingDays}</TableCell>
               <TableCell className={remainingClass(row)}>{remainingCell(row)}</TableCell>

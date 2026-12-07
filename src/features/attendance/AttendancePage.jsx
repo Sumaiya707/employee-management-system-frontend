@@ -197,12 +197,13 @@ export default function AttendancePage() {
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Date</TableHead>
                   {organisation ? <TableHead>Employee</TableHead> : null}
-                  <TableHead>Shift</TableHead>
+                  {/* Shift, Worked and Correction are hidden on phones. */}
+                  <TableHead className="hidden md:table-cell">Shift</TableHead>
                   <TableHead>Clock in</TableHead>
                   <TableHead>Clock out</TableHead>
-                  <TableHead>Worked</TableHead>
+                  <TableHead className="hidden md:table-cell">Worked</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Correction</TableHead>
+                  <TableHead className="hidden md:table-cell">Correction</TableHead>
                   {canCorrect ? (
                     <TableHead>
                       <span className="sr-only">Actions</span>
@@ -221,10 +222,10 @@ export default function AttendancePage() {
                       </TableCell>
                     ) : null}
                     {/* The shift planned for that day ("—" = no shift or a day off). */}
-                    <TableCell>{record.shift ? record.shift.name : '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell">{record.shift ? record.shift.name : '—'}</TableCell>
                     <TableCell className="tabular-nums">{formatTime(record.clockIn)}</TableCell>
                     <TableCell className="tabular-nums">{record.clockOut ? formatTime(record.clockOut) : '—'}</TableCell>
-                    <TableCell className="tabular-nums">{formatMinutes(record.workedMinutes)}</TableCell>
+                    <TableCell className="hidden md:table-cell tabular-nums">{formatMinutes(record.workedMinutes)}</TableCell>
                     <TableCell>
                       {/* Present / Late (older records have none), and Clocked in / Incomplete / Completed. */}
                       <div className="flex flex-wrap gap-1">
@@ -232,7 +233,7 @@ export default function AttendancePage() {
                         <AttendanceStatusBadge record={record} />
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-64 whitespace-normal">
+                    <TableCell className="hidden md:table-cell max-w-64 whitespace-normal">
                       {record.correctedBy ? (
                         <div>
                           <Badge variant="outline">Corrected by {fullName(record.correctedBy)}</Badge>
@@ -246,7 +247,7 @@ export default function AttendancePage() {
                       <TableCell className="text-right">
                         <Button variant="row" size="sm" onClick={() => setCorrecting(record)} aria-label={'Correct attendance of ' + fullName(record.employee) + ' on ' + formatDate(record.workDate)}>
                           <PencilIcon aria-hidden="true" />
-                          Correct
+                          <span className="sr-only md:not-sr-only">Correct</span>
                         </Button>
                       </TableCell>
                     ) : null}

@@ -56,18 +56,19 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
         </TableCell>
       ) : null}
       <TableCell>{leave.leaveTypeName}</TableCell>
+      {/* On phones the end date goes on a second line. */}
       <TableCell>
         {formatDate(leave.startDate)}
-        {leave.endDate !== leave.startDate ? ' – ' + formatDate(leave.endDate) : ''}
+        {leave.endDate !== leave.startDate ? <span className="block md:inline">{' – ' + formatDate(leave.endDate)}</span> : null}
       </TableCell>
-      <TableCell className="tabular-nums">{leave.days}</TableCell>
+      <TableCell className="hidden md:table-cell tabular-nums">{leave.days}</TableCell>
       <TableCell>
         <LeaveStatusBadge status={leave.status} />
       </TableCell>
-      <TableCell className="text-muted-foreground">{formatDate(leave.createdAt)}</TableCell>
+      <TableCell className="hidden md:table-cell text-muted-foreground">{formatDate(leave.createdAt)}</TableCell>
       <TableCell className="text-right">
         <Button
-          variant="ghost"
+          variant="row"
           size="sm"
           onClick={(event) => {
             // Stop the click from also reaching the row (it would open the dialog twice).
@@ -233,9 +234,10 @@ export default function LeavePage() {
                   {organisation ? <TableHead>Employee</TableHead> : null}
                   <TableHead>Type</TableHead>
                   <TableHead>Period</TableHead>
-                  <TableHead>Days</TableHead>
+                  {/* Days and Submitted are hidden on phones. */}
+                  <TableHead className="hidden md:table-cell">Days</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Submitted</TableHead>
+                  <TableHead className="hidden md:table-cell">Submitted</TableHead>
                   <TableHead>
                     <span className="sr-only">Details</span>
                   </TableHead>

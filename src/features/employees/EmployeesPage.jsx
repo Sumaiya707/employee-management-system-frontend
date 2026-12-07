@@ -143,12 +143,13 @@ export default function EmployeesPage() {
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Employee ID</TableHead>
                   <TableHead>Name</TableHead>
-                  <TableHead>Department</TableHead>
+                  {/* Department, Role, Type and Joined are hidden on phones. */}
+                  <TableHead className="hidden md:table-cell">Department</TableHead>
                   <TableHead>Designation</TableHead>
-                  <TableHead>Role</TableHead>
-                  <TableHead>Type</TableHead>
+                  <TableHead className="hidden md:table-cell">Role</TableHead>
+                  <TableHead className="hidden md:table-cell">Type</TableHead>
                   <TableHead>Job status</TableHead>
-                  <TableHead>Joined</TableHead>
+                  <TableHead className="hidden md:table-cell">Joined</TableHead>
                   <TableHead>
                     <span className="sr-only">Open</span>
                   </TableHead>
@@ -177,17 +178,17 @@ export default function EmployeesPage() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
                     {/* The position as "Department — Designation" ("—" for an older record without one). */}
                     <TableCell>{employee.designation ? designationLabel(employee.department, employee.designation) : '—'}</TableCell>
                     {/* The login role of the linked account: Employee or HR. */}
-                    <TableCell className="text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
-                    <TableCell className="text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>
                     <TableCell>
                       {/* currentStatus shows "On leave" automatically during approved leave. */}
                       <EmploymentStatusBadge status={employee.currentStatus} />
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{formatDate(employee.joiningDate)}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{formatDate(employee.joiningDate)}</TableCell>
                     <TableCell className="text-right">
                       <ChevronRightIcon className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
                     </TableCell>

@@ -255,15 +255,17 @@ export default function WorkCalendarPage() {
                 Add holiday
               </Button>
             </CardHeader>
-            <CardContent>
-              {data.holidays.length === 0 ? <p className="text-sm text-muted-foreground">No holidays added.</p> : null}
+            {/* The table runs edge to edge, like the other lists. */}
+            <div className="pt-4">
+              {data.holidays.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">No holidays added.</p> : null}
               {data.holidays.length > 0 ? (
                 <Table>
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead>Date</TableHead>
                       <TableHead>Holiday</TableHead>
-                      <TableHead>Category</TableHead>
+                      {/* Category is hidden on phones. */}
+                      <TableHead className="hidden md:table-cell">Category</TableHead>
                       <TableHead>Holiday for</TableHead>
                       <TableHead>Date status</TableHead>
                       <TableHead>
@@ -280,7 +282,7 @@ export default function WorkCalendarPage() {
                           <p className="text-xs text-muted-foreground">{HOLIDAY_DATE_RULE_LABELS[holiday.dateRule]}</p>
                         </TableCell>
                         {/* Older holidays have no category until they are edited. */}
-                        <TableCell className={holiday.category ? undefined : 'text-muted-foreground'}>
+                        <TableCell className={holiday.category ? 'hidden md:table-cell' : 'hidden md:table-cell text-muted-foreground'}>
                           {holiday.category ? HOLIDAY_CATEGORY_LABELS[holiday.category] : 'Not set'}
                         </TableCell>
                         <TableCell>{HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</TableCell>
@@ -291,11 +293,11 @@ export default function WorkCalendarPage() {
                           <div className="flex justify-end gap-1">
                             <Button variant="row" size="sm" onClick={() => openForm(index)} disabled={isBusy}>
                               <PencilIcon aria-hidden="true" />
-                              Edit
+                              <span className="sr-only md:not-sr-only">Edit</span>
                             </Button>
                             <Button variant="row-danger" size="sm" onClick={() => setDeleteIndex(index)} disabled={isBusy}>
                               <Trash2Icon aria-hidden="true" />
-                              Delete
+                              <span className="sr-only md:not-sr-only">Delete</span>
                             </Button>
                           </div>
                         </TableCell>
@@ -304,7 +306,7 @@ export default function WorkCalendarPage() {
                   </TableBody>
                 </Table>
               ) : null}
-            </CardContent>
+            </div>
           </Card>
         ) : null}
       </div>

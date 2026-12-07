@@ -10,12 +10,12 @@ import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
@@ -27,6 +27,12 @@ import { useDeleteEventMutation, useListEventsQuery } from './eventsApi'
 
 const DEFAULTS = { period: 'upcoming' }
 
+// The Upcoming / Past tabs above the events.
+const PERIOD_TABS = [
+  { value: 'upcoming', label: 'Upcoming' },
+  { value: 'past', label: 'Past' },
+]
+
 export default function EventsPage() {
   const { scope } = useSession()
   // The backend decides what each user may do; this only shows the matching buttons.
@@ -34,7 +40,7 @@ export default function EventsPage() {
   const own = useOwnEmployee()
   const canRegister = Boolean(own.employee)
 
-  const { params, setParam, clear } = useListParams(DEFAULTS)
+  const { params, setParam } = useListParams(DEFAULTS)
   const events = useListEventsQuery({ ...params, limit: 12 })
   const isPast = params.period === 'past'
   const [deleteEvent, deleteState] = useDeleteEventMutation()
@@ -80,20 +86,8 @@ export default function EventsPage() {
         }
       />
 
-      <Card className="mb-5">
-        <ListToolbar onClear={() => clear(['period'])} showClear={isPast}>
-          <FilterSelect
-            id="event-period"
-            label="Which events"
-            value={params.period}
-            onChange={(value) => setParam('period', value)}
-            options={[
-              { value: 'upcoming', label: 'Upcoming events' },
-              { value: 'past', label: 'Past events' },
-            ]}
-          />
-        </ListToolbar>
-      </Card>
+      {/* Tabs choose Upcoming or Past events (no extra card needed). */}
+      <SegmentedTabs label="Which events" options={PERIOD_TABS} value={params.period} onChange={(value) => setParam('period', value)} className="mb-5" />
 
       {events.isLoading ? <LoadingRows /> : null}
       {events.isError ? <ErrorState error={events.error} onRetry={events.refetch} /> : null}

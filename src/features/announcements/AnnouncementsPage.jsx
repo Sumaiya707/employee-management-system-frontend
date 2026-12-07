@@ -125,8 +125,9 @@ function ManagerView() {
                   <TableHead>Title</TableHead>
                   <TableHead>State</TableHead>
                   <TableHead>Publish date</TableHead>
-                  <TableHead>Expires</TableHead>
-                  <TableHead>Created by</TableHead>
+                  {/* Expires and Created by are hidden on phones. */}
+                  <TableHead className="hidden md:table-cell">Expires</TableHead>
+                  <TableHead className="hidden md:table-cell">Created by</TableHead>
                   <TableHead>
                     <span className="sr-only">Actions</span>
                   </TableHead>
@@ -147,17 +148,17 @@ function ManagerView() {
                       <Badge variant={STATE_BADGES[announcement.state].variant} dot>{STATE_BADGES[announcement.state].label}</Badge>
                     </TableCell>
                     <TableCell className="whitespace-nowrap">{formatDate(announcement.publishDate)}</TableCell>
-                    <TableCell className="whitespace-nowrap">{announcement.expiryDate ? formatDate(announcement.expiryDate) : 'Never'}</TableCell>
-                    <TableCell>{fullName(announcement.createdBy)}</TableCell>
+                    <TableCell className="hidden md:table-cell whitespace-nowrap">{announcement.expiryDate ? formatDate(announcement.expiryDate) : 'Never'}</TableCell>
+                    <TableCell className="hidden md:table-cell">{fullName(announcement.createdBy)}</TableCell>
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <Button variant="row" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
                           <PencilIcon aria-hidden="true" />
-                          Edit
+                          <span className="sr-only md:not-sr-only">Edit</span>
                         </Button>
                         <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(announcement)}>
                           <Trash2Icon aria-hidden="true" />
-                          Delete
+                          <span className="sr-only md:not-sr-only">Delete</span>
                         </Button>
                       </div>
                     </TableCell>

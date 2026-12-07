@@ -156,7 +156,8 @@ export default function DesignationsPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Designation</TableHead>
-                  <TableHead>Description</TableHead>
+                  {/* Description is hidden on phones. */}
+                  <TableHead className="hidden md:table-cell">Description</TableHead>
                   <TableHead>Employees</TableHead>
                   <TableHead>Status</TableHead>
                   {canManage ? (
@@ -174,7 +175,7 @@ export default function DesignationsPage() {
                     <TableCell className="font-medium">
                       {designationLabel(designation.department, { name: designation.name, isCompanyLevel: designation.isCompanyLevel })}
                     </TableCell>
-                    <TableCell className="max-w-sm text-muted-foreground">{designation.description || '—'}</TableCell>
+                    <TableCell className="hidden md:table-cell max-w-sm text-muted-foreground">{designation.description || '—'}</TableCell>
                     <TableCell className="tabular-nums">{designation.employeeCount}</TableCell>
                     <TableCell>
                       <ActiveBadge isActive={designation.isActive} />
@@ -184,15 +185,15 @@ export default function DesignationsPage() {
                         <div className="flex justify-end gap-1">
                           <Button variant="row" size="sm" onClick={() => setFormState({ open: true, designation: designation })}>
                             <PencilIcon aria-hidden="true" />
-                            Edit
+                            <span className="sr-only md:not-sr-only">Edit</span>
                           </Button>
                           <Button variant="row" size="sm" onClick={() => setStatusTarget(designation)}>
                             <PowerIcon aria-hidden="true" />
-                            {designation.isActive ? 'Deactivate' : 'Activate'}
+                            <span className="sr-only md:not-sr-only">{designation.isActive ? 'Deactivate' : 'Activate'}</span>
                           </Button>
                           <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(designation)}>
                             <Trash2Icon aria-hidden="true" />
-                            Delete
+                            <span className="sr-only md:not-sr-only">Delete</span>
                           </Button>
                         </div>
                       </TableCell>

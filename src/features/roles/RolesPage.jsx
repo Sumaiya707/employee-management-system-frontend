@@ -95,9 +95,10 @@ export default function RolesPage() {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>Role</TableHead>
-                  <TableHead>Key</TableHead>
+                  {/* Key and Data scope are hidden on phones. */}
+                  <TableHead className="hidden md:table-cell">Key</TableHead>
                   <TableHead>Type</TableHead>
-                  <TableHead>Data scope</TableHead>
+                  <TableHead className="hidden md:table-cell">Data scope</TableHead>
                   <TableHead>Permissions</TableHead>
                   <TableHead>Users</TableHead>
                   <TableHead>Status</TableHead>
@@ -115,13 +116,13 @@ export default function RolesPage() {
                       </Link>
                       {role.description ? <p className="text-xs text-muted-foreground">{role.description}</p> : null}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{role.key}</code>
                     </TableCell>
                     <TableCell>
                       <RoleTypeBadge role={role} />
                     </TableCell>
-                    <TableCell className="text-muted-foreground">{role.dataScope === 'all' ? 'Organisation' : 'Own records'}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{role.dataScope === 'all' ? 'Organisation' : 'Own records'}</TableCell>
                     <TableCell className="tabular-nums">{role.isSuperAdmin ? 'All' : role.permissions.length}</TableCell>
                     <TableCell className="tabular-nums">{role.userCount}</TableCell>
                     <TableCell>

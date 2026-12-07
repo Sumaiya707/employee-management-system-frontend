@@ -275,12 +275,12 @@ export function ChatPanel({ conversationId }) {
         <h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</h2>
         {conversationId && opened.data ? (
           <>
-            <Button variant="ghost" size="sm" onClick={() => setRenameOpen(true)}>
+            <Button variant="row" size="sm" onClick={() => setRenameOpen(true)}>
               <PencilIcon aria-hidden="true" />
               <span className="hidden sm:inline">Rename</span>
               <span className="sr-only sm:hidden">Rename conversation</span>
             </Button>
-            <Button variant="ghost" size="sm" className="text-danger hover:text-danger" onClick={() => setDeleteOpen(true)}>
+            <Button variant="row-danger" size="sm" onClick={() => setDeleteOpen(true)}>
               <Trash2Icon aria-hidden="true" />
               <span className="hidden sm:inline">Delete</span>
               <span className="sr-only sm:hidden">Delete conversation</span>
