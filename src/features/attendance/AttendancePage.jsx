@@ -1,7 +1,7 @@
 import { PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
@@ -14,16 +14,17 @@ import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, Tab
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
+import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
-import { formatDate, formatMinutes, formatTime, fullName } from '@/lib/format'
+import { designationLabel, formatDate, formatMinutes, formatTime, fullName } from '@/lib/format'
 import { useListAttendanceQuery } from './attendanceApi'
 import { CorrectAttendanceDialog } from './CorrectAttendanceDialog'
 import { DailyStatusTable } from './DailyStatusTable'
 import { TodayAttendanceCard } from './TodayAttendanceCard'
 
-const DEFAULTS = { from: '', to: '', status: '', employeeId: '', departmentId: '', sort: '-workDate' }
+const DEFAULTS = { search: '', from: '', to: '', status: '', employeeId: '', departmentId: '', designationId: '', sort: '-workDate' }
 
 function DateFilter({ id, label, value, onChange }) {
   return (
@@ -62,6 +63,8 @@ export default function AttendancePage() {
   const own = useOwnEmployee()
   const { params, setParam, clear } = useListParams(DEFAULTS)
   const [correcting, setCorrecting] = useState(null)
+  // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
+  const [searchResetCount, setSearchResetCount] = useState(0)
   // HR / Super Admin switch between three views:
   //   "records" - everyone's records (Organisation)
   //   "mine"    - only their own records (only when they have an employee record)
@@ -73,28 +76,32 @@ export default function AttendancePage() {
   if (own.employee) {
     ownEmployeeId = own.employee.id
   }
-  // The Employee and Department filters chosen on the Organisation tab.
-  // "Mine" always shows only the own records, so it uses the own employee id
-  // and no department.
+  // The people filters chosen on the Organisation tab: search, employee,
+  // department and designation. "Mine" always shows only the own records,
+  // so it uses the own employee id and none of the other people filters.
   let employeeIdFilter = params.employeeId
   let departmentIdFilter = params.departmentId
+  let designationIdFilter = params.designationId
+  let searchFilter = params.search
   if (tab === 'mine' && ownEmployeeId) {
     employeeIdFilter = ownEmployeeId
     departmentIdFilter = ''
+    designationIdFilter = ''
+    searchFilter = ''
   }
+  // The filters sent to the list and to the export.
+  const peopleFilters = { employeeId: employeeIdFilter, departmentId: departmentIdFilter, designationId: designationIdFilter, search: searchFilter }
 
   // Sending from > to would be refused by the backend; show it here instead.
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const attendance = useListAttendanceQuery(
-    { ...params, limit: 15, employeeId: employeeIdFilter, departmentId: departmentIdFilter },
-    { skip: rangeInvalid },
-  )
+  const attendance = useListAttendanceQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid })
 
   const organisation = scope === 'all'
-  // The Employee and Department filters are only for HR / Super Admin (Organisation tab).
+  // Search, Employee, Department and Designation are only for HR / Super Admin (Organisation tab).
   const showPeopleFilters = organisation && tab === 'records'
   const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('departments:view') })
+  const designations = useListDesignationsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('designations:view') })
 
   // Choices for the Employee filter: "All employees", then every employee (up to 100).
   const employeeOptions = [{ value: '', label: 'All employees' }]
@@ -110,10 +117,23 @@ export default function AttendancePage() {
       departmentOptions.push({ value: department.id, label: department.name })
     }
   }
+  // Choices for the Designation filter: "All designations", then every designation
+  // as "Department — Designation" (the same name can exist in several departments).
+  const designationOptions = [{ value: '', label: 'All designations' }]
+  if (designations.data) {
+    for (const designation of designations.data.items) {
+      designationOptions.push({ value: designation.id, label: designationLabel(designation.department, designation) })
+    }
+  }
   // Nobody corrects their own attendance, so "Mine" has no Correct buttons.
   const canCorrect = organisation && can('attendance:manage') && tab !== 'mine'
   const canClock = can('attendance:clock') && Boolean(own.employee)
-  const filtered = Boolean(params.from || params.to || params.status || params.employeeId || params.departmentId)
+  const filtered = Boolean(params.search || params.from || params.to || params.status || params.employeeId || params.departmentId || params.designationId)
+
+  function clearFilters() {
+    clear(['search', 'from', 'to', 'status', 'employeeId', 'departmentId', 'designationId'])
+    setSearchResetCount((count) => count + 1)
+  }
 
   // Tab choices; "Mine" only when the user has an employee record.
   const tabOptions = [{ value: 'records', label: 'Organisation' }]
@@ -155,7 +175,10 @@ export default function AttendancePage() {
 
       {tab === 'records' || tab === 'mine' ? (
       <Card>
-        <ListToolbar onClear={() => clear(['from', 'to', 'status', 'employeeId', 'departmentId'])} showClear={filtered}>
+        <ListToolbar onClear={clearFilters} showClear={filtered}>
+          {showPeopleFilters ? (
+            <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setParam('search', value)} placeholder="Search name or ID" label="Search employees" />
+          ) : null}
           <DateFilter id="from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
           <DateFilter id="to" label="To" value={params.to} onChange={(value) => setParam('to', value)} />
           <FilterSelect
@@ -187,6 +210,15 @@ export default function AttendancePage() {
               options={departmentOptions}
             />
           ) : null}
+          {showPeopleFilters && can('designations:view') ? (
+            <FilterSelect
+              id="attendance-designation"
+              label="Designation"
+              value={params.designationId}
+              onChange={(value) => setParam('designationId', value)}
+              options={designationOptions}
+            />
+          ) : null}
           <FilterSelect
             id="attendance-sort"
             label="Sort order"
@@ -201,7 +233,7 @@ export default function AttendancePage() {
           {/* Attendance Report: the same filters as the list (the backend keeps Employees to their own records). */}
           <ExportButtons
             path="/attendance/export"
-            params={{ ...params, employeeId: employeeIdFilter, departmentId: departmentIdFilter }}
+            params={{ ...params, ...peopleFilters }}
             fileName="attendance-report"
             disabled={rangeInvalid}
           />
