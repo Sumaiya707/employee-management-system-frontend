@@ -18,7 +18,7 @@ import { useListParams } from '@/hooks/useListParams'
 import { STATUS_CHOICE_LABELS, EMPLOYMENT_TYPE_LABELS, designationLabel, formatDate, fullName, labelFor } from '@/lib/format'
 import { useListEmployeesQuery } from './employeesApi'
 
-const DEFAULTS = { search: '', employmentStatus: '', departmentId: '', designationId: '', sort: 'employeeCode' }
+const DEFAULTS = { search: '', employmentStatus: '', employmentType: '', departmentId: '', designationId: '', sort: 'employeeCode' }
 
 const SORT_OPTIONS = [
   { value: 'employeeCode', label: 'Sort: Employee ID' },
@@ -42,7 +42,7 @@ export default function EmployeesPage() {
   const canViewDesignations = can('designations:view')
   const designations = useListDesignationsQuery({ limit: 100, sort: 'name' }, { skip: !canViewDesignations })
 
-  const filtered = Boolean(params.search || params.employmentStatus || params.departmentId || params.designationId)
+  const filtered = Boolean(params.search || params.employmentStatus || params.employmentType || params.departmentId || params.designationId)
 
   // Choices for the Department filter: "All departments", then every department.
   const departmentOptions = [{ value: '', label: 'All departments' }]
@@ -62,7 +62,7 @@ export default function EmployeesPage() {
   }
 
   function clearFilters() {
-    clear(['search', 'employmentStatus', 'departmentId', 'designationId'])
+    clear(['search', 'employmentStatus', 'employmentType', 'departmentId', 'designationId'])
     setSearchResetCount((count) => count + 1)
   }
 
@@ -96,6 +96,13 @@ export default function EmployeesPage() {
             onChange={(value) => setParam('employmentStatus', value)}
             options={[{ value: '', label: 'Any job status' }, ...Object.entries(STATUS_CHOICE_LABELS).map(([value, label]) => ({ value, label }))]}
           />
+          <FilterSelect
+            id="filter-type"
+            label="Employment type"
+            value={params.employmentType}
+            onChange={(value) => setParam('employmentType', value)}
+            options={[{ value: '', label: 'All types' }, ...Object.entries(EMPLOYMENT_TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
+          />
           {canViewDepartments ? (
             <FilterSelect
               id="filter-department"
@@ -114,7 +121,8 @@ export default function EmployeesPage() {
               options={designationOptions}
             />
           ) : null}
-          <FilterSelect id="sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="sm:ml-auto" />
+          {/* Phones: Sort takes the whole last row. */}
+          <FilterSelect id="sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="col-span-2 sm:ml-auto" />
         </ListToolbar>
 
         {employees.isLoading ? <LoadingRows /> : null}
