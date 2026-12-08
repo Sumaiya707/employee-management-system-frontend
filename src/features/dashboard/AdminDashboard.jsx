@@ -1,7 +1,9 @@
 // Super Admin dashboard (the backend sends layout "admin").
 // Shows today's attendance, the department chart with two number tiles
-// (current employees, approved leave this month) and the recent activity.
+// (current employees, approved leave this month), pending leave requests
+// and the recent activity.
 import { useSession } from '@/features/auth/useSession'
+import { RecentLeaveList } from '@/features/leave/RecentLeaveList'
 import { PeopleOverview, TodayAttendanceSection } from './SharedSections'
 import { SectionCard, ViewAllLink } from './cards'
 import { ActivityList } from './lists'
@@ -23,11 +25,21 @@ export function AdminDashboard({ data }) {
 
       <PeopleOverview data={data} />
 
-      {data.recentActivity ? (
-        <SectionCard title="Recent activity" description="Latest actions across the system" action={activityLink}>
-          <ActivityList items={data.recentActivity} />
-        </SectionCard>
-      ) : null}
+      {/* Wide screens: pending leave and activity side by side. */}
+      <div className={can('leave:view') ? 'grid gap-4 xl:grid-cols-2' : 'grid gap-4'}>
+        {/* The newest pending leave requests; "View all" opens the Pending tab. */}
+        {can('leave:view') ? (
+          <SectionCard title="Pending leave requests" description="Waiting for a decision" action={<ViewAllLink to="/leave?status=pending" />}>
+            <RecentLeaveList params={{ status: 'pending' }} showEmployee emptyTitle="No pending requests" emptyText="New leave requests waiting for a decision appear here." />
+          </SectionCard>
+        ) : null}
+
+        {data.recentActivity ? (
+          <SectionCard title="Recent activity" description="Latest actions across the system" action={activityLink}>
+            <ActivityList items={data.recentActivity} />
+          </SectionCard>
+        ) : null}
+      </div>
     </div>
   )
 }

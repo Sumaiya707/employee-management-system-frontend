@@ -1,10 +1,11 @@
 // HR dashboard (the backend sends layout "organisation").
 // Shows the HR person's own attendance today (if they have an employee record),
 // the organisation's attendance today, the department chart with two number
-// tiles, and activity.
+// tiles, pending leave requests and activity.
 import { Link } from 'react-router'
 import { TodayAttendanceCard } from '@/features/attendance/TodayAttendanceCard'
 import { useSession } from '@/features/auth/useSession'
+import { RecentLeaveList } from '@/features/leave/RecentLeaveList'
 import { shiftTimeText } from '@/lib/format'
 import { PeopleOverview, TodayAttendanceSection } from './SharedSections'
 import { SectionCard, ViewAllLink } from './cards'
@@ -64,6 +65,16 @@ function ActivitySection({ data, canOpenActivityLog }) {
   )
 }
 
+// The newest pending leave requests of everyone (HR's own included).
+// "View all" opens the Leave page on the Pending tab.
+function PendingLeaveSection() {
+  return (
+    <SectionCard title="Pending leave requests" description="Waiting for a decision" action={<ViewAllLink to="/leave?status=pending" />}>
+      <RecentLeaveList params={{ status: 'pending' }} showEmployee emptyTitle="No pending requests" emptyText="New leave requests waiting for a decision appear here." />
+    </SectionCard>
+  )
+}
+
 // data = the "data" part of the GET /api/dashboard answer.
 export function HrDashboard({ data }) {
   const { can } = useSession()
@@ -81,7 +92,11 @@ export function HrDashboard({ data }) {
 
       <PeopleOverview data={data} />
 
-      <ActivitySection data={data} canOpenActivityLog={can('activity:view')} />
+      {/* Wide screens: pending leave and activity side by side. */}
+      <div className={can('leave:view') ? 'grid gap-4 xl:grid-cols-2' : 'grid gap-4'}>
+        {can('leave:view') ? <PendingLeaveSection /> : null}
+        <ActivitySection data={data} canOpenActivityLog={can('activity:view')} />
+      </div>
     </div>
   )
 }
