@@ -121,7 +121,7 @@ function ShiftForm({ shift, onDone, onCancel }) {
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>Times are in the company time zone. An end time earlier than the start time is an overnight shift (e.g. 22:00 to 06:00).</DialogDescription>
+        <DialogDescription>Times are in the company time zone (24-hour), e.g. 09:00 to 17:00.</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}

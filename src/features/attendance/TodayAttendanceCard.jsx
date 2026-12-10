@@ -72,7 +72,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift }) {
     workedText = formatMinutes(record.workedMinutes)
   }
 
-  // For a night shift in the morning, the record (and this date) is last night's.
+  // For an overnight shift time in the morning, the record (and this date) is last night's.
   let dateText = 'Your attendance for today'
   if (today.data) {
     dateText = formatDate(today.data.workDate) + ' (company working day)'

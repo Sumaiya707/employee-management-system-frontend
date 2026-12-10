@@ -168,7 +168,7 @@ export function workingDaysText(days) {
   return names.join(', ')
 }
 
-// A shift's times as text: "09:00 – 17:00", or "22:00 – 06:00 (overnight)"
+// A shift's times as text: "09:00 – 17:00", or "... (overnight)" when the end is earlier than the start
 // when the shift ends the next morning.
 export function shiftTimeText(shift) {
   if (!shift) {

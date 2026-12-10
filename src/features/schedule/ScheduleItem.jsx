@@ -9,8 +9,8 @@ import { BriefcaseIcon, CalendarHeartIcon, CheckIcon, Clock3Icon, CoffeeIcon, Mi
 import { HOLIDAY_CATEGORY_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-// The text of a shift's hours: "09:00–17:00", or "22:00–06:00 (+1)" for a night
-// shift, which ends the next morning.
+// The text of a shift's hours: "09:00–17:00", or "... (+1)" when the shift's times
+// end the next morning (generic overnight date handling, not a regular company shift).
 function hoursText(item) {
   let text = item.startTime + '–' + item.endTime
   if (item.isOvernight) {
