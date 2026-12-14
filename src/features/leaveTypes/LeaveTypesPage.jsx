@@ -14,7 +14,6 @@ import { ActiveBadge } from '@/components/StatusBadges'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
 import { allowanceText, paidText } from '@/lib/format'
@@ -22,6 +21,40 @@ import { LeaveTypeFormDialog } from './LeaveTypeFormDialog'
 import { useDeleteLeaveTypeMutation, useListLeaveTypesQuery, useSetLeaveTypeStatusMutation } from './leaveTypesApi'
 
 const DEFAULTS = { search: '', status: '', sort: 'name' }
+
+// One leave type: its name and description, and the rule in one line.
+function LeaveTypeRow({ leaveType, onEdit, onStatus, onDelete }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-4 sm:px-5">
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
+          {leaveType.name}
+          <Badge variant={leaveType.isPaid ? 'success' : 'neutral'}>{paidText(leaveType.isPaid)}</Badge>
+          {leaveType.isActive ? null : <ActiveBadge isActive={false} />}
+        </p>
+        {leaveType.description ? <p className="mt-0.5 text-[13px] text-muted-foreground">{leaveType.description}</p> : null}
+      </div>
+      <div className="w-48 text-sm">
+        <p>{allowanceText(leaveType)}</p>
+        <p className="text-[13px] text-muted-foreground">{leaveType.requestCount + (leaveType.requestCount === 1 ? ' request' : ' requests') + ' so far'}</p>
+      </div>
+      <div className="flex justify-end gap-1 lg:w-72">
+        <Button variant="row" size="sm" onClick={onEdit}>
+          <PencilIcon aria-hidden="true" />
+          <span className="sr-only lg:not-sr-only">Edit</span>
+        </Button>
+        <Button variant="row" size="sm" onClick={onStatus}>
+          <PowerIcon aria-hidden="true" />
+          <span className="sr-only lg:not-sr-only">{leaveType.isActive ? 'Deactivate' : 'Activate'}</span>
+        </Button>
+        <Button variant="row-danger" size="sm" onClick={onDelete}>
+          <Trash2Icon aria-hidden="true" />
+          <span className="sr-only lg:not-sr-only">Delete</span>
+        </Button>
+      </div>
+    </li>
+  )
+}
 
 export default function LeaveTypesPage() {
   const { params, setParam, clear } = useListParams(DEFAULTS)
@@ -119,57 +152,17 @@ export default function LeaveTypesPage() {
         ) : null}
         {leaveTypes.data && leaveTypes.data.items.length > 0 ? (
           <div aria-busy={leaveTypes.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Leave type</TableHead>
-                  {/* Below 1024px these columns move under the name (TableCellNote). */}
-                  <TableHead className="hidden lg:table-cell">Payment</TableHead>
-                  <TableHead className="hidden lg:table-cell">Allowance</TableHead>
-                  <TableHead className="hidden lg:table-cell">Requests</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody className={leaveTypes.isFetching ? 'opacity-60' : undefined}>
-                {leaveTypes.data.items.map((leaveType) => (
-                  <TableRow key={leaveType.id}>
-                    <TableCell>
-                      <p className="font-medium">{leaveType.name}</p>
-                      {leaveType.description ? <p className="max-w-xs truncate text-xs text-muted-foreground">{leaveType.description}</p> : null}
-                      {/* Phones and tablets: payment, allowance and requests. */}
-                      <TableCellNote>{paidText(leaveType.isPaid) + ' · ' + allowanceText(leaveType) + ' · ' + leaveType.requestCount + (leaveType.requestCount === 1 ? ' request' : ' requests')}</TableCellNote>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <Badge variant={leaveType.isPaid ? 'success' : 'neutral'}>{paidText(leaveType.isPaid)}</Badge>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-muted-foreground">{allowanceText(leaveType)}</TableCell>
-                    <TableCell className="hidden lg:table-cell tabular-nums">{leaveType.requestCount}</TableCell>
-                    <TableCell>
-                      <ActiveBadge isActive={leaveType.isActive} />
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button variant="row" size="sm" onClick={() => setFormState({ open: true, leaveType: leaveType })}>
-                          <PencilIcon aria-hidden="true" />
-                          <span className="sr-only lg:not-sr-only">Edit</span>
-                        </Button>
-                        <Button variant="row" size="sm" onClick={() => setStatusTarget(leaveType)}>
-                          <PowerIcon aria-hidden="true" />
-                          <span className="sr-only lg:not-sr-only">{leaveType.isActive ? 'Deactivate' : 'Activate'}</span>
-                        </Button>
-                        <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(leaveType)}>
-                          <Trash2Icon aria-hidden="true" />
-                          <span className="sr-only lg:not-sr-only">Delete</span>
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ul className={leaveTypes.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+              {leaveTypes.data.items.map((leaveType) => (
+                <LeaveTypeRow
+                  key={leaveType.id}
+                  leaveType={leaveType}
+                  onEdit={() => setFormState({ open: true, leaveType: leaveType })}
+                  onStatus={() => setStatusTarget(leaveType)}
+                  onDelete={() => setDeleteTarget(leaveType)}
+                />
+              ))}
+            </ul>
             <Pagination meta={leaveTypes.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={leaveTypes.isFetching} />
           </div>
         ) : null}

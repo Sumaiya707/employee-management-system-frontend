@@ -36,7 +36,7 @@ const schema = z
     path: ['endDate'],
   })
 
-function RosterForm({ entry, onDone, onCancel }) {
+function RosterForm({ entry, startWith, onDone, onCancel }) {
   const isEdit = Boolean(entry)
   // Only the end date may change for an entry that started before today.
   const onlyEndDate = isEdit && entry.onlyEndDateEditable
@@ -50,6 +50,10 @@ function RosterForm({ entry, onDone, onCancel }) {
   const shifts = useListShiftsQuery({ limit: 100, status: 'active' })
 
   let startValues = { employeeId: '', shiftId: '', startDate: '', endDate: '' }
+  if (startWith) {
+    startValues.employeeId = startWith.employee.id
+    startValues.startDate = startWith.startDate
+  }
   let title = 'Assign a shift'
   let submitText = 'Assign shift'
   if (isEdit) {
@@ -102,6 +106,19 @@ function RosterForm({ entry, onDone, onCancel }) {
 
   // The shift choice: a dropdown, or plain text when it cannot change.
   // (A field that is not shown keeps its starting value in the form.)
+  // While editing, the entry's own shift is always a choice (the list may still be loading).
+  const shiftChoices = []
+  if (isEdit) {
+    shiftChoices.push(entry.shift)
+  }
+  if (shifts.data) {
+    for (const shift of shifts.data.items) {
+      if (!isEdit || shift.id !== entry.shift.id) {
+        shiftChoices.push(shift)
+      }
+    }
+  }
+
   let shiftField
   if (onlyEndDate) {
     shiftField = (
@@ -119,23 +136,27 @@ function RosterForm({ entry, onDone, onCancel }) {
     shiftField = (
       <NativeSelect {...fieldA11y('roster-shift', errors.shiftId)} {...register('shiftId')}>
         <option value="">{firstOption}</option>
-        {shifts.data
-          ? shifts.data.items.map((shift) => (
-              <option key={shift.id} value={shift.id}>
-                {shift.name} ({shiftTimeText(shift)})
-              </option>
-            ))
-          : null}
+        {shiftChoices.map((shift) => (
+          <option key={shift.id} value={shift.id}>
+            {shift.name} ({shiftTimeText(shift)})
+          </option>
+        ))}
       </NativeSelect>
     )
   }
 
   // The employee: a dropdown for a new entry, plain text when editing.
-  let employeeField
+  let fixedEmployee = null
   if (isEdit) {
+    fixedEmployee = entry.employee
+  } else if (startWith) {
+    fixedEmployee = startWith.employee
+  }
+  let employeeField
+  if (fixedEmployee) {
     employeeField = (
       <p className="text-sm">
-        {fullName(entry.employee)} · #{entry.employee.employeeCode}
+        {fullName(fixedEmployee)} · #{fixedEmployee.employeeCode}
       </p>
     )
   } else {
@@ -171,7 +192,7 @@ function RosterForm({ entry, onDone, onCancel }) {
             entry.
           </Alert>
         ) : null}
-        <FormField id="roster-employee" label="Employee" error={errors.employeeId && errors.employeeId.message} required={!isEdit}>
+        <FormField id="roster-employee" label="Employee" error={errors.employeeId && errors.employeeId.message} required={!fixedEmployee}>
           {employeeField}
         </FormField>
         <FormField id="roster-shift" label="Shift" error={errors.shiftId && errors.shiftId.message} required={!onlyEndDate}>
@@ -204,11 +225,12 @@ function RosterForm({ entry, onDone, onCancel }) {
 }
 
 // entry: null → assign a new shift; a roster entry → change it.
-export function RosterFormDialog({ open, entry, onOpenChange }) {
+// startWith: optional first values of a new entry ({ employee, startDate }).
+export function RosterFormDialog({ open, entry, startWith, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
-        {open ? <RosterForm key={entry ? entry.id : 'new'} entry={entry} onDone={() => onOpenChange(false)} onCancel={() => onOpenChange(false)} /> : null}
+        {open ? <RosterForm key={entry ? entry.id : 'new'} entry={entry} startWith={startWith} onDone={() => onOpenChange(false)} onCancel={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
   )

@@ -25,7 +25,16 @@ export const profileApi = baseApi.injectEndpoints({
       query: (file) => ({ url: '/profile/photo', method: 'PUT', body: file, headers: { 'Content-Type': file.type } }),
       invalidatesTags: ['Profile', 'Session', 'Employee'],
     }),
+
+    // DELETE /api/profile/photo (profile:update): remove your OWN photo.
+    // Afterwards everything that shows your avatar is loaded again (profile, header
+    // and sidebar = Session, employee pages, department details), so your initials
+    // appear everywhere at once.
+    removePhoto: build.mutation({
+      query: () => ({ url: '/profile/photo', method: 'DELETE' }),
+      invalidatesTags: ['Profile', 'Session', 'Employee', 'Department'],
+    }),
   }),
 })
 
-export const { useGetProfileQuery, useUpdateProfileMutation, useUploadPhotoMutation } = profileApi
+export const { useGetProfileQuery, useUpdateProfileMutation, useUploadPhotoMutation, useRemovePhotoMutation } = profileApi

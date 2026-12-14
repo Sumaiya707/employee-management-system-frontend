@@ -1,8 +1,9 @@
-// Departments list (GET /api/departments). Everyone with departments:view sees
-// the list; departments:manage (Super Admin and HR) shows the add, edit, status
-// and delete buttons. The backend refuses to delete a department that an employee
+// Departments (GET /api/departments): the list on the left, and the chosen
+// department on the right with its head and employees (DepartmentDetails.jsx).
+// departments:manage (Super Admin and HR) shows the add, edit, status, head and
+// delete buttons. The backend refuses to delete a department that an employee
 // or a designation still uses, and that message is shown.
-import { PencilIcon, PlusIcon, PowerIcon, Trash2Icon } from 'lucide-react'
+import { ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -13,22 +14,54 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { ActiveBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
+import { fullName } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import { DepartmentDetails } from './DepartmentDetails'
 import { DepartmentFormDialog } from './DepartmentFormDialog'
-import { useDeleteDepartmentMutation, useListDepartmentsQuery, useSetDepartmentStatusMutation } from './departmentsApi'
+import { DepartmentHeadDialog } from './DepartmentHeadDialog'
+import { useDeleteDepartmentMutation, useGetDepartmentQuery, useListDepartmentsQuery, useSetDepartmentStatusMutation } from './departmentsApi'
 
-const DEFAULTS = { search: '', status: '', sort: 'name' }
+const DEFAULTS = { search: '', status: '', department: '', sort: 'name' }
+
+// One department in the list on the left.
+function DepartmentRow({ department, isSelected, onSelect }) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={isSelected ? 'true' : undefined}
+        className={cn(
+          'flex w-full items-center gap-3 border-l-2 border-l-transparent px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+          isSelected && 'lg:border-l-accent lg:bg-muted',
+        )}
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{department.name}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">
+            {department.head ? 'Head: ' + fullName(department.head) : 'No Department Head assigned'}
+          </span>
+        </span>
+        {department.isActive ? null : <ActiveBadge isActive={false} />}
+        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </button>
+    </li>
+  )
+}
 
 export default function DepartmentsPage() {
   const { can } = useSession()
   const canManage = can('departments:manage')
-  const { params, setParam, clear } = useListParams(DEFAULTS)
+  const { params, clear, setSearchParams } = useListParams(DEFAULTS)
+  // The chosen department's id from the address bar (?department=<id>), or null.
+  const chosenId = params.department || null
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
-  const departments = useListDepartmentsQuery({ ...params, limit: 15 })
+  const departments = useListDepartmentsQuery({ search: params.search, status: params.status, sort: params.sort, page: params.page, limit: 15 })
+  const chosen = useGetDepartmentQuery(chosenId, { skip: chosenId === null })
   const [setStatus, statusState] = useSetDepartmentStatusMutation()
   const [deleteDepartment, deleteState] = useDeleteDepartmentMutation()
 
@@ -36,11 +69,41 @@ export default function DepartmentsPage() {
   const [statusTarget, setStatusTarget] = useState(null)
   // The department waiting for the "Delete permanently?" confirmation, or null.
   const [deleteTarget, setDeleteTarget] = useState(null)
+  // The department whose head is being set, or null.
+  const [headTarget, setHeadTarget] = useState(null)
 
   const filtered = Boolean(params.search || params.status)
 
+  // Changes the address bar. An empty value is removed from it.
+  function changeAddress(values) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        for (const [key, value] of Object.entries(values)) {
+          if (value === '') {
+            next.delete(key)
+          } else {
+            next.set(key, String(value))
+          }
+        }
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  // Opens a department ('' = back to the list).
+  function choose(departmentId) {
+    changeAddress({ department: departmentId })
+  }
+
+  // A new search, status or page shows its own first department.
+  function setFilter(key, value) {
+    changeAddress({ page: '', department: '', [key]: value })
+  }
+
   function clearFilters() {
-    clear(['search', 'status'])
+    clear(['search', 'status', 'department'])
     setSearchResetCount((count) => count + 1)
   }
 
@@ -77,6 +140,7 @@ export default function DepartmentsPage() {
   async function confirmDelete() {
     try {
       await deleteDepartment(deleteTarget.id).unwrap()
+      choose('')
       toast.success('Department deleted', { description: deleteTarget.name + ' was deleted permanently.' })
       setDeleteTarget(null)
     } catch (error) {
@@ -94,17 +158,33 @@ export default function DepartmentsPage() {
     )
   }
 
+  // The department on the right: the chosen one, or the first of the list.
+  let selected = null
+  if (departments.data && departments.data.items.length > 0) {
+    selected = departments.data.items[0]
+    for (const department of departments.data.items) {
+      if (department.id === chosenId) {
+        selected = department
+      }
+    }
+  }
+  // A link can open a department that is on another page of the list.
+  if (chosenId !== null && chosen.data && chosen.data.id === chosenId) {
+    selected = chosen.data
+  }
+
   return (
     <>
-      <PageHeader title="Departments" description="The parts of the organisation that employees belong to." actions={addButton} />
-      <Card>
+      <PageHeader title="Departments" description="Each department, who leads it and who works in it." actions={addButton} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+        <Card className={cn('min-w-0', chosenId !== null && 'hidden lg:block')}>
         <ListToolbar showClear={filtered} onClear={clearFilters}>
-          <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setParam('search', value)} placeholder="Search departments" label="Search departments" />
+          <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setFilter('search', value)} placeholder="Search departments" label="Search departments" />
           <FilterSelect
             id="department-status"
             label="Status"
             value={params.status}
-            onChange={(value) => setParam('status', value)}
+            onChange={(value) => setFilter('status', value)}
             options={[
               { value: '', label: 'All statuses' },
               { value: 'active', label: 'Active' },
@@ -123,60 +203,37 @@ export default function DepartmentsPage() {
         ) : null}
         {departments.data && departments.data.items.length > 0 ? (
           <div aria-busy={departments.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Department</TableHead>
-                  {/* Below 1024px Description and Employees move under the name. */}
-                  <TableHead className="hidden lg:table-cell">Description</TableHead>
-                  <TableHead className="hidden lg:table-cell">Employees</TableHead>
-                  <TableHead>Status</TableHead>
-                  {canManage ? (
-                    <TableHead>
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
-                  ) : null}
-                </TableRow>
-              </TableHeader>
-              <TableBody className={departments.isFetching ? 'opacity-60' : undefined}>
-                {departments.data.items.map((department) => (
-                  <TableRow key={department.id}>
-                    <TableCell className="whitespace-normal font-medium lg:whitespace-nowrap">
-                      {department.name}
-                      {/* Phones and tablets: employees and description. */}
-                      <TableCellNote className="font-normal">{department.employeeCount + (department.employeeCount === 1 ? ' employee · ' : ' employees · ') + (department.description || 'No description')}</TableCellNote>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell max-w-sm text-muted-foreground">{department.description || '—'}</TableCell>
-                    <TableCell className="hidden lg:table-cell tabular-nums">{department.employeeCount}</TableCell>
-                    <TableCell>
-                      <ActiveBadge isActive={department.isActive} />
-                    </TableCell>
-                    {canManage ? (
-                      <TableCell>
-                        <div className="flex justify-end gap-1">
-                          <Button variant="row" size="sm" onClick={() => setFormState({ open: true, department: department })}>
-                            <PencilIcon aria-hidden="true" />
-                            <span className="sr-only lg:not-sr-only">Edit</span>
-                          </Button>
-                          <Button variant="row" size="sm" onClick={() => setStatusTarget(department)}>
-                            <PowerIcon aria-hidden="true" />
-                            <span className="sr-only lg:not-sr-only">{department.isActive ? 'Deactivate' : 'Activate'}</span>
-                          </Button>
-                          <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(department)}>
-                            <Trash2Icon aria-hidden="true" />
-                            <span className="sr-only lg:not-sr-only">Delete</span>
-                          </Button>
-                        </div>
-                      </TableCell>
-                    ) : null}
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-            <Pagination meta={departments.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={departments.isFetching} />
+            <ul className={departments.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+              {departments.data.items.map((department) => (
+                <DepartmentRow
+                  key={department.id}
+                  department={department}
+                  isSelected={selected !== null && selected.id === department.id}
+                  onSelect={() => choose(department.id)}
+                />
+              ))}
+            </ul>
+            {departments.data.meta.totalPages > 1 ? <Pagination meta={departments.data.meta} onPageChange={(page) => setFilter('page', page)} isFetching={departments.isFetching} /> : null}
           </div>
         ) : null}
-      </Card>
+        </Card>
+
+        {/* Phones and tablets: shown instead of the list, after a department is chosen. */}
+        {selected ? (
+          <div className={cn('min-w-0 lg:block', chosenId === null && 'hidden')}>
+            <DepartmentDetails
+              key={selected.id}
+              department={selected}
+              canManage={canManage}
+              onBack={() => choose('')}
+              onEdit={() => setFormState({ open: true, department: selected })}
+              onSetHead={() => setHeadTarget(selected)}
+              onStatus={() => setStatusTarget(selected)}
+              onDelete={() => setDeleteTarget(selected)}
+            />
+          </div>
+        ) : null}
+      </div>
 
       <DepartmentFormDialog
         open={formState.open}
@@ -184,6 +241,14 @@ export default function DepartmentsPage() {
         onOpenChange={(open) => {
           if (!open) {
             setFormState({ open: false, department: null })
+          }
+        }}
+      />
+      <DepartmentHeadDialog
+        department={headTarget}
+        onOpenChange={(open) => {
+          if (!open) {
+            setHeadTarget(null)
           }
         }}
       />

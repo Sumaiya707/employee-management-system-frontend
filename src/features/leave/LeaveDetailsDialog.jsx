@@ -7,7 +7,8 @@ import { LeaveStatusBadge } from '@/components/StatusBadges'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Textarea } from '@/components/ui/input'
+import { NativeSelect, Textarea } from '@/components/ui/input'
+import { useSession } from '@/features/auth/useSession'
 import { normalizeError } from '@/lib/apiError'
 import { downloadReport, viewFile } from '@/lib/download'
 import { balanceText, formatDate, formatDateTime, fullName, paidText } from '@/lib/format'
@@ -84,6 +85,18 @@ function DocumentsSection({ leave, canChange }) {
     }
   }
 
+  // A Department Head looking at a team member's request: the backend sends no
+  // documents at all (attachments is []), only hasDocuments true / false. So no
+  // file names, no View and no Download; only this note when documents exist.
+  if (leave.hasDocuments === true && attachments.length === 0) {
+    return (
+      <div className="flex flex-col gap-2">
+        <p className="text-sm font-medium">Supporting documents</p>
+        <p className="text-sm text-muted-foreground">Documents attached — only HR can view them.</p>
+      </div>
+    )
+  }
+
   // Nothing to show: no documents, and the user cannot add one.
   if (attachments.length === 0 && !canChange) {
     return null
@@ -136,10 +149,85 @@ function DocumentsSection({ leave, canChange }) {
   )
 }
 
+// How the days of an approved request are paid, e.g.
+// "2 days Sick Leave (Paid), 3 days Unpaid leave (Unpaid)".
+// Excess sick leave has no answer before HR decides.
+function paymentText(leave) {
+  if (leave.isExcess && leave.status === 'pending') {
+    return 'Not decided yet'
+  }
+  if (!leave.allocations || leave.allocations.length < 2) {
+    return paidText(leave.leaveTypeIsPaid)
+  }
+  const parts = []
+  for (const part of leave.allocations) {
+    parts.push(part.days + (part.days === 1 ? ' day ' : ' days ') + part.name + ' (' + paidText(part.isPaid) + ')')
+  }
+  return parts.join(', ')
+}
+
+// Sick leave above the balance: HR chooses what the extra days become.
+//   excess    { treatment, leaveType, employeeAgreed, medicalCertificate }
+//   onChange  called with the new values
+//   balances  the employee's balances (for the other paid leave types)
+function ExcessFields({ leave, excess, onChange, balances }) {
+  // The other paid leave types that still have days left (null = no limit).
+  const choices = []
+  for (const row of balances) {
+    if (row.isPaid && row.code !== leave.leaveType && (row.remainingDays === null || row.remainingDays > 0)) {
+      choices.push(row)
+    }
+  }
+  return (
+    <div className="flex flex-col gap-4 rounded-md border p-4">
+      <p className="text-[13px] text-muted-foreground">
+        This request needs more sick leave than is left. The remaining sick days are used first; choose what the extra days become.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id="excess-treatment" label="Extra days" required>
+          <NativeSelect id="excess-treatment" value={excess.treatment} onChange={(event) => onChange({ ...excess, treatment: event.target.value })}>
+            <option value="unpaid">Unpaid leave</option>
+            <option value="paid_leave">Another paid leave</option>
+          </NativeSelect>
+        </FormField>
+        <FormField id="excess-certificate" label="Medical certificate" required>
+          <NativeSelect id="excess-certificate" value={excess.medicalCertificate} onChange={(event) => onChange({ ...excess, medicalCertificate: event.target.value })}>
+            <option value="">Select…</option>
+            <option value="received">Received</option>
+            <option value="not_applicable">Not applicable</option>
+          </NativeSelect>
+        </FormField>
+        {excess.treatment === 'paid_leave' ? (
+          <>
+            <FormField id="excess-type" label="Paid leave type" required>
+              <NativeSelect id="excess-type" value={excess.leaveType} onChange={(event) => onChange({ ...excess, leaveType: event.target.value })}>
+                <option value="">Select…</option>
+                {choices.map((row) => (
+                  <option key={row.code} value={row.code}>
+                    {row.name + (row.remainingDays === null ? '' : ' (' + row.remainingDays + ' left)')}
+                  </option>
+                ))}
+              </NativeSelect>
+            </FormField>
+            <label className="flex items-center gap-2 text-sm sm:pt-6">
+              <input type="checkbox" className="size-4 accent-accent" checked={excess.employeeAgreed} onChange={(event) => onChange({ ...excess, employeeAgreed: event.target.checked })} />
+              The employee agreed
+            </label>
+          </>
+        ) : null}
+      </div>
+    </div>
+  )
+}
+
 // One leave request with the actions the user may take on it:
-//   canReview  approve / reject (leave:approve, organisation scope, not own)
+//   canReview  approve / reject (leave:approve, organisation scope or a Department
+//              Head's team request, never your own)
 //   canCancel  cancel own pending request (leave:request)
-function Details({ leave, canReview, canCancel, onClose }) {
+//   inDialog   false in the leave inbox, where the same details are part of the page
+export function LeaveDetails({ leave, canReview, canCancel, inDialog = true, onClose }) {
+  const { scope } = useSession()
+  const [excess, setExcess] = useState({ treatment: 'unpaid', leaveType: '', employeeAgreed: false, medicalCertificate: '' })
   const [review, reviewState] = useReviewLeaveMutation()
   const [cancel, cancelState] = useCancelLeaveMutation()
   const [note, setNote] = useState('')
@@ -158,13 +246,35 @@ function Details({ leave, canReview, canCancel, onClose }) {
       setNoteError('A note is required when rejecting (at least 3 characters)')
       return
     }
+    // Approving sick leave above the balance: the treatment and a reason are required.
+    let excessBody
+    if (leave.isExcess && decision === 'approved') {
+      if (trimmed.length < 3) {
+        setNoteError('Write the reason for this decision (at least 3 characters)')
+        return
+      }
+      if (excess.medicalCertificate === '') {
+        setActionError('Choose whether the medical certificate was received.')
+        return
+      }
+      excessBody = { treatment: excess.treatment, medicalCertificate: excess.medicalCertificate }
+      if (excess.treatment === 'paid_leave') {
+        if (excess.leaveType === '' || !excess.employeeAgreed) {
+          setActionError('Choose the other paid leave type and confirm that the employee agreed.')
+          return
+        }
+        excessBody.leaveType = excess.leaveType
+        excessBody.employeeAgreed = true
+      }
+    }
     try {
-      await review({ id: leave.id, decision: decision, note: trimmed }).unwrap()
+      await review({ id: leave.id, decision: decision, note: trimmed, excess: excessBody }).unwrap()
       toast.success(decision === 'approved' ? 'Leave request approved' : 'Leave request rejected')
       onClose()
     } catch (error) {
       const problem = normalizeError(error)
       if (problem.fieldErrors.note) setNoteError(problem.fieldErrors.note)
+      else if (problem.fieldErrors.excess) setActionError(problem.fieldErrors.excess)
       else setActionError(problem.message)
     }
   }
@@ -181,7 +291,9 @@ function Details({ leave, canReview, canCancel, onClose }) {
     }
   }
 
-  const showReview = canReview && pending
+  // Sick leave above the balance is decided by HR or the Super Admin only.
+  const isForHrOnly = leave.isExcess === true && scope !== 'all'
+  const showReview = canReview && pending && !isForHrOnly
   const showCancel = canCancel && pending
 
   // ---- The employee's balance, shown to the reviewer ----
@@ -220,7 +332,8 @@ function Details({ leave, canReview, canCancel, onClose }) {
     } else {
       balanceLine = leave.leaveTypeName + ' balance in ' + leaveYear + ': ' + balanceText(reviewBalance)
     }
-    if (reviewBalance.remainingDays !== null && reviewBalance.remainingDays < 0) {
+    // (Sick leave above the balance has its own choices instead, see ExcessFields.)
+    if (!leave.isExcess && reviewBalance.remainingDays !== null && reviewBalance.remainingDays < 0) {
       const totalDays = reviewBalance.approvedDays + reviewBalance.pendingDays
       const overDays = 0 - reviewBalance.remainingDays
       approveProblem =
@@ -249,13 +362,16 @@ function Details({ leave, canReview, canCancel, onClose }) {
   const detailItems = [
     { label: 'Status', value: <LeaveStatusBadge status={leave.status} /> },
     // Empty (shown as "—") for old requests whose code has no leave type.
-    { label: 'Payment', value: paidText(leave.leaveTypeIsPaid) },
+    { label: 'Payment', value: paymentText(leave) },
     { label: 'Days', value: leave.days + (leave.days === 1 ? ' day' : ' days') },
     { label: 'First day', value: formatDate(leave.startDate) },
     { label: 'Last day', value: formatDate(leave.endDate) },
     { label: 'Reason', value: leave.reason, wide: true },
     { label: 'Submitted', value: formatDateTime(leave.createdAt) },
   ]
+  if (leave.excessReview) {
+    detailItems.push({ label: 'Medical certificate', value: leave.excessReview.medicalCertificate === 'received' ? 'Received' : 'Not applicable' })
+  }
   if (leave.cancelledAt) {
     detailItems.push({ label: 'Cancelled', value: formatDateTime(leave.cancelledAt) })
   }
@@ -268,12 +384,21 @@ function Details({ leave, canReview, canCancel, onClose }) {
 
   return (
     <>
-      <DialogHeader>
-        <DialogTitle>{leave.leaveTypeName}</DialogTitle>
-        <DialogDescription>
-          {fullName(leave.employee)} · #{leave.employee ? leave.employee.employeeCode : ''}
-        </DialogDescription>
-      </DialogHeader>
+      {inDialog ? (
+        <DialogHeader>
+          <DialogTitle>{leave.leaveTypeName}</DialogTitle>
+          <DialogDescription>
+            {fullName(leave.employee)} · #{leave.employee ? leave.employee.employeeCode : ''}
+          </DialogDescription>
+        </DialogHeader>
+      ) : (
+        <div className="border-b px-5 py-4">
+          <h2 className="text-lg font-semibold">{fullName(leave.employee)}</h2>
+          <p className="text-[13px] text-muted-foreground">
+            {leave.leaveTypeName} · #{leave.employee ? leave.employee.employeeCode : ''}
+          </p>
+        </div>
+      )}
       <DialogBody className="flex flex-col gap-5">
         {actionError ? <Alert variant="danger">{actionError}</Alert> : null}
         <DetailList items={detailItems} />
@@ -282,14 +407,22 @@ function Details({ leave, canReview, canCancel, onClose }) {
         {balanceLine ? <p className="text-[13px] text-muted-foreground">{balanceLine}</p> : null}
         {balanceMissing ? <p className="text-[13px] text-muted-foreground">Balance not shown: this leave type is inactive or no longer exists.</p> : null}
         {approveProblem ? <Alert variant="danger">{approveProblem}</Alert> : null}
+        {leave.isExcess && pending && !showReview ? <Alert variant="warning">This sick leave is above the balance. HR or the Super Admin reviews it.</Alert> : null}
+        {showReview && leave.isExcess ? <ExcessFields leave={leave} excess={excess} onChange={setExcess} balances={balances.data ? balances.data.balances : []} /> : null}
         {showReview ? (
-          <FormField id="review-note" label="Note to the employee" error={noteError} hint="Required when rejecting">
+          <FormField id="review-note" label="Note to the employee" error={noteError} hint={leave.isExcess ? 'Required: the reason for the decision' : 'Required when rejecting'}>
             <Textarea
               id="review-note"
               rows={2}
               maxLength={300}
               value={note}
-              onChange={(event) => setNote(event.target.value)}
+              onChange={(event) => {
+                setNote(event.target.value)
+                // Long enough now: the "write a reason" message is no longer true.
+                if (event.target.value.trim().length >= 3) {
+                  setNoteError(null)
+                }
+              }}
               aria-invalid={noteError ? true : undefined}
               aria-describedby={noteError ? 'review-note-error' : 'review-note-hint'}
             />
@@ -298,9 +431,11 @@ function Details({ leave, canReview, canCancel, onClose }) {
         {isConfirmingCancel ? <Alert variant="warning">Cancel this request? This cannot be undone, but you can submit a new request.</Alert> : null}
       </DialogBody>
       <DialogFooter>
-        <Button variant="outline" onClick={onClose} disabled={busy}>
-          Close
-        </Button>
+        {inDialog ? (
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            Close
+          </Button>
+        ) : null}
         {showCancelButton ? (
           <Button variant="destructive-outline" onClick={() => setConfirmCancel(true)}>
             Cancel request
@@ -334,7 +469,7 @@ export function LeaveDetailsDialog({ leave, canReview, canCancel, onOpenChange }
   return (
     <Dialog open={Boolean(leave)} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
-        {leave ? <Details key={leave.id} leave={leave} canReview={canReview} canCancel={canCancel} onClose={() => onOpenChange(false)} /> : null}
+        {leave ? <LeaveDetails key={leave.id} leave={leave} canReview={canReview} canCancel={canCancel} onClose={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>
   )

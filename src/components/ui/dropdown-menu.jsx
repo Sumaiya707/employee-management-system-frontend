@@ -21,7 +21,7 @@ export function DropdownMenuContent({ className, sideOffset = 6, align = 'end', 
 }
 
 const itemClasses =
-  'relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
+  'relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[highlighted]:bg-muted dark:data-[highlighted]:bg-accent-soft dark:data-[highlighted]:text-accent-soft-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground'
 
 export function DropdownMenuItem({ className, destructive = false, ...props }) {
   return <MenuPrimitive.Item className={cn(itemClasses, destructive && 'text-danger [&_svg]:text-danger', className)} {...props} />

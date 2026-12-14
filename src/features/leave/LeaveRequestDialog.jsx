@@ -33,6 +33,9 @@ const schema = z
   })
   .refine((data) => (countDays(data.startDate, data.endDate) || 0) <= 60, { path: ['endDate'], message: 'A request can cover at most 60 days' })
 
+// The code of Sick Leave: the only leave type that may be sent above the balance (HR reviews it).
+const SICK_LEAVE_CODE = 'sick_leave'
+
 function RequestForm({ onDone, onCancel }) {
   const [submitLeave] = useSubmitLeaveMutation()
   const [addLeaveDocument] = useAddLeaveDocumentMutation()
@@ -45,6 +48,8 @@ function RequestForm({ onDone, onCancel }) {
   const leaveTypes = useListActiveLeaveTypesQuery()
   const calendar = useGetWorkCalendarQuery()
   const [formError, setFormError] = useState(null)
+  // Sick leave above the balance: the employee ticked "send it to HR for review".
+  const [sendForReview, setSendForReview] = useState(false)
   const {
     register,
     handleSubmit,
@@ -140,7 +145,9 @@ function RequestForm({ onDone, onCancel }) {
   //   1. a "per year" leave type cannot cross from one year into the next
   //   2. the request cannot need more days than are still available
   //      (pending requests already reserve their days)
+  //      Exception: sick leave may be sent to HR for review (isSickExcess).
   let balanceProblem = null
+  let isSickExcess = false
   if (chosenType && chosenType.allowanceRule === 'per_year' && crossesYears) {
     balanceProblem = chosenType.name + ' is counted per calendar year. Please send one request ending on 31 December and another starting on 1 January.'
   } else if (chosenBalance && chosenBalance.remainingDays !== null && requestedDays !== null) {
@@ -150,9 +157,15 @@ function RequestForm({ onDone, onCancel }) {
       if (availableDays < 0) {
         availableDays = 0
       }
+      isSickExcess = chosenType.code === SICK_LEAVE_CODE
       balanceProblem =
         'This request needs ' + requestedDays + ' working day(s), but only ' + availableDays + ' ' + chosenType.name + ' day(s) are available, so it cannot be submitted.'
     }
+  }
+
+  // With the tick, sick leave above the balance can be sent.
+  if (isSickExcess && sendForReview) {
+    balanceProblem = null
   }
 
   // Adds the files chosen in the file picker to the list (checked first).
@@ -190,7 +203,7 @@ function RequestForm({ onDone, onCancel }) {
     setFormError(null)
     let leave
     try {
-      leave = await submitLeave({ ...values, reason: values.reason.trim() }).unwrap()
+      leave = await submitLeave({ ...values, reason: values.reason.trim(), isExcess: isSickExcess && sendForReview }).unwrap()
     } catch (error) {
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['leaveType', 'startDate', 'endDate', 'reason'])
@@ -225,12 +238,12 @@ function RequestForm({ onDone, onCancel }) {
   const canSubmit = calendarReady && !noLeaveTypes && balanceProblem === null
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogHeader>
         <DialogTitle>Request leave</DialogTitle>
         <DialogDescription>Your request is sent to HR for a decision.</DialogDescription>
       </DialogHeader>
-      <DialogBody className="flex flex-col gap-4">
+      <DialogBody className="flex min-h-0 flex-1 flex-col gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
         {calendar.data && !calendar.data.configured ? (
           <Alert variant="warning">Leave requests are not open yet: the work calendar has not been set up. Please contact your administrator.</Alert>
@@ -270,6 +283,18 @@ function RequestForm({ onDone, onCancel }) {
           {totalText}
         </p>
         {balanceProblem ? <Alert variant="danger">{balanceProblem}</Alert> : null}
+        {isSickExcess ? (
+          <label className="flex items-start gap-2.5 rounded-md border p-3 text-sm">
+            <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-accent" checked={sendForReview} onChange={(event) => setSendForReview(event.target.checked)} />
+            <span>
+              Send it to HR for review anyway
+              <span className="block text-xs text-muted-foreground">
+                HR may use another paid leave if you agree, approve the extra days as unpaid leave, or reject the request. Attach a medical certificate if you
+                have one.
+              </span>
+            </span>
+          </label>
+        ) : null}
         <FormField id="reason" label="Reason" error={errors.reason && errors.reason.message} required>
           <Textarea rows={3} maxLength={500} {...fieldA11y('reason', errors.reason)} {...register('reason')} />
         </FormField>

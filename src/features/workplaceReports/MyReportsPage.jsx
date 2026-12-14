@@ -1,7 +1,8 @@
-// My Reports page (Employee role only): the employee's own workplace reports.
+// My Reports page (Employee and Department Head roles only): the user's own workplace reports.
 // From here the employee submits a new report or opens one to see its details.
-// The backend only ever returns the logged-in employee's own reports.
-import { EyeOffIcon, PlusIcon, UserRoundIcon } from 'lucide-react'
+// The backend only ever returns the logged-in user's own reports (a Department
+// Head never sees their team's reports).
+import { ChevronRightIcon, EyeOffIcon, PlusIcon, UserRoundIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
@@ -48,7 +49,7 @@ export default function MyReportsPage() {
     <>
       <PageHeader
         title="My Reports"
-        description="Report a workplace concern or incident directly to HR, and follow your reports here."
+        description="Tell HR about a workplace concern, with your name or anonymously, and follow what happens next."
         actions={
           <Button onClick={() => setFormOpen(true)}>
             <PlusIcon aria-hidden="true" />
@@ -72,15 +73,18 @@ export default function MyReportsPage() {
           <ul className="divide-y">
             {items.map((report) => (
               <li key={report.id}>
-                <Link to={'/my-reports/' + report.id} className="flex flex-col gap-2 px-5 py-4 hover:bg-muted sm:flex-row sm:items-center sm:justify-between">
-                  <span className="flex flex-col gap-1">
-                    <span className="text-sm font-medium text-foreground">{reportTitle(report)}</span>
-                    <span className="flex flex-wrap items-center gap-2">
-                      <ModeBadge mode={report.reportingMode} />
-                      {report.messages.length > 0 ? <span className="text-xs text-muted-foreground">{report.messages.length} message(s)</span> : null}
+                <Link to={'/my-reports/' + report.id} className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5">
+                  <span className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="flex flex-col gap-1">
+                      <span className="text-sm font-medium text-foreground">{reportTitle(report)}</span>
+                      <span className="flex flex-wrap items-center gap-2">
+                        <ModeBadge mode={report.reportingMode} />
+                        {report.messages.length > 0 ? <span className="text-xs text-muted-foreground">{report.messages.length === 1 ? '1 message' : report.messages.length + ' messages'}</span> : null}
+                      </span>
                     </span>
+                    <StatusBadge report={report} />
                   </span>
-                  <StatusBadge report={report} />
+                  <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                 </Link>
               </li>
             ))}

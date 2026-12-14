@@ -182,15 +182,17 @@ function EventForm({ event, onDone, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(save)} noValidate>
+    // flex + min-h-0 keep the form inside the dialog's height, so the body scrolls
+    // and the header and buttons stay visible (the same as LeaveRequestDialog).
+    <form onSubmit={handleSubmit(save)} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogHeader>
         <DialogTitle>{isEdit ? 'Edit event' : 'New event'}</DialogTitle>
         <DialogDescription>Every employee can see company events, also in their My Schedule calendar.</DialogDescription>
       </DialogHeader>
-      <DialogBody className="flex flex-col gap-4">
+      <DialogBody className="flex min-h-0 flex-1 flex-col gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
 
-        {/* Cover image: the preview, or the category's colourful picture when there is none. */}
+        {/* Cover image: the preview, or the category's icon when there is none. */}
         <div className="flex flex-col gap-2">
           <span className="text-sm font-medium">Cover image</span>
           <EventCover category={category} src={previewSrc} className="rounded-lg" />

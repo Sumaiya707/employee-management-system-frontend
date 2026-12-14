@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
 import { applyFieldErrors, normalizeError } from '@/lib/apiError'
-import { formatDate, fullName, toDateTimeInput } from '@/lib/format'
+import { formatDate, formatDateTime, fullName, toDateTimeInput } from '@/lib/format'
 import { fieldA11y } from '@/lib/form'
 import { useCorrectAttendanceMutation } from './attendanceApi'
 
@@ -61,14 +61,14 @@ function CorrectionForm({ record, onDone, onCancel }) {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogHeader>
         <DialogTitle>Correct attendance</DialogTitle>
         <DialogDescription>
           {fullName(record.employee)} · {formatDate(record.workDate)}. Times are in your local time zone; clock-in must stay on this working day.
         </DialogDescription>
       </DialogHeader>
-      <DialogBody className="flex flex-col gap-4">
+      <DialogBody className="flex min-h-0 flex-1 flex-col gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
         <div className="grid gap-4 sm:grid-cols-2">
           <FormField id="clockIn" label="Clock in" error={errors.clockIn && errors.clockIn.message} required>
@@ -81,6 +81,22 @@ function CorrectionForm({ record, onDone, onCancel }) {
         <FormField id="note" label="Reason for the correction" error={errors.note && errors.note.message} required>
           <Textarea rows={3} maxLength={300} placeholder="e.g. Forgot to clock out" {...fieldA11y('note', errors.note)} {...register('note')} />
         </FormField>
+        {/* Every earlier HR change of this record: who, when, why, and the old times. */}
+        {record.corrections && record.corrections.length > 0 ? (
+          <div className="flex flex-col gap-2 border-t pt-3">
+            <p className="text-sm font-medium">Earlier changes</p>
+            {record.corrections.map((correction) => (
+              <p key={correction.at} className="text-[13px] text-muted-foreground">
+                {correction.kind === 'added' ? 'Added' : 'Corrected'} by {correction.by} · {formatDateTime(correction.at)}: “{correction.note}”
+                {correction.kind === 'corrected' ? (
+                  <span className="block text-xs">
+                    Before: in {formatDateTime(correction.oldClockIn)}, out {formatDateTime(correction.oldClockOut)}
+                  </span>
+                ) : null}
+              </p>
+            ))}
+          </div>
+        ) : null}
       </DialogBody>
       <DialogFooter>
         <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>

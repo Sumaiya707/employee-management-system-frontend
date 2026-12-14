@@ -7,7 +7,7 @@ export const DialogTrigger = DialogPrimitive.Trigger
 export const DialogClose = DialogPrimitive.Close
 
 function DialogOverlay({ className, ...props }) {
-  return <DialogPrimitive.Overlay className={cn('fixed inset-0 z-50 bg-black/45', className)} {...props} />
+  return <DialogPrimitive.Overlay className={cn('fixed inset-0 z-50 bg-black/45 dark:bg-black/60', className)} {...props} />
 }
 
 export function DialogContent({ className, children, showClose = true, ...props }) {

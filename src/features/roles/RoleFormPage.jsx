@@ -33,7 +33,9 @@ const schema = z.object({
     .trim()
     .regex(/^[a-z][a-z0-9_]{1,29}$/, 'Key: 2-30 lowercase letters, numbers and _, starting with a letter'),
   description: z.string().trim().max(200, 'Description must be at most 200 characters'),
-  dataScope: z.enum(['all', 'self']),
+  // "department" exists only on the Department Head system role; it is shown
+  // read-only and never sent (the backend accepts only "all" or "self" here).
+  dataScope: z.enum(['all', 'self', 'department']),
   permissionKeys: z.array(z.string()),
 })
 
@@ -45,6 +47,7 @@ const MODULE_LABELS = {
   designations: 'Designations',
   employees: 'Employees',
   leave: 'Leave',
+  payroll: 'Payroll & salaries',
   profile: 'My profile',
   reports: 'Reports',
   roles: 'Roles & permissions',
@@ -68,14 +71,14 @@ function groupCountText(group, selected, isSuperAdminRole) {
 function PermissionPicker({ catalogue, register, readOnly, isSuperAdminRole, selected }) {
   // Newspaper-style columns: each box is only as tall as its own list.
   return (
-    <div className="gap-4 md:columns-2 xl:columns-3">
+    <div className="gap-8 md:columns-2 xl:columns-3">
       {catalogue.modules.map((group) => (
-        <fieldset key={group.module} className="mb-4 w-full break-inside-avoid rounded-md border p-4">
-          <legend className="px-1 text-[13px] font-semibold">
+        <fieldset key={group.module} className="mb-6 w-full break-inside-avoid border-t pt-3">
+          <legend className="float-left mb-2 w-full text-sm font-semibold">
             {MODULE_LABELS[group.module] || group.module}
             <span className="ml-1.5 font-normal text-muted-foreground tabular-nums">{groupCountText(group, selected, isSuperAdminRole)}</span>
           </legend>
-          <ul className="mt-1 flex flex-col gap-2.5">
+          <ul className="clear-both flex flex-col gap-3">
             {group.permissions.map((permission) => {
               const locked = permission.superAdminOnly
 
@@ -114,8 +117,8 @@ function PermissionPicker({ catalogue, register, readOnly, isSuperAdminRole, sel
                 <li key={permission.key} className="flex items-start gap-2.5">
                   {checkbox}
                   <label htmlFor={'perm-' + permission.key} className="text-sm leading-snug">
-                    <code className="text-xs">{permission.key}</code>
-                    <span className="block text-xs text-muted-foreground">{permission.description}</span>
+                    {permission.description}
+                    <code className="block text-xs text-muted-foreground">{permission.key}</code>
                     {locked && !isSuperAdminRole ? (
                       <span className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
                         <LockIcon className="size-3" aria-hidden="true" />
@@ -140,6 +143,8 @@ function RoleForm({ role, catalogue }) {
   const isSuperAdminRole = Boolean(role && role.isSuperAdmin)
   const isSystemRole = Boolean(role && role.isSystem)
   const isOwnRole = Boolean(role && user.role && user.role.id === role.id)
+  // The Department Head role: its scope "department" (Department team) cannot be changed.
+  const isDepartmentScope = Boolean(role && role.dataScope === 'department')
   const readOnly = !can('roles:manage') || isSuperAdminRole || isOwnRole
   const [createRole] = useCreateRoleMutation()
   const [updateRole] = useUpdateRoleMutation()
@@ -181,7 +186,8 @@ function RoleForm({ role, catalogue }) {
         const changes = {}
         if (!role.isSystem && values.name.trim() !== role.name) changes.name = values.name.trim()
         if (values.description.trim() !== (role.description || '')) changes.description = values.description.trim()
-        if (values.dataScope !== role.dataScope) changes.dataScope = values.dataScope
+        // A Department team scope is never sent: it stays as it is.
+        if (!isDepartmentScope && values.dataScope !== role.dataScope) changes.dataScope = values.dataScope
 
         // The permissions changed if the number is different, or if any ticked
         // permission was not in the role before. (The order does not matter.)
@@ -241,12 +247,21 @@ function RoleForm({ role, catalogue }) {
           <FormField id="description" label="Description" error={errors.description && errors.description.message} className="sm:col-span-2">
             <Textarea rows={2} disabled={readOnly} maxLength={200} {...fieldA11y('description', errors.description)} {...register('description')} />
           </FormField>
-          <FormField id="dataScope" label="Data scope" hint="Which records the role's permissions reach">
-            <NativeSelect disabled={readOnly} {...fieldA11y('dataScope', errors.dataScope, 'hint')} {...register('dataScope')}>
-              <option value="self">Own records only</option>
-              <option value="all">Whole organisation</option>
-            </NativeSelect>
-          </FormField>
+          {isDepartmentScope ? (
+            // Shown only, not part of the form, so it can never be changed or sent.
+            <FormField id="dataScope" label="Data scope" hint="Own records plus the team of the department they head. Cannot be changed.">
+              <NativeSelect id="dataScope" aria-describedby="dataScope-hint" disabled defaultValue="department">
+                <option value="department">Department team</option>
+              </NativeSelect>
+            </FormField>
+          ) : (
+            <FormField id="dataScope" label="Data scope" hint="Which records the role's permissions reach">
+              <NativeSelect disabled={readOnly} {...fieldA11y('dataScope', errors.dataScope, 'hint')} {...register('dataScope')}>
+                <option value="self">Own records only</option>
+                <option value="all">Whole organisation</option>
+              </NativeSelect>
+            </FormField>
+          )}
         </CardContent>
       </Card>
 
@@ -261,7 +276,7 @@ function RoleForm({ role, catalogue }) {
           <PermissionPicker catalogue={catalogue} register={register} readOnly={readOnly} isSuperAdminRole={isSuperAdminRole} selected={selected} />
         </CardContent>
         {!readOnly ? (
-          <CardFooter className="justify-end">
+          <CardFooter className="sticky bottom-0 z-10 justify-end rounded-b-lg bg-card">
             <Button asChild variant="outline">
               <Link to="/roles">Cancel</Link>
             </Button>
@@ -306,7 +321,7 @@ export default function RoleFormPage() {
     description = undefined
     if (role.data) {
       title = role.data.name
-      description = role.data.userCount + ' user(s) have this role.'
+      description = role.data.userCount === 1 ? '1 user has this role.' : role.data.userCount + ' users have this role.'
     }
   }
 

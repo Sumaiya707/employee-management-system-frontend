@@ -30,7 +30,7 @@ export function ConversationList({ activeId, onNavigate }) {
   return (
     <div className="flex h-full flex-col">
       <div className="p-3">
-        <Button className="w-full" onClick={startNewChat}>
+        <Button variant="outline" size="sm" className="w-full justify-start" onClick={startNewChat}>
           <MessageSquarePlusIcon aria-hidden="true" />
           New chat
         </Button>
@@ -56,12 +56,12 @@ export function ConversationList({ activeId, onNavigate }) {
                       onClick={onNavigate}
                       aria-current={isActive ? 'page' : undefined}
                       className={cn(
-                        'block rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                        'block rounded-md px-2.5 py-1.5 text-[13px] transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                         isActive ? 'bg-accent-soft text-accent-soft-foreground' : 'text-foreground',
                       )}
                     >
-                      <span className="block truncate font-medium">{conversation.title}</span>
-                      <span className="block text-xs text-muted-foreground">{formatDateTime(conversation.updatedAt)}</span>
+                      <span className={cn('block truncate', isActive ? 'font-medium' : '')}>{conversation.title}</span>
+                      <span className="block text-[11px] text-muted-foreground">{formatDateTime(conversation.updatedAt)}</span>
                     </Link>
                   </li>
                 )

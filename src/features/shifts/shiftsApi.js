@@ -2,8 +2,8 @@
 //   shifts:view   -> list shifts (HR, Super Admin)
 //   shifts:manage -> create, edit, activate/deactivate shifts, and assign / edit /
 //                    delete roster entries (HR, Super Admin)
-//   roster:view   -> list roster entries (HR / Super Admin see everyone,
-//                    an Employee only their own)
+//   roster:view   -> list roster entries (HR / Super Admin see everyone, a Department
+//                    Head their own and their team's, an Employee only their own)
 // Shifts are never deleted, only deactivated.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
@@ -44,6 +44,33 @@ export const shiftsApi = baseApi.injectEndpoints({
       providesTags: ['Roster'],
     }),
 
+    // Every roster entry that touches one week. The backend answers one day at a
+    // time (?date=, at most 100 per page), so the 7 days are asked one after the
+    // other. dates: ["YYYY-MM-DD", ...]. The answer is a list without repeats.
+    getRosterWeek: build.query({
+      queryFn: async (dates, api, extraOptions, baseQuery) => {
+        const entriesById = {}
+        for (const date of dates) {
+          let page = 1
+          let totalPages = 1
+          while (page <= totalPages) {
+            const result = await baseQuery('/shifts/roster' + toQueryString({ date: date, page: page, limit: 100 }))
+            if (result.error) {
+              return { error: result.error }
+            }
+            const list = listResult(result.data)
+            for (const entry of list.items) {
+              entriesById[entry.id] = entry
+            }
+            totalPages = list.meta.totalPages
+            page = page + 1
+          }
+        }
+        return { data: Object.values(entriesById) }
+      },
+      providesTags: ['Roster'],
+    }),
+
     // POST /api/shifts/roster { employeeId, shiftId, startDate, endDate }
     // The shift list shows how many entries use each shift, so it is refreshed too.
     createRosterEntry: build.mutation({
@@ -73,6 +100,7 @@ export const {
   useUpdateShiftMutation,
   useSetShiftStatusMutation,
   useListRosterQuery,
+  useGetRosterWeekQuery,
   useCreateRosterEntryMutation,
   useUpdateRosterEntryMutation,
   useDeleteRosterEntryMutation,

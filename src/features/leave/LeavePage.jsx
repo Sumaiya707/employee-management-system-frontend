@@ -1,4 +1,4 @@
-import { ChevronRightIcon, PlusIcon } from 'lucide-react'
+import { ChevronRightIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input, NativeSelect } from '@/components/ui/input'
@@ -18,9 +19,11 @@ import { useListActiveLeaveTypesQuery } from '@/features/leaveTypes/leaveTypesAp
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { LEAVE_STATUS_LABELS, formatDate, fullName } from '@/lib/format'
-import { LeaveBalanceTable } from './LeaveBalanceTable'
 import { LeaveDetailsDialog } from './LeaveDetailsDialog'
+import { LeaveInbox } from './LeaveInbox'
 import { LeaveRequestDialog } from './LeaveRequestDialog'
+import { MyLeaveList } from './MyLeaveList'
+import { MyLeaveSummary } from './MyLeaveSummary'
 import { useListLeavesQuery } from './leaveApi'
 
 const DEFAULTS = { status: '', search: '', from: '', to: '', employeeId: '', departmentId: '', leaveType: '', sort: '-createdAt' }
@@ -47,17 +50,12 @@ const STATUS_TABS = [
   { value: 'cancelled', label: LEAVE_STATUS_LABELS.cancelled },
 ]
 
-// The Organisation / Mine tabs for HR and Super Admin.
-const VIEW_TABS = [
-  { value: 'organisation', label: 'Organisation' },
-  { value: 'mine', label: 'Mine' },
-]
-
-// One row of the leave table. Clicking the row or its button opens the details.
-//   showEmployee  show the Employee column (organisation view)
-//   canReview     the user may approve / reject, so pending requests say "Review"
-//   onOpen        opens the details dialog for this request
-function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
+// One row of the leave table (organisation or team view; My Leave uses MyLeaveList).
+// Clicking the row or its button opens the details.
+//   canReview  the user may approve / reject, so pending requests say "Review"
+//   isOwn      a head's own request in the team list: marked "You"
+//   onOpen     opens the details dialog for this request
+function LeaveRow({ leave, canReview, isOwn, onOpen }) {
   let buttonText = 'View'
   if (canReview && leave.status === 'pending') {
     buttonText = 'Review'
@@ -65,15 +63,18 @@ function LeaveRow({ leave, showEmployee, canReview, onOpen }) {
 
   return (
     <TableRow className="cursor-pointer" onClick={onOpen}>
-      {showEmployee ? (
-        <TableCell>
-          <span className="font-medium">{fullName(leave.employee)}</span>
-          <span className="block text-xs text-muted-foreground">#{leave.employee ? leave.employee.employeeCode : ''}</span>
-          {/* Phones and tablets: the leave type goes here, to save a column. */}
-          <span className="block text-xs text-muted-foreground lg:hidden">{leave.leaveTypeName}</span>
-        </TableCell>
-      ) : null}
-      <TableCell className={showEmployee ? 'hidden lg:table-cell' : undefined}>{leave.leaveTypeName}</TableCell>
+      <TableCell>
+        <span className="font-medium">{fullName(leave.employee)}</span>
+        {isOwn ? (
+          <Badge variant="outline" className="ml-2">
+            You
+          </Badge>
+        ) : null}
+        <span className="block text-xs text-muted-foreground">#{leave.employee ? leave.employee.employeeCode : ''}</span>
+        {/* Phones and tablets: the leave type goes here, to save a column. */}
+        <span className="block text-xs text-muted-foreground lg:hidden">{leave.leaveTypeName}</span>
+      </TableCell>
+      <TableCell className="hidden lg:table-cell">{leave.leaveTypeName}</TableCell>
       {/* Phones and tablets: the end date goes on a second line. */}
       <TableCell>
         {formatDate(leave.startDate)}
@@ -136,25 +137,62 @@ function AllBalancesExport() {
   )
 }
 
-export default function LeavePage() {
+// personal = true: the page shows only the logged-in person's own leave
+// (/my-leave, used by Department Heads).
+export default function LeavePage({ personal = false }) {
   const { can, scope } = useSession()
   const own = useOwnEmployee()
-  const { params, setParam, clear, searchParams, setSearchParams } = useListParams(DEFAULTS)
+  const { params, searchParams, setSearchParams } = useListParams(DEFAULTS)
   const [selectedId, setSelectedId] = useState(null)
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
-  // HR / Super Admin with their own employee record can switch between
-  // "organisation" (everyone's requests) and "mine" (only their own requests).
-  // This only changes what the list shows; reviewing works exactly as before.
-  const [view, setView] = useState('organisation')
+  // "More filters" starts open when one of them is in use.
+  const [showMore, setShowMore] = useState(Boolean(params.from || params.to || params.departmentId || params.leaveType))
 
-  const organisation = scope === 'all'
+  // Who sees more than their own requests?
+  //   organisation - HR / Super Admin (scope "all"): everyone's requests
+  //   team         - Department Head (scope "department"): their own requests and
+  //                  their current team's (the backend decides who is in the team)
+  // On /my-leave both are false: only the own requests.
+  const organisation = scope === 'all' && !personal
+  const team = scope === 'department' && !personal
+  const seesOthers = organisation || team
   const canRequest = can('leave:request') && Boolean(own.employee)
   const requestOpen = canRequest && searchParams.get('new') === '1'
   const ownEmployeeId = own.employee ? own.employee.id : null
 
-  // Search, Employee and Department are only for HR / Super Admin on the Organisation tab.
-  const showEmployeeFilter = organisation && view === 'organisation'
+  // The views, kept in the address bar (?view=history):
+  //   "inbox"   - HR, Super Admin and Department Heads: the requests to decide
+  //   "history" - every request (Employees: their own)
+  //   "mine"    - only the own requests: the personal page, or HR / Super Admin
+  //               with their own employee record
+  const canApprove = can('leave:approve')
+  const hasInbox = seesOthers && canApprove
+  const viewInAddress = searchParams.get('view')
+  // A link with other filters (e.g. one employee) opens the history.
+  const hasFilters = Boolean(params.search || params.from || params.to || params.employeeId || params.departmentId || params.leaveType)
+  const isOnlyPending = !hasFilters && (params.status === '' || params.status === 'pending')
+  let view = 'history'
+  if (personal) {
+    view = 'mine'
+  } else if (organisation && viewInAddress === 'mine' && ownEmployeeId) {
+    view = 'mine'
+  } else if (hasInbox && (viewInAddress === 'inbox' || (viewInAddress === null && isOnlyPending))) {
+    view = 'inbox'
+  }
+
+  const viewTabs = []
+  if (hasInbox) {
+    viewTabs.push({ value: 'inbox', label: 'To decide' })
+  }
+  viewTabs.push({ value: 'history', label: 'All requests' })
+  if (organisation && ownEmployeeId) {
+    viewTabs.push({ value: 'mine', label: 'My leave' })
+  }
+
+  // Search and Employee: HR / Super Admin and Department Heads, on All requests.
+  // Department: only HR / Super Admin.
+  const showEmployeeFilter = seesOthers && view === 'history'
 
   // Which employee's requests to show: the chosen one (Organisation tab),
   // or always the own record on "Mine".
@@ -170,18 +208,28 @@ export default function LeavePage() {
   let departmentIdFilter = ''
   if (showEmployeeFilter) {
     searchFilter = params.search
+  }
+  if (showEmployeeFilter && organisation) {
     departmentIdFilter = params.departmentId
   }
   // The filters sent to the list and to the export.
   const peopleFilters = { employeeId: employeeIdFilter, search: searchFilter, departmentId: departmentIdFilter }
 
   // Sending from > to would be refused by the backend; show it here instead.
+  // "Mine" must never show other people's requests, so it waits for the own id.
+  const waitsForOwnId = personal && ownEmployeeId === null
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const leaves = useListLeavesQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid })
+  const leaves = useListLeavesQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId || view === 'inbox' })
 
-  // Choices for the Employee filter: "All employees", then every employee (up to 100).
-  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
-  const employeeOptions = [{ value: '', label: 'All employees' }]
+  // Choices for the Employee filter: "All employees" (or "Whole team"), then every
+  // employee or team member (up to 100). The backend answers a Department Head
+  // with their team only.
+  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !seesOthers })
+  let allEmployeesLabel = 'All employees'
+  if (team) {
+    allEmployeesLabel = 'Whole team'
+  }
+  const employeeOptions = [{ value: '', label: allEmployeesLabel }]
   if (employees.data) {
     for (const employee of employees.data.items) {
       employeeOptions.push({ value: employee.id, label: '#' + employee.employeeCode + ' ' + fullName(employee) })
@@ -190,7 +238,7 @@ export default function LeavePage() {
 
   // Choices for the Department filter: "All departments", then every department.
   const canViewDepartments = can('departments:view')
-  const showDepartmentFilter = showEmployeeFilter && canViewDepartments
+  const showDepartmentFilter = showEmployeeFilter && organisation && canViewDepartments
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !canViewDepartments })
   const departmentOptions = [{ value: '', label: 'All departments' }]
   if (departments.data) {
@@ -209,8 +257,30 @@ export default function LeavePage() {
     }
   }
 
+  // Sets one filter and stays on this view (without "view" in the address, removing
+  // the last filter would open the first view again).
+  function setFilter(key, value) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set('view', view)
+        if (value === '' || value === DEFAULTS[key]) {
+          next.delete(key)
+        } else {
+          next.set(key, value)
+        }
+        // Any filter change starts again at page 1.
+        if (key !== 'page') {
+          next.delete('page')
+        }
+        return next
+      },
+      { replace: true },
+    )
+  }
+
   function clearFilters() {
-    clear(['status', 'search', 'from', 'to', 'employeeId', 'departmentId', 'leaveType'])
+    setSearchParams({ view: view }, { replace: true })
     setSearchResetCount((count) => count + 1)
   }
 
@@ -227,16 +297,46 @@ export default function LeavePage() {
     emptyText = 'Try other filters or clear them.'
   } else if (params.status) {
     emptyTitle = 'No ' + LEAVE_STATUS_LABELS[params.status].toLowerCase() + ' requests'
+  } else if (team) {
+    emptyText = 'Requests from your team appear here.'
   } else if (canRequest) {
     emptyText = 'Requests you submit will appear here.'
   }
 
-  // "My leave balance" is shown to employees (the table itself shows a short note
-  // when no employee record is linked). On the organisation view of HR and
-  // Super Admin it is shown only when their account has its own employee record.
-  let showOwnBalance = true
-  if (organisation && !ownEmployeeId) {
-    showOwnBalance = false
+  // My Leave: only the own requests, with the own balance above them. Employees
+  // always see this; HR and Super Admin on their "My leave" tab; Department Heads
+  // on /my-leave (never on the team's page).
+  const isMyLeave = !seesOthers || view === 'mine'
+
+  // Approve / reject (leave:approve):
+  //   - HR / Super Admin: any request except their own.
+  //   - Department Head: only a team member's request, never their own (rule L1).
+  //     The backend checks again that the request belongs to their current team,
+  //     and that nobody decided it yet (the first decision counts).
+  function canReviewRow(leave) {
+    let isOwn = false
+    if (ownEmployeeId && leave.employee && leave.employee.id === ownEmployeeId) {
+      isOwn = true
+    }
+    if (seesOthers && canApprove && !isOwn) {
+      return true
+    }
+    return false
+  }
+
+  // The text under the page title.
+  let pageDescription = 'Request leave and follow your requests.'
+  if (organisation && view !== 'mine') {
+    pageDescription = 'Review and track leave requests across the organisation.'
+  } else if (team) {
+    pageDescription = "Decide your team's leave requests. Your own leave is under My Leave."
+  }
+
+  let pageHeading = 'My Leave'
+  if (organisation && view !== 'mine') {
+    pageHeading = 'Leave Requests'
+  } else if (team) {
+    pageHeading = 'Team Leave'
   }
 
   function setRequestOpen(open) {
@@ -267,10 +367,10 @@ export default function LeavePage() {
   return (
     <>
       <PageHeader
-        title={organisation ? 'Leave Requests' : 'My Leave'}
-        description={organisation ? 'Review and track leave requests across the organisation.' : 'Request leave and follow your requests.'}
+        title={pageHeading}
+        description={pageDescription}
         actions={
-          canRequest ? (
+          canRequest && !team ? (
             <Button onClick={() => setRequestOpen(true)}>
               <PlusIcon aria-hidden="true" />
               Request leave
@@ -278,131 +378,147 @@ export default function LeavePage() {
           ) : null
         }
       />
-      {/* Employees (My Leave): own balance first, then the requests. */}
-      {showOwnBalance && !organisation ? (
-        <div className="mb-6">
-          <LeaveBalanceTable showExport />
-        </div>
+      {/* To decide / All requests / My leave. */}
+      {seesOthers && viewTabs.length > 1 ? (
+        <SegmentedTabs label="Leave view" options={viewTabs} value={view} onChange={(value) => setSearchParams({ view: value }, { replace: true })} className="mb-4" />
       ) : null}
-      {/* Organisation / Mine (only for HR and Super Admin who have their own employee record). */}
-      {organisation && ownEmployeeId ? (
-        <SegmentedTabs label="Leave view" options={VIEW_TABS} value={view} onChange={setView} className="mb-4" />
-      ) : null}
-      <Card>
-        <ListToolbar onClear={clearFilters} showClear={filtered}>
-          <SegmentedTabs label="Filter by status" size="sm" className="col-span-2" options={STATUS_TABS} value={params.status} onChange={(value) => setParam('status', value)} />
-          {showEmployeeFilter ? (
-            <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setParam('search', value)} placeholder="Search name or ID" label="Search employees" />
+      {/* My leave: a short summary first, then the requests. */}
+      {isMyLeave ? <MyLeaveSummary employeeId={ownEmployeeId} /> : null}
+      {view === 'inbox' ? <LeaveInbox ownEmployeeId={ownEmployeeId} /> : null}
+      {view !== 'inbox' ? (
+        <Card>
+          {isMyLeave ? (
+            <CardHeader>
+              <CardTitle>My Leave Requests</CardTitle>
+            </CardHeader>
           ) : null}
-          {/* Requests with at least one day between From and To. */}
-          <DateFilter id="leave-from" label="From" value={params.from} onChange={(value) => setParam('from', value)} />
-          <DateFilter id="leave-to" label="To" value={params.to} onChange={(value) => setParam('to', value)} />
-          {showEmployeeFilter ? (
+          <ListToolbar onClear={clearFilters} showClear={filtered}>
+            <SegmentedTabs label="Filter by status" size="sm" className="col-span-2" options={STATUS_TABS} value={params.status} onChange={(value) => setFilter('status', value)} />
+            {showEmployeeFilter ? (
+              <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setFilter('search', value)} placeholder="Search name or ID" label="Search employees" />
+            ) : null}
+            <Button variant="ghost" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
+              <SlidersHorizontalIcon aria-hidden="true" />
+              {showMore ? 'Fewer filters' : 'More filters'}
+            </Button>
+            {/* Requests with at least one day between From and To. */}
+            {showMore ? (
+              <>
+                <DateFilter id="leave-from" label="From" value={params.from} onChange={(value) => setFilter('from', value)} />
+                <DateFilter id="leave-to" label="To" value={params.to} onChange={(value) => setFilter('to', value)} />
+              </>
+            ) : null}
+            {showEmployeeFilter ? (
+              <FilterSelect
+                id="leave-employee"
+                label="Employee"
+                value={params.employeeId}
+                onChange={(value) => setFilter('employeeId', value)}
+                options={employeeOptions}
+                className="col-span-2"
+              />
+            ) : null}
+            {showDepartmentFilter && showMore ? (
+              <FilterSelect
+                id="leave-department"
+                label="Department"
+                value={params.departmentId}
+                onChange={(value) => setFilter('departmentId', value)}
+                options={departmentOptions}
+              />
+            ) : null}
+            {canListLeaveTypes && showMore ? (
+              <FilterSelect
+                id="leave-type"
+                label="Leave type"
+                value={params.leaveType}
+                onChange={(value) => setFilter('leaveType', value)}
+                options={leaveTypeOptions}
+                // Phones: next to Department, or a whole row when Department is hidden.
+                className={showDepartmentFilter ? undefined : 'col-span-2'}
+              />
+            ) : null}
             <FilterSelect
-              id="leave-employee"
-              label="Employee"
-              value={params.employeeId}
-              onChange={(value) => setParam('employeeId', value)}
-              options={employeeOptions}
-              className="col-span-2"
+              id="leave-sort"
+              label="Sort order"
+              value={params.sort}
+              onChange={(value) => setFilter('sort', value)}
+              options={[
+                { value: '-createdAt', label: 'Newest submitted' },
+                { value: 'createdAt', label: 'Oldest submitted' },
+                { value: 'startDate', label: 'Start date (soonest)' },
+                { value: '-startDate', label: 'Start date (latest)' },
+              ]}
+              className="col-span-2 sm:ml-auto"
             />
-          ) : null}
-          {showDepartmentFilter ? (
-            <FilterSelect
-              id="leave-department"
-              label="Department"
-              value={params.departmentId}
-              onChange={(value) => setParam('departmentId', value)}
-              options={departmentOptions}
-            />
-          ) : null}
-          {canListLeaveTypes ? (
-            <FilterSelect
-              id="leave-type"
-              label="Leave type"
-              value={params.leaveType}
-              onChange={(value) => setParam('leaveType', value)}
-              options={leaveTypeOptions}
-              // Phones: next to Department, or a whole row when Department is hidden.
-              className={showDepartmentFilter ? undefined : 'col-span-2'}
-            />
-          ) : null}
-          <FilterSelect
-            id="leave-sort"
-            label="Sort order"
-            value={params.sort}
-            onChange={(value) => setParam('sort', value)}
-            options={[
-              { value: '-createdAt', label: 'Newest submitted' },
-              { value: 'createdAt', label: 'Oldest submitted' },
-              { value: 'startDate', label: 'Start date (soonest)' },
-              { value: '-startDate', label: 'Start date (latest)' },
-            ]}
-            className="col-span-2 sm:ml-auto"
-          />
-          {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own requests). */}
-          <ExportButtons path="/leaves/export" params={{ ...params, ...peopleFilters }} fileName="leave-requests-report" disabled={rangeInvalid} />
-        </ListToolbar>
+            {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own
+                requests, and a Department Head to their own and their team's). */}
+            <ExportButtons path="/leaves/export" params={{ ...params, ...peopleFilters }} fileName="leave-requests-report" disabled={rangeInvalid || waitsForOwnId} />
+          </ListToolbar>
 
-        {rangeInvalid ? <EmptyState filtered title="Check the dates" text="The From date must be on or before the To date." /> : null}
-        {!rangeInvalid && leaves.isLoading ? <LoadingRows /> : null}
-        {!rangeInvalid && leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} /> : null}
-        {!rangeInvalid && leaves.data && leaves.data.items.length === 0 ? (
-          <EmptyState
-            filtered={filtered}
-            title={emptyTitle}
-            text={emptyText}
-            action={
-              !filtered && canRequest ? (
-                <Button size="sm" onClick={() => setRequestOpen(true)}>
-                  Request leave
-                </Button>
-              ) : null
-            }
-          />
-        ) : null}
-        {!rangeInvalid && leaves.data && leaves.data.items.length > 0 ? (
-          <div aria-busy={leaves.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  {organisation ? <TableHead>Employee</TableHead> : null}
-                  {/* With the Employee column, Type is hidden below 1024px (shown under the name). */}
-                  <TableHead className={organisation ? 'hidden lg:table-cell' : undefined}>Type</TableHead>
-                  <TableHead>Period</TableHead>
-                  {/* Below 1024px Days, Status and Submitted show under Period. */}
-                  <TableHead className="hidden lg:table-cell">Days</TableHead>
-                  <TableHead className="hidden lg:table-cell">Status</TableHead>
-                  <TableHead className="hidden lg:table-cell">Submitted</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Details</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody className={leaves.isFetching ? 'opacity-60' : undefined}>
-                {leaves.data.items.map((leave) => (
-                  <LeaveRow
-                    key={leave.id}
-                    leave={leave}
-                    showEmployee={organisation}
-                    canReview={organisation && can('leave:approve')}
-                    onOpen={() => setSelectedId(leave.id)}
-                  />
-                ))}
-              </TableBody>
-            </Table>
-            <Pagination meta={leaves.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={leaves.isFetching} />
-          </div>
-        ) : null}
-      </Card>
-
-      {/* HR and Super Admin: the requests come first, then own balance and the report. */}
-      {showOwnBalance && organisation ? (
-        <div className="mt-6">
-          <LeaveBalanceTable showExport />
-        </div>
+          {rangeInvalid ? <EmptyState filtered title="Check the dates" text="The From date must be on or before the To date." /> : null}
+          {waitsForOwnId && !own.known ? <LoadingRows /> : null}
+          {waitsForOwnId && own.known ? <EmptyState title="No employee record" text="Your account has no employee record, so it has no leave." /> : null}
+          {!rangeInvalid && leaves.isLoading ? <LoadingRows /> : null}
+          {!rangeInvalid && leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} /> : null}
+          {!rangeInvalid && leaves.data && leaves.data.items.length === 0 ? (
+            <EmptyState
+              filtered={filtered}
+              title={emptyTitle}
+              text={emptyText}
+              action={
+                !filtered && canRequest && !team ? (
+                  <Button size="sm" onClick={() => setRequestOpen(true)}>
+                    Request leave
+                  </Button>
+                ) : null
+              }
+            />
+          ) : null}
+          {!rangeInvalid && leaves.data && leaves.data.items.length > 0 ? (
+            <div aria-busy={leaves.isFetching}>
+              {isMyLeave ? (
+                <div className={leaves.isFetching ? 'opacity-60' : undefined}>
+                  <MyLeaveList leaves={leaves.data.items} onOpen={setSelectedId} />
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Employee</TableHead>
+                      {/* Type is hidden below 1024px (shown under the name). */}
+                      <TableHead className="hidden lg:table-cell">Type</TableHead>
+                      <TableHead>Period</TableHead>
+                      {/* Below 1024px Days, Status and Submitted show under Period. */}
+                      <TableHead className="hidden lg:table-cell">Days</TableHead>
+                      <TableHead className="hidden lg:table-cell">Status</TableHead>
+                      <TableHead className="hidden lg:table-cell">Submitted</TableHead>
+                      <TableHead>
+                        <span className="sr-only">Details</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody className={leaves.isFetching ? 'opacity-60' : undefined}>
+                    {leaves.data.items.map((leave) => (
+                      <LeaveRow
+                        key={leave.id}
+                        leave={leave}
+                        canReview={canReviewRow(leave)}
+                        isOwn={team && Boolean(leave.employee) && leave.employee.id === ownEmployeeId}
+                        onOpen={() => setSelectedId(leave.id)}
+                      />
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
+              <Pagination meta={leaves.data.meta} onPageChange={(page) => setFilter('page', page)} isFetching={leaves.isFetching} />
+            </div>
+          ) : null}
+        </Card>
       ) : null}
-      {organisation && view === 'organisation' ? (
+
+      {/* The report of everyone's balances: HR / Super Admin only. */}
+      {organisation && view === 'history' ? (
         <div className="mt-6">
           <AllBalancesExport />
         </div>
@@ -410,7 +526,7 @@ export default function LeavePage() {
 
       <LeaveDetailsDialog
         leave={selected}
-        canReview={organisation && can('leave:approve') && !selectedIsOwn}
+        canReview={seesOthers && canApprove && !selectedIsOwn}
         canCancel={can('leave:request') && selectedIsOwn}
         onOpenChange={(open) => !open && setSelectedId(null)}
       />

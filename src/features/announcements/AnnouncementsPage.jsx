@@ -1,24 +1,23 @@
 // Announcements page (GET /api/announcements).
-//   HR and Super Admin (scope "all"): a table of every announcement with its state,
+//   HR and Super Admin (scope "all"): every announcement with its state,
 //     "New announcement", Edit (also publishes a draft) and Delete.
-//   Employees: the live announcements as cards; "Read" shows the full text.
+//   Employees: the live announcements. The title opens the full text.
 import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { Card } from '@/components/ui/card'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
 import { formatDate, fullName } from '@/lib/format'
-import { AnnouncementCards } from './AnnouncementCards'
+import { AnnouncementDialog } from './AnnouncementCards'
 import { AnnouncementFormDialog } from './AnnouncementFormDialog'
 import { useDeleteAnnouncementMutation, useListAnnouncementsQuery } from './announcementsApi'
 
@@ -36,31 +35,81 @@ const STATE_BADGES = {
   expired: { label: 'Expired', variant: 'outline' },
 }
 
-// Employees: the live announcements as cards.
+// The tabs above the list of HR and the Super Admin.
+const STATE_TABS = [
+  { value: '', label: 'All' },
+  { value: 'live', label: 'Live' },
+  { value: 'scheduled', label: 'Scheduled' },
+  { value: 'draft', label: 'Drafts' },
+  { value: 'expired', label: 'Expired' },
+]
+
+// "10 Dec 2026 · Until 16 Dec 2026 · By Nur Akter"
+function dateLine(announcement) {
+  let text = formatDate(announcement.publishDate)
+  if (announcement.expiryDate) {
+    text = text + ' · Until ' + formatDate(announcement.expiryDate)
+  }
+  if (announcement.createdBy) {
+    text = text + ' · By ' + fullName(announcement.createdBy)
+  }
+  return text
+}
+
+// One announcement: date, title and the first lines. The title opens the full text.
+//   badge, actions   only for HR and the Super Admin
+function AnnouncementRow({ announcement, onRead, badge, actions }) {
+  return (
+    <li className="flex flex-wrap items-start gap-x-6 gap-y-2 px-4 py-4 sm:px-5">
+      <div className="min-w-0 flex-1 basis-72">
+        <p className="text-[13px] text-muted-foreground">{dateLine(announcement)}</p>
+        <h2 className="mt-1 flex flex-wrap items-center gap-2 text-[15px] font-semibold">
+          <button type="button" onClick={onRead} className="rounded-sm text-left hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+            {announcement.title}
+          </button>
+          {announcement.isImportant ? <Badge variant="danger">Important</Badge> : null}
+          {badge}
+        </h2>
+        <p className="mt-1 line-clamp-2 max-w-3xl text-sm whitespace-pre-line text-muted-foreground">{announcement.description}</p>
+      </div>
+      <div className="flex gap-1">{actions}</div>
+    </li>
+  )
+}
+
+// Employees: the live announcements.
 function EmployeeView() {
   const { params, setParam } = useListParams({})
   const announcements = useListAnnouncementsQuery({ page: params.page, limit: 10 })
+  // The announcement open in the reading dialog, or null.
+  const [reading, setReading] = useState(null)
 
   return (
     <>
-      <PageHeader title="Announcements" description="Company news, notices and events." />
+      <PageHeader title="Announcements" description="Company news and notices. Open one to read all of it." />
       <Card>
-        <CardContent className="pt-5">
-          {announcements.isLoading ? <LoadingRows /> : null}
-          {announcements.isError ? <ErrorState error={announcements.error} onRetry={announcements.refetch} /> : null}
-          {announcements.data ? <AnnouncementCards announcements={announcements.data.items} /> : null}
-        </CardContent>
+        {announcements.isLoading ? <LoadingRows /> : null}
+        {announcements.isError ? <ErrorState error={announcements.error} onRetry={announcements.refetch} /> : null}
+        {announcements.data && announcements.data.items.length === 0 ? <EmptyState title="No announcements" text="There are no announcements right now." /> : null}
+        {announcements.data ? (
+          <ul className="divide-y">
+            {announcements.data.items.map((announcement) => (
+              <AnnouncementRow key={announcement.id} announcement={announcement} onRead={() => setReading(announcement)} />
+            ))}
+          </ul>
+        ) : null}
         {announcements.data && announcements.data.items.length > 0 ? (
           <Pagination meta={announcements.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={announcements.isFetching} />
         ) : null}
       </Card>
+      <AnnouncementDialog announcement={reading} onOpenChange={() => setReading(null)} />
     </>
   )
 }
 
 // HR and Super Admin: every announcement, with management actions.
 function ManagerView() {
-  const { params, setParam, clear } = useListParams(DEFAULTS)
+  const { params, setParam } = useListParams(DEFAULTS)
   const announcements = useListAnnouncementsQuery({ ...params, limit: 15 })
   const [deleteAnnouncement, deleteState] = useDeleteAnnouncementMutation()
 
@@ -68,6 +117,8 @@ function ManagerView() {
   const [formState, setFormState] = useState({ open: false, announcement: null })
   // The announcement waiting for the delete confirmation, or null.
   const [deleteTarget, setDeleteTarget] = useState(null)
+  // The announcement open in the reading dialog, or null.
+  const [reading, setReading] = useState(null)
 
   async function confirmDelete() {
     try {
@@ -92,21 +143,9 @@ function ManagerView() {
         }
       />
       <Card>
-        <ListToolbar onClear={() => clear(['state'])} showClear={Boolean(params.state)}>
-          <FilterSelect
-            id="announcement-state"
-            label="State"
-            value={params.state}
-            onChange={(value) => setParam('state', value)}
-            options={[
-              { value: '', label: 'All states' },
-              { value: 'draft', label: 'Draft' },
-              { value: 'scheduled', label: 'Scheduled' },
-              { value: 'live', label: 'Live' },
-              { value: 'expired', label: 'Expired' },
-            ]}
-          />
-        </ListToolbar>
+        <div className="border-b p-4">
+          <SegmentedTabs label="Which announcements" options={STATE_TABS} value={params.state} onChange={(value) => setParam('state', value)} />
+        </div>
 
         {announcements.isLoading ? <LoadingRows /> : null}
         {announcements.isError ? <ErrorState error={announcements.error} onRetry={announcements.refetch} /> : null}
@@ -114,67 +153,43 @@ function ManagerView() {
           <EmptyState
             filtered={Boolean(params.state)}
             title={params.state ? 'No matching announcements' : 'No announcements yet'}
-            text={params.state ? 'Try another state or clear the filter.' : 'Create the first announcement for your employees.'}
+            text={params.state ? 'Nothing here right now. Choose All to see every announcement.' : 'Create the first announcement for your employees.'}
           />
         ) : null}
         {announcements.data && announcements.data.items.length > 0 ? (
           <div aria-busy={announcements.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Title</TableHead>
-                  <TableHead>State</TableHead>
-                  {/* Below 1024px the dates and author move under the title. */}
-                  <TableHead className="hidden lg:table-cell">Publish date</TableHead>
-                  <TableHead className="hidden lg:table-cell">Expires</TableHead>
-                  <TableHead className="hidden lg:table-cell">Created by</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody className={announcements.isFetching ? 'opacity-60' : undefined}>
-                {announcements.data.items.map((announcement) => (
-                  <TableRow key={announcement.id}>
-                    <TableCell className="max-w-sm whitespace-normal">
-                      <span className="font-medium">{announcement.title}</span>
-                      {announcement.isImportant ? (
-                        <Badge variant="danger" className="ml-2">
-                          Important
-                        </Badge>
-                      ) : null}
-                      {/* Phones and tablets: publish date, expiry and author. */}
-                      <TableCellNote>
-                        {'Published ' + formatDate(announcement.publishDate) + ' · Expires ' + (announcement.expiryDate ? formatDate(announcement.expiryDate) : 'never') + ' · By ' + fullName(announcement.createdBy)}
-                      </TableCellNote>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={STATE_BADGES[announcement.state].variant} dot>{STATE_BADGES[announcement.state].label}</Badge>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell whitespace-nowrap">{formatDate(announcement.publishDate)}</TableCell>
-                    <TableCell className="hidden lg:table-cell whitespace-nowrap">{announcement.expiryDate ? formatDate(announcement.expiryDate) : 'Never'}</TableCell>
-                    <TableCell className="hidden lg:table-cell">{fullName(announcement.createdBy)}</TableCell>
-                    <TableCell>
-                      <div className="flex justify-end gap-1">
-                        <Button variant="row" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
-                          <PencilIcon aria-hidden="true" />
-                          <span className="sr-only lg:not-sr-only">Edit</span>
-                        </Button>
-                        <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(announcement)}>
-                          <Trash2Icon aria-hidden="true" />
-                          <span className="sr-only lg:not-sr-only">Delete</span>
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ul className={announcements.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+              {announcements.data.items.map((announcement) => (
+                <AnnouncementRow
+                  key={announcement.id}
+                  announcement={announcement}
+                  onRead={() => setReading(announcement)}
+                  badge={
+                    <Badge variant={STATE_BADGES[announcement.state].variant} dot>
+                      {STATE_BADGES[announcement.state].label}
+                    </Badge>
+                  }
+                  actions={
+                    <>
+                      <Button variant="row" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
+                        <PencilIcon aria-hidden="true" />
+                        <span className="sr-only lg:not-sr-only">Edit</span>
+                      </Button>
+                      <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(announcement)}>
+                        <Trash2Icon aria-hidden="true" />
+                        <span className="sr-only lg:not-sr-only">Delete</span>
+                      </Button>
+                    </>
+                  }
+                />
+              ))}
+            </ul>
             <Pagination meta={announcements.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={announcements.isFetching} />
           </div>
         ) : null}
       </Card>
 
+      <AnnouncementDialog announcement={reading} onOpenChange={() => setReading(null)} />
       <AnnouncementFormDialog
         open={formState.open}
         announcement={formState.announcement}

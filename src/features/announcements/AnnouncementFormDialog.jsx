@@ -104,12 +104,18 @@ function AnnouncementForm({ announcement, onDone, onCancel }) {
 
   return (
     // Enter in a text field does the main action: Publish, or Save changes.
-    <form onSubmit={handleSubmit((values) => save(values, isPublished ? null : 'published'))} noValidate>
+    // flex + min-h-0 keep the form inside the dialog's height, so the body scrolls
+    // and the header and buttons stay visible (the same as LeaveRequestDialog).
+    <form
+      onSubmit={handleSubmit((values) => save(values, isPublished ? null : 'published'))}
+      noValidate
+      className="flex min-h-0 flex-1 flex-col"
+    >
       <DialogHeader>
         <DialogTitle>{title}</DialogTitle>
         <DialogDescription>Published announcements are shown to every employee from the publish date until the expiry date.</DialogDescription>
       </DialogHeader>
-      <DialogBody className="flex flex-col gap-4">
+      <DialogBody className="flex min-h-0 flex-1 flex-col gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
         <FormField id="announcement-title" label="Title" error={errors.title && errors.title.message} required>
           <Input autoComplete="off" {...fieldA11y('announcement-title', errors.title)} {...register('title')} />

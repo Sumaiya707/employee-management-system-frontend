@@ -1,6 +1,6 @@
-import { ChevronRightIcon, PlusIcon } from 'lucide-react'
+import { ChevronRightIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
@@ -8,15 +8,17 @@ import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { EmploymentStatusBadge } from '@/components/StatusBadges'
 import { UserAvatar } from '@/components/UserAvatar'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { useListParams } from '@/hooks/useListParams'
 import { STATUS_CHOICE_LABELS, EMPLOYMENT_TYPE_LABELS, designationLabel, formatDate, fullName, labelFor } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useListEmployeesQuery } from './employeesApi'
+import { TeamDirectory } from './TeamDirectory'
 
 const DEFAULTS = { search: '', employmentStatus: '', employmentType: '', departmentId: '', designationId: '', sort: 'employeeCode' }
 
@@ -28,12 +30,88 @@ const SORT_OPTIONS = [
   { value: 'joiningDate', label: 'Sort: Earliest joiners' },
 ]
 
+// The columns of one row on large screens; the headings above the list use them too.
+const ROW_COLUMNS = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)_7rem_1rem] lg:gap-6'
+
+// One employee; the whole row opens their record.
+function EmployeeRow({ employee }) {
+  const account = employee.account
+  let department = 'No department'
+  if (employee.department) {
+    department = employee.department.name
+  } else if (employee.designation && employee.designation.isCompanyLevel) {
+    department = 'Company level'
+  }
+  const designation = employee.designation ? employee.designation.name : 'No designation'
+
+  // Most people have the Employee login role, so only another role is shown.
+  let roleName = ''
+  if (account && account.role && account.role.key !== 'employee') {
+    roleName = account.role.name
+  }
+
+  return (
+    <li>
+      <Link
+        to={'/employees/' + employee.id}
+        className={cn(
+          ROW_COLUMNS,
+          'flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5 lg:grid',
+        )}
+      >
+        <span className="flex min-w-0 flex-1 items-center gap-3">
+          <UserAvatar
+            person={employee}
+            photoPath={'/employees/' + employee.id + '/photo'}
+            photoVersion={account ? account.photoUpdatedAt : null}
+            className="size-9"
+          />
+          <span className="min-w-0">
+            <span className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
+              {fullName(employee)}
+              {roleName ? <Badge variant="outline">{roleName}</Badge> : null}
+            </span>
+            <span className="block truncate text-[13px] text-muted-foreground">{'#' + employee.employeeCode + ' · ' + employee.email}</span>
+            {/* Phones and tablets: the position, under the name. */}
+            <span className="block truncate text-[13px] text-muted-foreground lg:hidden">{designation + ' · ' + department}</span>
+          </span>
+        </span>
+        <span className="hidden min-w-0 text-sm lg:block">
+          <span className="block truncate">{designation}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">{department}</span>
+        </span>
+        <span className="hidden min-w-0 text-sm lg:block">
+          <span className="block">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</span>
+          <span className="block text-[13px] text-muted-foreground">Joined {formatDate(employee.joiningDate)}</span>
+        </span>
+        {/* currentStatus shows "On leave" automatically during approved leave. */}
+        <span className="shrink-0">
+          <EmploymentStatusBadge status={employee.currentStatus} />
+        </span>
+        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      </Link>
+    </li>
+  )
+}
+
+// The /employees page: "My Team" for a Department Head (data scope "department"),
+// otherwise Employee Records (HR and Super Admin).
 export default function EmployeesPage() {
+  const { scope } = useSession()
+  if (scope === 'department') {
+    return <TeamDirectory />
+  }
+  return <EmployeeRecords />
+}
+
+// ---- Employee Records (HR and Super Admin) ----
+function EmployeeRecords() {
   const { can, scope } = useSession()
-  const navigate = useNavigate()
-  const { params, setParam, clear } = useListParams(DEFAULTS)
+  const { params, setParam, clear, setSearchParams } = useListParams(DEFAULTS)
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
+  // The employment type and designation filters are behind "More filters".
+  const [showMore, setShowMore] = useState(params.employmentType !== '' || params.designationId !== '')
   const employees = useListEmployeesQuery({ ...params, limit: 10 })
   // The Department filter is shown only to users who may see departments.
   const canViewDepartments = can('departments:view')
@@ -57,8 +135,29 @@ export default function EmployeesPage() {
   const designationOptions = [{ value: '', label: 'All designations' }]
   if (designations.data) {
     for (const designation of designations.data.items) {
-      designationOptions.push({ value: designation.id, label: designationLabel(designation.department, designation) })
+      // With a department chosen: only the designations of that department.
+      const departmentId = designation.department ? designation.department.id : ''
+      if (params.departmentId === '' || params.departmentId === departmentId) {
+        designationOptions.push({ value: designation.id, label: designationLabel(designation.department, designation) })
+      }
     }
+  }
+
+  // Another department: the chosen designation no longer fits, so it is cleared too.
+  function chooseDepartment(departmentId) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete('page')
+        next.delete('designationId')
+        next.delete('departmentId')
+        if (departmentId !== '') {
+          next.set('departmentId', departmentId)
+        }
+        return next
+      },
+      { replace: true },
+    )
   }
 
   function clearFilters() {
@@ -70,7 +169,7 @@ export default function EmployeesPage() {
     <>
       <PageHeader
         title="Employee Records"
-        description="Employee records and their linked login accounts."
+        description="Find an employee, then open their record."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {/* Employee Directory export: HR and Super Admin only (the backend refuses everyone else). */}
@@ -89,6 +188,9 @@ export default function EmployeesPage() {
       <Card>
         <ListToolbar onClear={clearFilters} showClear={filtered}>
           <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setParam('search', value)} placeholder="Search ID, name or email" label="Search employees" />
+          {canViewDepartments ? (
+            <FilterSelect id="filter-department" label="Department" value={params.departmentId} onChange={chooseDepartment} options={departmentOptions} />
+          ) : null}
           <FilterSelect
             id="filter-employment"
             label="Employment status"
@@ -96,23 +198,20 @@ export default function EmployeesPage() {
             onChange={(value) => setParam('employmentStatus', value)}
             options={[{ value: '', label: 'Any job status' }, ...Object.entries(STATUS_CHOICE_LABELS).map(([value, label]) => ({ value, label }))]}
           />
-          <FilterSelect
-            id="filter-type"
-            label="Employment type"
-            value={params.employmentType}
-            onChange={(value) => setParam('employmentType', value)}
-            options={[{ value: '', label: 'All types' }, ...Object.entries(EMPLOYMENT_TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
-          />
-          {canViewDepartments ? (
+          <Button variant="ghost" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
+            <SlidersHorizontalIcon aria-hidden="true" />
+            {showMore ? 'Fewer filters' : 'More filters'}
+          </Button>
+          {showMore ? (
             <FilterSelect
-              id="filter-department"
-              label="Department"
-              value={params.departmentId}
-              onChange={(value) => setParam('departmentId', value)}
-              options={departmentOptions}
+              id="filter-type"
+              label="Employment type"
+              value={params.employmentType}
+              onChange={(value) => setParam('employmentType', value)}
+              options={[{ value: '', label: 'All types' }, ...Object.entries(EMPLOYMENT_TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
             />
           ) : null}
-          {canViewDesignations ? (
+          {showMore && canViewDesignations ? (
             <FilterSelect
               id="filter-designation"
               label="Designation"
@@ -121,8 +220,7 @@ export default function EmployeesPage() {
               options={designationOptions}
             />
           ) : null}
-          {/* Phones: Sort takes the whole last row. */}
-          <FilterSelect id="sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="col-span-2 sm:ml-auto" />
+          <FilterSelect id="sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="sm:ml-auto" />
         </ListToolbar>
 
         {employees.isLoading ? <LoadingRows /> : null}
@@ -146,73 +244,17 @@ export default function EmployeesPage() {
         ) : null}
         {employees.data && employees.data.items.length > 0 ? (
           <div aria-busy={employees.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  {/* Phones: the ID shows under the name instead. */}
-                  <TableHead className="hidden sm:table-cell">Employee ID</TableHead>
-                  <TableHead>Name</TableHead>
-                  {/* Below 1024px these columns move under the name (TableCellNote). */}
-                  <TableHead className="hidden lg:table-cell">Department</TableHead>
-                  <TableHead className="hidden lg:table-cell">Designation</TableHead>
-                  <TableHead className="hidden lg:table-cell">Role</TableHead>
-                  <TableHead className="hidden lg:table-cell">Type</TableHead>
-                  <TableHead>Job status</TableHead>
-                  <TableHead className="hidden lg:table-cell">Joined</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Open</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody className={employees.isFetching ? 'opacity-60' : undefined}>
-                {employees.data.items.map((employee) => (
-                  <TableRow key={employee.id} className="cursor-pointer" onClick={() => navigate('/employees/' + employee.id)}>
-                    <TableCell className="hidden sm:table-cell font-medium tabular-nums">#{employee.employeeCode}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <UserAvatar
-                          person={employee}
-                          photoPath={'/employees/' + employee.id + '/photo'}
-                          photoVersion={employee.account ? employee.account.photoUpdatedAt : null}
-                        />
-                        <div className="min-w-0">
-                          <Link
-                            to={'/employees/' + employee.id}
-                            onClick={(event) => event.stopPropagation()}
-                            className="font-medium hover:underline focus-visible:underline focus-visible:outline-none"
-                          >
-                            {fullName(employee)}
-                          </Link>
-                          <p className="text-xs text-muted-foreground">{employee.email}</p>
-                          {/* Phones and tablets: department and designation, role, type, joined. */}
-                          <TableCellNote>
-                            <span className="sm:hidden">{'#' + employee.employeeCode + ' · '}</span>
-                            {employee.designation ? designationLabel(employee.department, employee.designation) : employee.department ? employee.department.name : '—'}
-                            {' · ' + (employee.account && employee.account.role ? employee.account.role.name : '—')}
-                            {' · ' + labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}
-                            {' · Joined ' + formatDate(employee.joiningDate)}
-                          </TableCellNote>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-muted-foreground">{employee.department ? employee.department.name : '—'}</TableCell>
-                    {/* The position as "Department — Designation" ("—" for an older record without one). */}
-                    <TableCell className="hidden lg:table-cell">{employee.designation ? designationLabel(employee.department, employee.designation) : '—'}</TableCell>
-                    {/* The login role of the linked account: Employee or HR. */}
-                    <TableCell className="hidden lg:table-cell text-muted-foreground">{employee.account && employee.account.role ? employee.account.role.name : '—'}</TableCell>
-                    <TableCell className="hidden lg:table-cell text-muted-foreground">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</TableCell>
-                    <TableCell>
-                      {/* currentStatus shows "On leave" automatically during approved leave. */}
-                      <EmploymentStatusBadge status={employee.currentStatus} />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-muted-foreground">{formatDate(employee.joiningDate)}</TableCell>
-                    <TableCell className="text-right">
-                      <ChevronRightIcon className="ml-auto size-4 text-muted-foreground" aria-hidden="true" />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <div className={cn(ROW_COLUMNS, 'hidden border-b bg-muted/40 px-5 py-2 text-xs text-muted-foreground lg:grid')} aria-hidden="true">
+              <span>Employee</span>
+              <span>Position</span>
+              <span>Employment</span>
+              <span>Job status</span>
+            </div>
+            <ul className={employees.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+              {employees.data.items.map((employee) => (
+                <EmployeeRow key={employee.id} employee={employee} />
+              ))}
+            </ul>
             <Pagination meta={employees.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={employees.isFetching} />
           </div>
         ) : null}

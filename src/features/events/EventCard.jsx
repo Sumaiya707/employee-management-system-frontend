@@ -61,19 +61,19 @@ export function EventCard({ event, canManage, canRegister, isPast, onEdit, onDel
   const isLong = event.description.length > LONG_DESCRIPTION || event.description.split('\n').length > 3
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="flex flex-col overflow-hidden rounded-lg border bg-card">
       <EventCover category={event.category} src={coverAddress(event)}>
         {/* The date as a small calendar sheet. */}
-        <div className="absolute top-3 left-3 min-w-14 rounded-lg bg-card/95 px-2 py-1 text-center shadow">
-          <div className="text-[10px] font-semibold tracking-wide text-accent uppercase">{MONTH_NAMES[Number(month) - 1].slice(0, 3)}</div>
+        <div className="absolute top-3 left-3 min-w-14 rounded-md border bg-card px-2 py-1 text-center">
+          <div className="text-[10px] font-semibold text-accent">{MONTH_NAMES[Number(month) - 1].slice(0, 3)}</div>
           <div className="text-xl leading-6 font-bold tabular-nums">{Number(day)}</div>
           <div className="text-[10px] text-muted-foreground tabular-nums">{year}</div>
         </div>
-        <span className="absolute top-3 right-3 rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+        <span className="absolute top-3 right-3 rounded-md border bg-card px-2 py-0.5 text-xs font-medium">
           {categoryInfo(event.category).label}
         </span>
         {event.isRegistered ? (
-          <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-white shadow dark:text-black">
+          <span className="absolute bottom-3 left-3 flex items-center gap-1 rounded-md bg-success px-2 py-1 text-xs font-semibold text-white dark:text-black">
             <CheckIcon className="size-3.5" aria-hidden="true" />
             You are registered
           </span>
@@ -81,20 +81,20 @@ export function EventCard({ event, canManage, canRegister, isPast, onEdit, onDel
       </EventCover>
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="text-lg leading-snug font-semibold">{event.title}</h3>
+        <h2 className="text-base leading-snug font-semibold">{event.title}</h2>
         <ul className="flex flex-col gap-1.5 text-sm text-muted-foreground">
           <li className="flex items-center gap-2">
-            <CalendarIcon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <CalendarIcon className="size-4 shrink-0" aria-hidden="true" />
             {longDateText(event.date)}
           </li>
           <li className="flex items-center gap-2">
-            <Clock3Icon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <Clock3Icon className="size-4 shrink-0" aria-hidden="true" />
             <span className="tabular-nums">
               {event.startTime}–{event.endTime}
             </span>
           </li>
           <li className="flex items-center gap-2">
-            <MapPinIcon className="size-4 shrink-0 text-accent" aria-hidden="true" />
+            <MapPinIcon className="size-4 shrink-0" aria-hidden="true" />
             {event.location}
           </li>
         </ul>

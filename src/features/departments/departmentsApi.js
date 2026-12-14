@@ -1,6 +1,6 @@
 // Departments (backend: routes/department.routes.js).
 // departments:view lists and views them; departments:manage (Super Admin and HR)
-// creates, edits, activates/deactivates and deletes them. The company has six
+// creates, edits, activates/deactivates, sets the head of and deletes them. The company has six
 // departments: Multimedia, Marketing, Management, Production, Administration, IT.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
@@ -10,6 +10,13 @@ export const departmentsApi = baseApi.injectEndpoints({
     listDepartments: build.query({
       query: (params) => '/departments' + toQueryString(params),
       transformResponse: listResult,
+      providesTags: ['Department'],
+    }),
+
+    // GET /api/departments/:id → one department with its head (or head: null)
+    getDepartment: build.query({
+      query: (id) => '/departments/' + id,
+      transformResponse: (response) => response.data.department,
       providesTags: ['Department'],
     }),
 
@@ -35,6 +42,17 @@ export const departmentsApi = baseApi.injectEndpoints({
       invalidatesTags: ['Department', 'Employee', 'Profile'],
     }),
 
+    // PATCH /api/departments/:id/head { employeeId }
+    // employeeId = the new head, or null to remove the head. The backend checks
+    // that the person is an active employee of THIS department whose login role is
+    // Department Head, and that a new head goes only to an active department.
+    // The dashboard is refreshed too, because a head's team summary depends on it.
+    setDepartmentHead: build.mutation({
+      query: ({ id, employeeId }) => ({ url: '/departments/' + id + '/head', method: 'PATCH', body: { employeeId: employeeId } }),
+      transformResponse: (response) => response.data.department,
+      invalidatesTags: ['Department', 'Dashboard'],
+    }),
+
     // DELETE /api/departments/:id
     // Only works for a department that no employee and no designation uses;
     // otherwise the backend answers 409 with the reason.
@@ -47,8 +65,10 @@ export const departmentsApi = baseApi.injectEndpoints({
 
 export const {
   useListDepartmentsQuery,
+  useGetDepartmentQuery,
   useCreateDepartmentMutation,
   useUpdateDepartmentMutation,
   useSetDepartmentStatusMutation,
+  useSetDepartmentHeadMutation,
   useDeleteDepartmentMutation,
 } = departmentsApi

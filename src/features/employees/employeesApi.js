@@ -25,10 +25,12 @@ export const employeesApi = baseApi.injectEndpoints({
     }),
 
     // PATCH /api/employees/:id — send only the changed fields.
+    // 'Department' too: when a department head moves to another department, gets
+    // another login role or stops being active, the backend removes them as head.
     updateEmployee: build.mutation({
       query: ({ id, changes }) => ({ url: '/employees/' + id, method: 'PATCH', body: changes }),
       transformResponse: (response) => response.data.employee,
-      invalidatesTags: (result, error, { id }) => [{ type: 'Employee', id: id }, { type: 'Employee', id: 'LIST' }, 'Dashboard'],
+      invalidatesTags: (result, error, { id }) => [{ type: 'Employee', id: id }, { type: 'Employee', id: 'LIST' }, 'Dashboard', 'Department'],
     }),
 
     // PATCH /api/employees/:id/password { newPassword, confirmPassword }

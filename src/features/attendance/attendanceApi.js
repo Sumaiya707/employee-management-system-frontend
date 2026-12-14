@@ -43,6 +43,14 @@ export const attendanceApi = baseApi.injectEndpoints({
       providesTags: [{ type: 'Attendance', id: 'DAILY' }],
     }),
 
+    // POST /api/attendance { employeeId, workDate, clockIn, clockOut, note } (attendance:manage)
+    // HR adds a missing record of a past day.
+    addAttendance: build.mutation({
+      query: (body) => ({ url: '/attendance', method: 'POST', body: body }),
+      transformResponse: (response) => response.data.attendance,
+      invalidatesTags: ['Attendance'],
+    }),
+
     // PATCH /api/attendance/:id { clockIn?, clockOut?, note } (attendance:manage)
     correctAttendance: build.mutation({
       query: ({ id, changes }) => ({ url: '/attendance/' + id, method: 'PATCH', body: changes }),
@@ -58,5 +66,6 @@ export const {
   useClockOutMutation,
   useListAttendanceQuery,
   useGetDailyStatusQuery,
+  useAddAttendanceMutation,
   useCorrectAttendanceMutation,
 } = attendanceApi

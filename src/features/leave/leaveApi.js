@@ -37,9 +37,10 @@ export const leaveApi = baseApi.injectEndpoints({
       invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard'],
     }),
 
-    // PATCH /api/leaves/:id/review { decision, note } (leave:approve)
+    // PATCH /api/leaves/:id/review { decision, note, excess? } (leave:approve)
+    // excess: only when approving sick leave above the balance, see LeaveDetailsDialog.
     reviewLeave: build.mutation({
-      query: ({ id, decision, note }) => ({ url: '/leaves/' + id + '/review', method: 'PATCH', body: { decision: decision, note: note } }),
+      query: ({ id, decision, note, excess }) => ({ url: '/leaves/' + id + '/review', method: 'PATCH', body: { decision: decision, note: note, excess: excess } }),
       transformResponse: (response) => response.data.leave,
       invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard'],
     }),

@@ -79,14 +79,14 @@ export function ScheduleItem({ item, compact, faded }) {
     <div
       title={look.long}
       className={cn(
-        'flex min-w-0 items-center gap-1 rounded font-medium',
-        compact ? 'px-1.5 py-0.5 text-[11px] leading-4' : 'px-2 py-1.5 text-sm',
+        'flex min-w-0 gap-1.5 rounded font-medium',
+        compact ? 'items-center px-1.5 py-0.5 text-[11px] leading-4' : 'items-start px-2 py-1.5 text-[13px]',
         look.style,
         faded ? 'opacity-50' : ''
       )}
     >
       <Icon className={cn('shrink-0', compact ? 'size-3' : 'size-4')} aria-hidden="true" />
-      <span className="truncate">{compact ? look.short : look.long}</span>
+      <span className={compact ? 'truncate' : 'min-w-0 break-words'}>{compact ? look.short : look.long}</span>
     </div>
   )
 }

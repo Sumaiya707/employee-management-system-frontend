@@ -1,6 +1,6 @@
 import { ChevronRightIcon, PlusIcon, PowerIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
@@ -10,7 +10,6 @@ import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { ActiveBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
 import { normalizeError } from '@/lib/apiError'
@@ -19,20 +18,57 @@ import { RoleTypeBadge } from './RoleTypeBadge'
 
 const DEFAULTS = { search: '', status: '', sort: 'name' }
 
-// The role type as text, the same words as RoleTypeBadge (used on phones and tablets).
-function roleTypeText(role) {
-  if (role.isSuperAdmin) {
-    return 'Super Admin'
+// The data scope as text: "Whole organisation" (all), "Department team" (the
+// Department Head role) or "Own records" (self).
+function scopeText(role) {
+  if (role.dataScope === 'all') {
+    return 'Whole organisation'
   }
-  if (role.isSystem) {
-    return 'System'
+  if (role.dataScope === 'department') {
+    return 'Department team'
   }
-  return 'Custom'
+  return 'Own records'
+}
+
+// One role; the row opens it. onStatus: undefined = no Activate / Deactivate button.
+function RoleRow({ role, onStatus }) {
+  const permissionsText = role.isSuperAdmin ? 'All permissions' : role.permissions.length + ' permissions'
+  const usersText = role.userCount + (role.userCount === 1 ? ' user' : ' users')
+
+  return (
+    <li className="flex items-center gap-2 pr-4 transition-colors hover:bg-muted/50 sm:pr-5">
+      <Link
+        to={'/roles/' + role.id}
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 py-4 pl-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:pl-5"
+      >
+        <span className="min-w-0 flex-1 basis-64">
+          <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+            {role.name}
+            {/* The Super Admin role already says so in its name. */}
+            {role.isSuperAdmin ? null : <RoleTypeBadge role={role} />}
+            {role.isActive ? null : <ActiveBadge isActive={false} />}
+          </span>
+          {role.description ? <span className="mt-0.5 block text-[13px] text-muted-foreground">{role.description}</span> : null}
+        </span>
+        <span className="w-52 text-sm">
+          <span className="block">{scopeText(role)}</span>
+          <span className="block text-[13px] text-muted-foreground">{permissionsText + ' · ' + usersText}</span>
+        </span>
+      </Link>
+      {onStatus ? (
+        <Button variant="ghost" size="sm" onClick={onStatus}>
+          <PowerIcon aria-hidden="true" />
+          {/* Icon only below 1024px; the text stays for screen readers. */}
+          <span className="sr-only lg:not-sr-only">{role.isActive ? 'Deactivate' : 'Activate'}</span>
+        </Button>
+      ) : null}
+      <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </li>
+  )
 }
 
 export default function RolesPage() {
   const { can } = useSession()
-  const navigate = useNavigate()
   const { params, setParam, clear } = useListParams(DEFAULTS)
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
@@ -102,71 +138,11 @@ export default function RolesPage() {
         {roles.data && roles.data.items.length === 0 ? <EmptyState filtered={filtered} title="No matching roles" /> : null}
         {roles.data && roles.data.items.length > 0 ? (
           <div aria-busy={roles.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Role</TableHead>
-                  {/* Below 1024px these columns move under the role name. */}
-                  <TableHead className="hidden lg:table-cell">Key</TableHead>
-                  <TableHead className="hidden lg:table-cell">Type</TableHead>
-                  <TableHead className="hidden lg:table-cell">Data scope</TableHead>
-                  <TableHead className="hidden lg:table-cell">Permissions</TableHead>
-                  <TableHead className="hidden lg:table-cell">Users</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody className={roles.isFetching ? 'opacity-60' : undefined}>
-                {roles.data.items.map((role) => (
-                  <TableRow key={role.id} className="cursor-pointer" onClick={() => navigate('/roles/' + role.id)}>
-                    <TableCell className="max-w-72 whitespace-normal">
-                      <Link to={'/roles/' + role.id} onClick={(event) => event.stopPropagation()} className="font-medium hover:underline">
-                        {role.name}
-                      </Link>
-                      {role.description ? <p className="text-xs text-muted-foreground">{role.description}</p> : null}
-                      {/* Phones and tablets: type, key, data scope, permissions and users. */}
-                      <TableCellNote>
-                        {roleTypeText(role) + ' · ' + role.key + ' · ' + (role.dataScope === 'all' ? 'Organisation' : 'Own records')}
-                        {' · ' + (role.isSuperAdmin ? 'All' : role.permissions.length) + ' permissions · ' + role.userCount + (role.userCount === 1 ? ' user' : ' users')}
-                      </TableCellNote>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <code className="rounded bg-muted px-1.5 py-0.5 text-xs">{role.key}</code>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RoleTypeBadge role={role} />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-muted-foreground">{role.dataScope === 'all' ? 'Organisation' : 'Own records'}</TableCell>
-                    <TableCell className="hidden lg:table-cell tabular-nums">{role.isSuperAdmin ? 'All' : role.permissions.length}</TableCell>
-                    <TableCell className="hidden lg:table-cell tabular-nums">{role.userCount}</TableCell>
-                    <TableCell>
-                      <ActiveBadge isActive={role.isActive} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        {can('roles:manage') && !role.isSystem ? (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              setStatusTarget(role)
-                            }}
-                          >
-                            <PowerIcon aria-hidden="true" />
-                            {/* Icon only below 1024px; the text stays for screen readers. */}
-                            <span className="sr-only lg:not-sr-only">{role.isActive ? 'Deactivate' : 'Activate'}</span>
-                          </Button>
-                        ) : null}
-                        <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <ul className={roles.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+              {roles.data.items.map((role) => (
+                <RoleRow key={role.id} role={role} onStatus={can('roles:manage') && !role.isSystem ? () => setStatusTarget(role) : undefined} />
+              ))}
+            </ul>
             <Pagination meta={roles.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={roles.isFetching} />
           </div>
         ) : null}

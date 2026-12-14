@@ -52,7 +52,7 @@ export function NotificationBell() {
         <Button variant="ghost" size="icon" className="relative" aria-label={bellLabel}>
           <BellIcon aria-hidden="true" />
           {unreadCount > 0 ? (
-            <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-white">
+            <span className="absolute top-1 right-1 flex min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] leading-4 font-semibold text-white dark:text-background">
               {countText}
             </span>
           ) : null}

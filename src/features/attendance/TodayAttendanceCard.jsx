@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { AttendanceStatusBadge, DayStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardDescription, CardTitle } from '@/components/ui/card'
 import { normalizeError } from '@/lib/apiError'
 import { formatDate, formatMinutes, formatTime, shiftTimeText } from '@/lib/format'
 import { useClockInMutation, useClockOutMutation, useGetTodayAttendanceQuery } from './attendanceApi'
@@ -18,10 +18,14 @@ function Detail({ label, value }) {
 }
 
 // Clock in / clock out for the logged-in employee's own record.
+// One band: the day on the left, the times in the middle, the button on the right.
 // Only shown when the user has an employee record and attendance:clock.
 //   title      the card title (the dashboard uses "My attendance today")
 //   shift      optional: today's shift (text or a small block), a fourth detail
-export function TodayAttendanceCard({ title = "Today's attendance", shift }) {
+//   embedded   optional: true when it sits inside another card (the dashboard's
+//              "My day"); then it has no card border of its own and stacks its
+//              parts when that card is narrow. Behaviour is the same either way.
+export function TodayAttendanceCard({ title = "Today's attendance", shift, embedded = false }) {
   const today = useGetTodayAttendanceQuery()
   const [clockIn, clockInState] = useClockInMutation()
   const [clockOut, clockOutState] = useClockOutMutation()
@@ -33,9 +37,18 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift }) {
     record = today.data.attendance
   }
 
-  // "not_started" = no record yet, "working" = clocked in, "done" = clocked out.
+  // The joining date of someone who has not joined yet (null = already joined).
+  let startsOn = null
+  if (today.data) {
+    startsOn = today.data.startsOn
+  }
+
+  // "not_joined" = attendance has not started, "not_started" = no record yet,
+  // "working" = clocked in, "done" = clocked out.
   let status
-  if (!record) {
+  if (!record && startsOn) {
+    status = 'not_joined'
+  } else if (!record) {
     status = 'not_started'
   } else if (record.isOpen) {
     status = 'working'
@@ -84,53 +97,64 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift }) {
 
   let body
   if (today.isLoading) {
-    body = <LoadingRows rows={2} className="p-0" />
+    body = <LoadingRows rows={2} className="flex-1 p-0" />
   } else if (today.isError) {
     body = <ErrorState error={today.error} onRetry={today.refetch} className="py-6" />
   } else {
     body = (
-      <div className="flex flex-col gap-5">
-        <dl className={shift ? 'grid grid-cols-2 gap-4 sm:grid-cols-4' : 'grid grid-cols-3 gap-4'}>
+      <div className="flex flex-1 flex-wrap items-center justify-between gap-x-8 gap-y-5">
+        <dl className="flex flex-wrap gap-x-8 gap-y-4">
           <Detail label="Clock in" value={clockInText} />
           <Detail label="Clock out" value={clockOutText} />
           <Detail label="Worked" value={workedText} />
           {shift ? <Detail label="Today's shift" value={shift} /> : null}
         </dl>
-        <div className="flex flex-wrap items-center gap-3">
-          {status === 'not_started' ? (
-            <Button onClick={handleClockIn} disabled={busy}>
-              {clockInState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogInIcon aria-hidden="true" />}
-              Clock in
-            </Button>
-          ) : null}
-          {status === 'working' ? (
-            <Button onClick={handleClockOut} disabled={busy}>
-              {clockOutState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogOutIcon aria-hidden="true" />}
-              Clock out
-            </Button>
-          ) : null}
-          {status === 'done' ? <p className="text-sm text-muted-foreground">You have finished today's attendance.</p> : null}
-          {status === 'not_started' ? <p className="text-sm text-muted-foreground">You have not clocked in today.</p> : null}
+        {status === 'not_started' ? (
+          <Button size="lg" onClick={handleClockIn} disabled={busy}>
+            {clockInState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogInIcon aria-hidden="true" />}
+            Clock in
+          </Button>
+        ) : null}
+        {status === 'working' ? (
+          <Button size="lg" onClick={handleClockOut} disabled={busy}>
+            {clockOutState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogOutIcon aria-hidden="true" />}
+            Clock out
+          </Button>
+        ) : null}
+        {status === 'done' ? <p className="text-sm text-muted-foreground">You have finished today's attendance.</p> : null}
+      </div>
+    )
+  }
+
+  const heading = (
+    <div>
+      <CardTitle>{title}</CardTitle>
+      <CardDescription>{dateText}</CardDescription>
+      {record ? (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {record.status ? <DayStatusBadge status={record.status} /> : null}
+          <AttendanceStatusBadge record={record} />
         </div>
+      ) : null}
+      {today.data && status === 'not_started' ? <p className="mt-2 text-sm text-muted-foreground">You have not clocked in today.</p> : null}
+      {status === 'not_joined' ? <p className="mt-2 text-sm text-muted-foreground">Your attendance starts on {formatDate(startsOn)}.</p> : null}
+    </div>
+  )
+
+  // Inside another card: side by side only when that card is wide (@2xl = 672px).
+  if (embedded) {
+    return (
+      <div className="flex flex-col gap-5 @2xl:flex-row @2xl:items-center @2xl:gap-x-10">
+        {heading}
+        {body}
       </div>
     )
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <div>
-          <CardTitle>{title}</CardTitle>
-          <CardDescription>{dateText}</CardDescription>
-        </div>
-        {record ? (
-          <div className="flex flex-wrap gap-1">
-            {record.status ? <DayStatusBadge status={record.status} /> : null}
-            <AttendanceStatusBadge record={record} />
-          </div>
-        ) : null}
-      </CardHeader>
-      <CardContent>{body}</CardContent>
+    <Card className="flex flex-col gap-5 p-5 md:flex-row md:flex-wrap md:items-center md:gap-x-10">
+      {heading}
+      {body}
     </Card>
   )
 }

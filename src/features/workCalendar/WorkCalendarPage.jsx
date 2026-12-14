@@ -22,15 +22,58 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
+import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { normalizeError } from '@/lib/apiError'
-import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS, HOLIDAY_DATE_RULE_LABELS, formatDate } from '@/lib/format'
+import { longDateText, MONTH_NAMES, todayInBangladesh } from '@/lib/calendarDates'
+import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS, HOLIDAY_DATE_RULE_LABELS } from '@/lib/format'
 import { HolidayFormDialog } from './HolidayFormDialog'
 import { useGetWorkCalendarQuery, useSaveWorkCalendarMutation } from './workCalendarApi'
 
 // The days of the week; the position is the day number the backend uses (0 = Sunday).
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+// One holiday of the list.
+function HolidayRow({ holiday, isBusy, onEdit, onDelete }) {
+  // "Everyone · Religious · Islamic moon sighting" (older holidays have no category).
+  let detailText = HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]
+  if (holiday.category) {
+    detailText = detailText + ' · ' + HOLIDAY_CATEGORY_LABELS[holiday.category]
+  }
+  detailText = detailText + ' · ' + HOLIDAY_DATE_RULE_LABELS[holiday.dateRule]
+
+  return (
+    <li className="flex items-center gap-4 px-4 py-3 sm:px-5">
+      {/* A small date tile: the month on top, the day number below. */}
+      <div className="flex w-12 shrink-0 flex-col items-center rounded-md bg-accent-soft py-1 text-accent-soft-foreground" aria-hidden="true">
+        <span className="text-[11px] font-semibold">{MONTH_NAMES[Number(holiday.date.slice(5, 7)) - 1].slice(0, 3)}</span>
+        <span className="text-base leading-5 font-semibold tabular-nums">{Number(holiday.date.slice(8, 10))}</span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
+          {holiday.name}
+          {holiday.dateStatus === 'tentative' ? (
+            <Badge variant="warning" dot>
+              Tentative date
+            </Badge>
+          ) : null}
+        </p>
+        <p className="text-[13px] text-muted-foreground">{longDateText(holiday.date)}</p>
+        <p className="text-[13px] text-muted-foreground">{detailText}</p>
+      </div>
+      <div className="flex shrink-0 gap-1">
+        <Button variant="row" size="sm" onClick={onEdit} disabled={isBusy}>
+          <PencilIcon aria-hidden="true" />
+          <span className="sr-only lg:not-sr-only">Edit</span>
+        </Button>
+        <Button variant="row-danger" size="sm" onClick={onDelete} disabled={isBusy}>
+          <Trash2Icon aria-hidden="true" />
+          <span className="sr-only lg:not-sr-only">Delete</span>
+        </Button>
+      </div>
+    </li>
+  )
+}
 
 // The weekend days card. The Super Admin ticks the days and saves them; HR only sees them.
 function WeekendDaysCard({ calendar, canEdit, isBusy, onSave }) {
@@ -119,6 +162,8 @@ export default function WorkCalendarPage() {
 
   // The holiday form: open or closed, and which holiday is edited (its position in
   // the list), or null when a new holiday is added.
+  // Which holidays are shown: "upcoming" or "past".
+  const [period, setPeriod] = useState('upcoming')
   const [form, setForm] = useState({ open: false, index: null })
   // Counts up each time the form opens, so it always starts with fresh values.
   const [formCount, setFormCount] = useState(0)
@@ -219,6 +264,20 @@ export default function WorkCalendarPage() {
   // so the next change always starts from the latest version.
   const isBusy = saveState.isLoading || calendar.isFetching
 
+  // The holidays to show: coming ones first-to-last, or past ones newest first.
+  // "index" is the position in data.holidays; Edit and Delete need it.
+  const today = todayInBangladesh()
+  const upcoming = []
+  const past = []
+  data.holidays.forEach((holiday, index) => {
+    if (holiday.date >= today) {
+      upcoming.push({ holiday: holiday, index: index })
+    } else {
+      past.unshift({ holiday: holiday, index: index })
+    }
+  })
+  const shownHolidays = period === 'past' ? past : upcoming
+
   let editedHoliday = null
   if (form.index !== null) {
     editedHoliday = data.holidays[form.index]
@@ -255,62 +314,32 @@ export default function WorkCalendarPage() {
                 New holiday
               </Button>
             </CardHeader>
-            {/* The table runs edge to edge, like the other lists. */}
-            <div className="pt-4">
-              {data.holidays.length === 0 ? <p className="px-5 pb-5 text-sm text-muted-foreground">No holidays added.</p> : null}
-              {data.holidays.length > 0 ? (
-                <Table>
-                  <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                      {/* Below 1024px Date, Category and Holiday for move under the name. */}
-                      <TableHead className="hidden lg:table-cell">Date</TableHead>
-                      <TableHead>Holiday</TableHead>
-                      <TableHead className="hidden lg:table-cell">Category</TableHead>
-                      <TableHead className="hidden lg:table-cell">Holiday for</TableHead>
-                      <TableHead>Date status</TableHead>
-                      <TableHead>
-                        <span className="sr-only">Actions</span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {data.holidays.map((holiday, index) => (
-                      <TableRow key={holiday.date + holiday.appliesTo}>
-                        <TableCell className="hidden lg:table-cell whitespace-nowrap tabular-nums">{formatDate(holiday.date)}</TableCell>
-                        <TableCell className="whitespace-normal lg:whitespace-nowrap">
-                          <p className="font-medium">{holiday.name}</p>
-                          <p className="text-xs text-muted-foreground">{HOLIDAY_DATE_RULE_LABELS[holiday.dateRule]}</p>
-                          {/* Phones and tablets: date, category and who the holiday is for. */}
-                          <TableCellNote>
-                            {formatDate(holiday.date) + ' · ' + (holiday.category ? HOLIDAY_CATEGORY_LABELS[holiday.category] : 'Category not set') + ' · ' + HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}
-                          </TableCellNote>
-                        </TableCell>
-                        {/* Older holidays have no category until they are edited. */}
-                        <TableCell className={holiday.category ? 'hidden lg:table-cell' : 'hidden lg:table-cell text-muted-foreground'}>
-                          {holiday.category ? HOLIDAY_CATEGORY_LABELS[holiday.category] : 'Not set'}
-                        </TableCell>
-                        <TableCell className="hidden lg:table-cell">{HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</TableCell>
-                        <TableCell>
-                          {holiday.dateStatus === 'tentative' ? <Badge variant="warning" dot>Tentative</Badge> : <Badge variant="success" dot>Confirmed</Badge>}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex justify-end gap-1">
-                            <Button variant="row" size="sm" onClick={() => openForm(index)} disabled={isBusy}>
-                              <PencilIcon aria-hidden="true" />
-                              <span className="sr-only lg:not-sr-only">Edit</span>
-                            </Button>
-                            <Button variant="row-danger" size="sm" onClick={() => setDeleteIndex(index)} disabled={isBusy}>
-                              <Trash2Icon aria-hidden="true" />
-                              <span className="sr-only lg:not-sr-only">Delete</span>
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              ) : null}
+            <div className="px-5 pt-4 pb-4">
+              <SegmentedTabs
+                label="Which holidays"
+                options={[
+                  { value: 'upcoming', label: 'Upcoming (' + upcoming.length + ')' },
+                  { value: 'past', label: 'Past (' + past.length + ')' },
+                ]}
+                value={period}
+                onChange={setPeriod}
+              />
             </div>
+            {shownHolidays.length === 0 ? (
+              <p className="border-t px-5 py-5 text-sm text-muted-foreground">{period === 'past' ? 'No past holidays.' : 'No upcoming holidays.'}</p>
+            ) : (
+              <ul className="divide-y border-t">
+                {shownHolidays.map(({ holiday, index }) => (
+                  <HolidayRow
+                    key={holiday.date + holiday.appliesTo}
+                    holiday={holiday}
+                    isBusy={isBusy}
+                    onEdit={() => openForm(index)}
+                    onDelete={() => setDeleteIndex(index)}
+                  />
+                ))}
+              </ul>
+            )}
           </Card>
         ) : null}
       </div>

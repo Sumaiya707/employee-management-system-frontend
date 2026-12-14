@@ -16,7 +16,8 @@ export function SegmentedTabs({ options, value, onChange, label, size = 'default
             className={cn(
               'shrink-0 whitespace-nowrap rounded-sm px-3 font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               size === 'sm' ? 'h-7 text-[13px]' : 'h-8 text-sm',
-              isActive ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              // Dark mode: the selected tab is a soft petrol tint (a card colour would look sunken there).
+              isActive ? 'bg-card text-foreground shadow-sm dark:bg-accent-soft dark:text-accent-soft-foreground dark:shadow-none' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {option.label}

@@ -13,7 +13,8 @@ export function hasAnyPermission(user, keys) {
   return keys.some((key) => hasPermission(user, key))
 }
 
-// "all" (organisation-wide) or "self" (own records only), from the role.
+// "all" (organisation-wide), "self" (own records only) or "department"
+// (Department Head: own records plus their team), from the role.
 export function dataScope(user) {
   return (user && user.role && user.role.dataScope) || 'self'
 }

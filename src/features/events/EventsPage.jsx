@@ -130,9 +130,11 @@ export default function EventsPage() {
               />
             ))}
           </div>
-          <Card className="mt-5">
-            <Pagination meta={events.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={events.isFetching} />
-          </Card>
+          {events.data.meta.totalPages > 1 ? (
+            <Card className="mt-5">
+              <Pagination meta={events.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={events.isFetching} />
+            </Card>
+          ) : null}
         </>
       ) : null}
 

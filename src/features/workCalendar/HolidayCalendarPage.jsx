@@ -9,116 +9,213 @@
 // Dates are handled in UTC ("Date.UTC" and "getUTC..."), so the computer's own
 // time zone can never move a date to the day before or after. The date helpers
 // are shared with the My Schedule page (src/lib/calendarDates.js).
+//
+// The next holiday is in the page heading, so the whole month fits on a laptop
+// without scrolling.
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Popover } from 'radix-ui'
+import { Link } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { useSession } from '@/features/auth/useSession'
 import { buildCalendarCells, COLUMN_HEADINGS, getToday, longDateText, MONTH_NAMES, twoDigits } from '@/lib/calendarDates'
-import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS } from '@/lib/format'
+import { countDays, HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useGetWorkCalendarQuery } from './workCalendarApi'
 
-// A holiday as a small coloured label inside its date cell. Clicking it opens a
-// small box (popover) with the holiday's name, full date, who it is for, and
-// whether its date is still tentative.
-function HolidayEvent({ holiday, faded }) {
-  // Older holidays have no category yet: they are shown as a plain "Holiday".
-  let categoryText = 'Holiday'
+// "National holiday". Older holidays have no category yet: just "Holiday".
+function categoryText(holiday) {
   if (holiday.category) {
-    categoryText = HOLIDAY_CATEGORY_LABELS[holiday.category] + ' holiday'
+    return HOLIDAY_CATEGORY_LABELS[holiday.category] + ' holiday'
+  }
+  return 'Holiday'
+}
+
+// Dates that may still change after the official announcement.
+function TentativeBadge() {
+  return (
+    <Badge variant="warning" dot>
+      Tentative date
+    </Badge>
+  )
+}
+
+// A small date tile: the month on top, the day number below.
+function DateTile({ dateText }) {
+  const month = Number(dateText.slice(5, 7)) - 1
+  return (
+    <div className="flex w-11 shrink-0 flex-col items-center rounded-md bg-chart-3/12 py-1" aria-hidden="true">
+      <span className="text-[10px] font-medium text-muted-foreground uppercase">{MONTH_NAMES[month].slice(0, 3)}</span>
+      <span className="text-base leading-5 font-semibold tabular-nums">{Number(dateText.slice(8, 10))}</span>
+    </div>
+  )
+}
+
+// One date of the calendar: the day number, and the holiday's name.
+// A date with a holiday is a button: it opens a small box with the details.
+function DayCell({ cell, holidays, isWeekend, isToday }) {
+  const isHoliday = holidays.length > 0
+
+  let background = ''
+  if (isHoliday) {
+    background = cell.inMonth ? 'bg-chart-3/12 hover:bg-chart-3/20' : 'hover:bg-muted'
+  } else if (isWeekend) {
+    background = 'bg-muted/60'
+  }
+
+  // The day number: a filled circle for today, faint for the other months.
+  let numberStyle = ''
+  if (isToday) {
+    numberStyle = 'bg-accent font-semibold text-accent-foreground'
+  } else if (!cell.inMonth) {
+    numberStyle = 'text-muted-foreground/60'
+  } else if (isWeekend && !isHoliday) {
+    numberStyle = 'text-muted-foreground'
+  }
+
+  // Phones: a fixed height. Larger screens: the height follows the window (svh), so
+  // the whole month fits on a laptop.
+  const cellStyle = cn(
+    'flex h-14 min-w-0 flex-col items-start gap-0.5 border-t border-l p-1 text-left sm:h-[clamp(3.25rem,8svh,5rem)] sm:p-1.5 sm:[@media(max-height:760px)]:p-1 [&:nth-child(7n+1)]:border-l-0',
+    background,
+    // A thin petrol line around today.
+    isToday ? 'ring-1 ring-accent/50 ring-inset' : '',
+  )
+  const dayNumber = (
+    <span
+      aria-current={isToday ? 'date' : undefined}
+      className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums', numberStyle)}
+    >
+      {cell.day}
+    </span>
+  )
+
+  if (!isHoliday) {
+    return <div className={cellStyle}>{dayNumber}</div>
+  }
+
+  // One holiday: its name on up to two lines. Several: the first name and "+1 more".
+  let otherText = ''
+  if (holidays.length > 1) {
+    otherText = '+' + (holidays.length - 1) + ' more'
   }
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
-        <button
-          type="button"
-          className={cn(
-            'w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] leading-4 font-medium',
-            'bg-accent text-accent-foreground hover:bg-accent/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-            faded ? 'opacity-50' : ''
-          )}
-        >
-          {holiday.name}
+        <button type="button" className={cn(cellStyle, 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset')}>
+          {dayNumber}
+          <span className={cn('w-full min-w-0 text-[9px] leading-[10px] sm:px-1 sm:text-[11px] sm:leading-[13px]', cell.inMonth ? 'font-medium' : 'text-muted-foreground')}>
+            <span className={otherText ? 'block truncate' : 'line-clamp-2 break-words'}>{holidays[0].name}</span>
+            {otherText ? <span className="block text-muted-foreground">{otherText}</span> : null}
+          </span>
         </button>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content sideOffset={6} align="start" className="z-50 w-64 rounded-md border bg-popover p-3 text-popover-foreground shadow-lg">
-          <p className="text-xs font-medium text-muted-foreground">{categoryText}</p>
-          <p className="mt-1 font-semibold">{holiday.name}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">{longDateText(holiday.date)}</p>
-          <p className="mt-0.5 text-sm text-muted-foreground">For: {HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}</p>
-          {/* Tentative: the date may still change after the official announcement. */}
-          {holiday.dateStatus === 'tentative' ? (
-            <Badge variant="warning" dot className="mt-2">
-              Tentative date
-            </Badge>
-          ) : null}
+        <Popover.Content
+          sideOffset={6}
+          align="start"
+          collisionPadding={12}
+          className="z-50 w-64 divide-y rounded-lg border bg-popover px-4 text-popover-foreground shadow-lg outline-none"
+        >
+          {holidays.map((holiday) => (
+            <div key={holiday.name + holiday.appliesTo} className="py-3">
+              <p className="text-sm font-semibold">{holiday.name}</p>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">{longDateText(holiday.date)}</p>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">
+                {categoryText(holiday)} · {HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}
+              </p>
+              {holiday.dateStatus === 'tentative' ? (
+                <div className="mt-2">
+                  <TentativeBadge />
+                </div>
+              ) : null}
+            </div>
+          ))}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
   )
 }
 
-// One date cell: the day number, and the holiday labels of that day.
-function DayCell({ cell, holidays, isWeekend, isToday }) {
-  const isHoliday = holidays.length > 0
-
-  // Background: a holiday always wins over the weekend grey; days of the
-  // previous and next month are greyed too. (Solid colours, so the grid lines
-  // behind the cells do not shine through.)
-  let background = 'bg-card'
-  if (isHoliday && cell.inMonth) {
-    background = 'bg-accent-soft'
-  } else if (isWeekend || !cell.inMonth) {
-    background = 'bg-muted'
-  }
-
-  // The day number: a filled circle for today, muted for the other months.
-  let numberStyle = 'text-foreground'
-  if (isToday) {
-    numberStyle = 'bg-accent font-semibold text-accent-foreground'
-  } else if (!cell.inMonth) {
-    numberStyle = 'text-muted-foreground/70'
-  }
-
+// The small explanation of the colours.
+function Legend() {
   return (
-    <div className={cn('flex h-14 min-w-0 flex-col gap-1 p-1 sm:h-28 sm:p-1.5', background)}>
-      <span className={cn('flex size-6 items-center justify-center rounded-full text-xs tabular-nums sm:size-7 sm:text-sm', numberStyle)}>{cell.day}</span>
-      {/* Phones: a small dot only (the names are in the list below the calendar). */}
-      {isHoliday ? <span className={cn('ml-1.5 size-1.5 rounded-full bg-accent sm:hidden', cell.inMonth ? '' : 'opacity-50')} aria-hidden="true" /> : null}
-      {/* Larger screens: one label per holiday. */}
-      <div className="hidden min-w-0 flex-col gap-1 sm:flex">
-        {holidays.map((holiday) => (
-          <HolidayEvent key={holiday.name + holiday.appliesTo} holiday={holiday} faded={!cell.inMonth} />
-        ))}
-      </div>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground">
+      <span className="flex items-center gap-1.5">
+        <span className="size-2.5 rounded-full bg-accent" aria-hidden="true" />
+        Today
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="size-2.5 rounded-sm bg-chart-3/40" aria-hidden="true" />
+        Holiday
+      </span>
+      <span className="flex items-center gap-1.5">
+        <span className="size-2.5 rounded-sm border bg-muted" aria-hidden="true" />
+        Weekend
+      </span>
     </div>
   )
 }
 
-// The small explanation of the colours.
-function Legend() {
+// The first holiday from today on. onShow opens its month in the calendar
+// (null = that month is already on screen).
+function NextHolidayCard({ holiday, todayText, onShow }) {
+  // countDays counts both days, so 2 means "tomorrow".
+  const daysAway = countDays(todayText, holiday.date) - 1
+  let whenText = 'In ' + daysAway + ' days'
+  if (daysAway === 0) {
+    whenText = 'Today'
+  } else if (daysAway === 1) {
+    whenText = 'Tomorrow'
+  }
+
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-      <span className="flex items-center gap-1.5">
-        <span className="h-3 w-5 rounded-sm bg-accent" aria-hidden="true" />
-        Holiday
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="size-3 rounded-sm border bg-muted" aria-hidden="true" />
-        Weekend
-      </span>
-      <span className="flex items-center gap-1.5">
-        <span className="size-3.5 rounded-full bg-accent" aria-hidden="true" />
-        Today
-      </span>
-    </div>
+    <Card className="flex w-full items-center gap-3 p-2.5 pr-4 sm:w-auto">
+      <DateTile dateText={holiday.date} />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h2 className="text-sm font-semibold">
+            <span className="font-normal text-muted-foreground">Next holiday: </span>
+            {holiday.name}
+          </h2>
+          <Badge variant="accent">{whenText}</Badge>
+          {holiday.dateStatus === 'tentative' ? <TentativeBadge /> : null}
+        </div>
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-[13px] text-muted-foreground">
+          {longDateText(holiday.date)}
+          {onShow ? (
+            <Button variant="link" size="sm" className="h-auto px-0" onClick={onShow}>
+              Show in calendar
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
+// The title of the page. children = the next holiday (after the calendar has loaded).
+function CalendarHeader({ canManage, children }) {
+  return (
+    <PageHeader
+      title="Holiday Calendar"
+      description="Company holidays and weekly days off."
+      actions={
+        <>
+          {children}
+          {canManage ? (
+            <Button asChild variant="outline">
+              <Link to="/work-calendar">Manage holidays</Link>
+            </Button>
+          ) : null}
+        </>
+      }
+    />
   )
 }
 
@@ -151,12 +248,10 @@ export default function HolidayCalendarPage() {
     setShown({ year: today.year, month: today.month })
   }
 
-  const header = <PageHeader title="Holiday Calendar" description="Company holidays and weekly days off. Holidays are managed on the Work Calendar." />
-
   if (calendar.isLoading) {
     return (
       <>
-        {header}
+        <CalendarHeader canManage={seesAllHolidays} />
         <LoadingBlock />
       </>
     )
@@ -164,7 +259,7 @@ export default function HolidayCalendarPage() {
   if (calendar.isError) {
     return (
       <>
-        {header}
+        <CalendarHeader canManage={seesAllHolidays} />
         <ErrorState error={calendar.error} onRetry={calendar.refetch} />
       </>
     )
@@ -178,59 +273,68 @@ export default function HolidayCalendarPage() {
   // A list per date, because two religions can have a holiday on the same date.
   // The backend already sorts the holidays by date.
   const holidaysByDate = {}
-  const holidaysThisMonth = []
+  // The first holiday from today on, or null.
+  let nextHoliday = null
   for (const holiday of calendar.data.holidays) {
     // An employee sees only their own holidays (appliesToMe comes from the backend).
     if (!seesAllHolidays && !holiday.appliesToMe) {
       continue
     }
+    if (nextHoliday === null && holiday.date >= today.text) {
+      nextHoliday = holiday
+    }
     if (!holidaysByDate[holiday.date]) {
       holidaysByDate[holiday.date] = []
     }
     holidaysByDate[holiday.date].push(holiday)
-    if (holiday.date.startsWith(monthPrefix)) {
-      holidaysThisMonth.push(holiday)
-    }
   }
 
   const cells = buildCalendarCells(shown.year, shown.month)
+  const isThisMonth = shown.year === today.year && shown.month === today.month
+
+  // "Show in calendar": only when the next holiday's month is not on screen yet.
+  let showNextHoliday = null
+  if (nextHoliday && !nextHoliday.date.startsWith(monthPrefix)) {
+    showNextHoliday = () => setShown({ year: Number(nextHoliday.date.slice(0, 4)), month: Number(nextHoliday.date.slice(5, 7)) - 1 })
+  }
 
   return (
     <>
-      {header}
+      <CalendarHeader canManage={seesAllHolidays}>
+        {nextHoliday ? <NextHolidayCard holiday={nextHoliday} todayText={today.text} onShow={showNextHoliday} /> : null}
+      </CalendarHeader>
 
       {!calendar.data.configured ? (
-        <Alert className="mb-6">The holiday calendar has not been set up yet. It is set up on the Work Calendar page.</Alert>
+        <Alert className="mb-4">The holiday calendar has not been set up yet. It is set up on the Work Calendar page.</Alert>
       ) : null}
 
       <Card className="overflow-hidden">
-        {/* Month heading with Today, Previous and Next, like a calendar app. */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-5">
-          <h2 className="text-lg font-semibold tracking-tight">{monthTitle}</h2>
-          <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={goToToday}>
-              Today
+        <div className="flex items-center justify-between gap-3 px-3 py-2 sm:px-4">
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="icon-sm" onClick={goToPreviousMonth} aria-label="Previous month">
+              <ChevronLeftIcon aria-hidden="true" />
             </Button>
-            <div className="flex">
-              <Button variant="outline" size="icon-sm" className="rounded-r-none" onClick={goToPreviousMonth} aria-label="Previous month">
-                <ChevronLeftIcon aria-hidden="true" />
-              </Button>
-              <Button variant="outline" size="icon-sm" className="-ml-px rounded-l-none" onClick={goToNextMonth} aria-label="Next month">
-                <ChevronRightIcon aria-hidden="true" />
-              </Button>
-            </div>
+            <Button variant="ghost" size="icon-sm" onClick={goToNextMonth} aria-label="Next month">
+              <ChevronRightIcon aria-hidden="true" />
+            </Button>
+            <h2 className="ml-1.5 text-base font-semibold" aria-live="polite">
+              {monthTitle}
+            </h2>
           </div>
+          <Button variant="outline" size="sm" onClick={goToToday} disabled={isThisMonth}>
+            Today
+          </Button>
         </div>
 
-        {/* The weekday headings and the date cells: 7 equal columns, Monday first.
-            gap-px leaves a 1-pixel gap between the cells; the grid's border colour
-            shows through it, which draws one thin line between all cells. */}
-        <div className="grid grid-cols-7 gap-px border-b bg-border">
+        {/* The weekday headings, then the dates: 7 equal columns, Monday first. */}
+        <div className="grid grid-cols-7 border-t bg-muted/40">
           {COLUMN_HEADINGS.map((heading) => (
-            <div key={heading} className="bg-card py-2 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+            <div key={heading} className="py-1.5 text-center text-xs font-medium text-muted-foreground">
               {heading}
             </div>
           ))}
+        </div>
+        <div className="grid grid-cols-7">
           {cells.map((cell) => (
             <DayCell
               key={cell.dateText}
@@ -241,50 +345,7 @@ export default function HolidayCalendarPage() {
             />
           ))}
         </div>
-
-        <div className="px-4 py-3 sm:px-5">
-          <Legend />
-        </div>
-      </Card>
-
-      {/* The holidays of the shown month as a list: readable on every screen size. */}
-      <Card className="mt-6">
-        <CardHeader>
-          <div>
-            <CardTitle>Holidays in {monthTitle}</CardTitle>
-            <CardDescription>From the company Work Calendar.</CardDescription>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {holidaysThisMonth.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No holidays this month.</p>
-          ) : (
-            <ul className="divide-y">
-              {holidaysThisMonth.map((holiday) => {
-                const date = new Date(holiday.date + 'T00:00:00.000Z')
-                return (
-                  <li key={holiday.date + holiday.appliesTo} className="flex items-center gap-3 py-2.5">
-                    {/* A small date tile: the month on top, the day number below. */}
-                    <div className="flex w-12 shrink-0 flex-col items-center rounded-md border bg-accent-soft py-1">
-                      <span className="text-[10px] font-semibold text-accent-soft-foreground uppercase">{MONTH_NAMES[date.getUTCMonth()].slice(0, 3)}</span>
-                      <span className="text-base leading-5 font-semibold tabular-nums">{date.getUTCDate()}</span>
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-medium">{holiday.name}</p>
-                      <p className="text-sm text-muted-foreground">{longDateText(holiday.date)}</p>
-                      {/* Who gets the day off, and the kind of holiday (if set). */}
-                      <p className="text-sm text-muted-foreground">
-                        For: {HOLIDAY_APPLIES_TO_LABELS[holiday.appliesTo]}
-                        {holiday.category ? ' · ' + HOLIDAY_CATEGORY_LABELS[holiday.category] : ''}
-                      </p>
-                    </div>
-                    {holiday.dateStatus === 'tentative' ? <Badge variant="warning" dot>Tentative</Badge> : null}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
-        </CardContent>
+        <Legend />
       </Card>
     </>
   )

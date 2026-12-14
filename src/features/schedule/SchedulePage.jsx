@@ -46,7 +46,8 @@ function shortDateText(dateText) {
 
 export default function SchedulePage() {
   const today = todayInBangladesh()
-  const [view, setView] = useState('month') // "month" or "week"
+  // "month" or "week". Phones start with the week: it has room for each day's details.
+  const [view, setView] = useState(window.innerWidth < 640 ? 'week' : 'month')
   const [referenceDate, setReferenceDate] = useState(today)
 
   // The visible days, and the heading above the calendar.
