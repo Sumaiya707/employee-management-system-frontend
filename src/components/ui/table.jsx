@@ -9,8 +9,10 @@ export function Table({ className, ...props }) {
   )
 }
 
+// Dark mode: the header and the row hover use stronger fills, because the
+// light-mode half-transparent grey almost disappears on a dark card.
 export function TableHeader({ className, ...props }) {
-  return <thead data-slot="table-header" className={cn('bg-muted/50 [&_tr]:border-b', className)} {...props} />
+  return <thead data-slot="table-header" className={cn('bg-muted/50 dark:bg-muted [&_tr]:border-b', className)} {...props} />
 }
 
 export function TableBody({ className, ...props }) {
@@ -18,7 +20,7 @@ export function TableBody({ className, ...props }) {
 }
 
 export function TableRow({ className, ...props }) {
-  return <tr data-slot="table-row" className={cn('border-b transition-colors hover:bg-muted/40', className)} {...props} />
+  return <tr data-slot="table-row" className={cn('border-b transition-colors hover:bg-muted/40 dark:hover:bg-muted/60', className)} {...props} />
 }
 
 export function TableHead({ className, ...props }) {
@@ -26,7 +28,13 @@ export function TableHead({ className, ...props }) {
     <th
       data-slot="table-head"
       scope="col"
-      className={cn('h-10 whitespace-nowrap px-3 text-left sm:px-4 align-middle text-xs font-medium text-muted-foreground', className)}
+      // Header labels: small, semibold, with a little letter-spacing. Light mode uses a
+      // slightly darker grey than muted text, so the labels are easy to read on the
+      // header background; dark mode keeps the muted colour on its stronger header.
+      className={cn(
+        'h-10 whitespace-nowrap px-3 text-left sm:px-4 align-middle text-xs font-semibold tracking-wide text-foreground/70 dark:text-muted-foreground',
+        className,
+      )}
       {...props}
     />
   )

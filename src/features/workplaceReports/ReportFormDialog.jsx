@@ -12,17 +12,16 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input, NativeSelect, Textarea } from '@/components/ui/input'
 import { normalizeError } from '@/lib/apiError'
+import { todayInBangladesh } from '@/lib/calendarDates'
 import { cn } from '@/lib/utils'
 import { AttachmentPicker } from './AttachmentPicker'
 import { CATEGORIES, DANGER_WARNING } from './reportOptions'
 import { useCreateReportMutation, useUpdateMyReportMutation, useUploadAttachmentMutation } from './workplaceReportsApi'
 
-// Today's date as "YYYY-MM-DD", the latest allowed incident date
+// Latest allowed incident date: today in the company time zone (as the backend checks)
+// This is the incident date only, never the report's submission date.
 function todayText() {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return now.getFullYear() + '-' + month + '-' + day
+  return todayInBangladesh()
 }
 
 // Starting values: empty for a new report, saved values when editing
@@ -213,7 +212,8 @@ function ReportForm({ report, files, setFiles, onClose }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    // Fill the dialog's height: the fields scroll, the buttons stay visible
+    <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
       <DialogHeader>
         <DialogTitle>{isEditing ? 'Edit report' : 'Report a workplace concern'}</DialogTitle>
         <DialogDescription>Your report goes directly to HR. You can follow it and message HR in My Reports.</DialogDescription>

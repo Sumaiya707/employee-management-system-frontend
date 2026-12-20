@@ -1,32 +1,50 @@
 // One of the employee's own reports: details, files, status history and messages.
 // Edit and Delete are shown only while the status is New.
-import { ArrowLeftIcon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { EyeOffIcon, PencilIcon, Trash2Icon, UserRoundIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { normalizeError } from '@/lib/apiError'
 import { ReportFormDialog } from './ReportFormDialog'
+import { BackLink, ReportHeader } from './ReportHeader'
 import { ReportInformation } from './ReportInformation'
 import { ReportMessages } from './ReportMessages'
-import { StatusBadge, StatusTimeline } from './ReportStatus'
-import { reportTitle } from './reportOptions'
+import { ReportProgress } from './ReportStatus'
 import { useDeleteMyReportMutation, useGetMyReportQuery } from './workplaceReportsApi'
 
 // Reload every 30 seconds to show new HR messages
 const REFRESH_EVERY_MS = 30000
 
-function BackLink() {
+// How the employee sent the report: with their name or anonymously
+function ReportingMode({ mode }) {
+  if (mode === 'anonymous') {
+    return (
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true">
+          <EyeOffIcon className="size-4" />
+        </span>
+        <div className="text-sm">
+          <p className="font-medium">Anonymous</p>
+          <p className="text-xs text-muted-foreground">HR cannot see your name.</p>
+        </div>
+      </div>
+    )
+  }
   return (
-    <Link to="/my-reports" className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
-      <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
-      My Reports
-    </Link>
+    <div className="flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent-soft-foreground" aria-hidden="true">
+        <UserRoundIcon className="size-4" />
+      </span>
+      <div className="text-sm">
+        <p className="font-medium">Identified</p>
+        <p className="text-xs text-muted-foreground">HR can see your name.</p>
+      </div>
+    </div>
   )
 }
 
@@ -57,7 +75,7 @@ export default function MyReportDetailsPage() {
   if (reportQuery.isError) {
     return (
       <>
-        <BackLink />
+        <BackLink to="/my-reports" text="My Reports" />
         <ErrorState error={reportQuery.error} onRetry={reportQuery.refetch} />
       </>
     )
@@ -67,16 +85,13 @@ export default function MyReportDetailsPage() {
   // Prevent editing after HR starts reviewing the report
   const canEdit = report.canEdit
 
-  let modeText = 'Identified: HR can see your name.'
-  if (report.reportingMode === 'anonymous') {
-    modeText = 'Anonymous: HR cannot see your name.'
-  }
-
   return (
     <>
-      <PageHeader
-        title={reportTitle(report)}
-        description={modeText}
+      <ReportHeader
+        report={report}
+        backTo="/my-reports"
+        backText="My Reports"
+        priority={null}
         actions={
           canEdit ? (
             <>
@@ -91,9 +106,7 @@ export default function MyReportDetailsPage() {
             </>
           ) : null
         }
-      >
-        <BackLink />
-      </PageHeader>
+      />
 
       {!canEdit ? (
         <Alert variant="neutral" className="mb-4">
@@ -101,20 +114,25 @@ export default function MyReportDetailsPage() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 lg:col-span-2">
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        {/* Phones and tablets: progress comes first; desktop: on the right */}
+        <Card className="lg:order-2">
+          <CardHeader>
+            <CardTitle>Progress</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            <ReportProgress report={report} />
+            <div className="border-t pt-5">
+              <h3 className="mb-3 text-xs font-medium text-muted-foreground">Sent as</h3>
+              <ReportingMode mode={report.reportingMode} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex min-w-0 flex-col gap-4 lg:order-1 lg:col-span-2">
           <ReportInformation report={report} apiPath={'/workplace-reports/mine/' + report.id} canChangeFiles={canEdit} />
           <ReportMessages report={report} viewer="employee" />
         </div>
-        <Card className="self-start">
-          <CardHeader>
-            <CardTitle>Status</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <StatusBadge report={report} />
-            <StatusTimeline report={report} />
-          </CardContent>
-        </Card>
       </div>
 
       <ReportFormDialog open={editOpen} onOpenChange={setEditOpen} report={report} />

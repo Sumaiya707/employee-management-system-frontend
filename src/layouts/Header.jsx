@@ -1,14 +1,14 @@
 import { ChevronDownIcon, IdCardIcon, Loader2Icon, LogOutIcon, MenuIcon } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { BrandMark } from '@/components/BrandMark'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { UserAvatar } from '@/components/UserAvatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, SheetContent } from '@/components/ui/dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { findCurrentItem } from '@/config/navigation'
 import { useLogoutMutation } from '@/features/auth/authApi'
 import { useSession } from '@/features/auth/useSession'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
@@ -36,10 +36,6 @@ function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="h-10 gap-2.5 px-2" aria-label={'Account menu for ' + fullName(user)}>
           <UserAvatar person={user} photoPath="/profile/photo" photoVersion={user.photoUpdatedAt} />
-          <span className="hidden min-w-0 flex-col items-start text-left leading-tight sm:flex">
-            <span className="max-w-40 truncate text-[13px] font-medium">{fullName(user)}</span>
-            <span className="max-w-40 truncate text-xs font-normal text-muted-foreground">{user.role ? user.role.name : ''}</span>
-          </span>
           <ChevronDownIcon className="hidden text-muted-foreground sm:block" aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
@@ -52,7 +48,7 @@ function UserMenu() {
         {can('profile:view') ? (
           <DropdownMenuItem onSelect={() => navigate('/profile')}>
             <IdCardIcon aria-hidden="true" />
-            My profile
+            My Personnel Information
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem onSelect={handleLogout} disabled={isLoading}>
@@ -64,12 +60,30 @@ function UserMenu() {
   )
 }
 
-export function Header() {
+// Where the user is, e.g. "Company / Payroll" (wide screens only).
+function CurrentPlace() {
   const { user } = useSession()
+  const { pathname } = useLocation()
+  const current = findCurrentItem(user, pathname)
+  if (!current) {
+    return null
+  }
+  return (
+    <p className="hidden items-center gap-2 text-sm leading-none lg:flex">
+      <span className="text-muted-foreground">{current.sectionTitle}</span>
+      <span className="text-muted-foreground" aria-hidden="true">
+        /
+      </span>
+      <span className="font-medium">{current.item.label}</span>
+    </p>
+  )
+}
+
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur-sm sm:px-6">
+    <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
       <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation menu">
           <MenuIcon aria-hidden="true" />
@@ -82,7 +96,7 @@ export function Header() {
             <SidebarNav onNavigate={() => setMenuOpen(false)} />
           </div>
           <div className="border-t p-3">
-            <SidebarAccount />
+            <SidebarAccount onNavigate={() => setMenuOpen(false)} />
           </div>
         </SheetContent>
       </Dialog>
@@ -91,10 +105,7 @@ export function Header() {
         <BrandMark />
       </div>
 
-      <div className="hidden items-center gap-2 lg:flex">
-        <Badge variant="outline">{user.role ? user.role.name : ''}</Badge>
-        <span className="text-[13px] text-muted-foreground">{user.role && user.role.dataScope === 'all' ? 'Organisation-wide access' : 'Personal workspace'}</span>
-      </div>
+      <CurrentPlace />
 
       <div className="ml-auto flex items-center gap-1">
         <NotificationBell />

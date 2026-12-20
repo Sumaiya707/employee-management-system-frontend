@@ -7,93 +7,141 @@
  * PeopleDesk colour tokens. Every component uses these names, never raw
  * colours, so light and dark mode stay consistent.
  *
- * - ink (primary): main buttons and strong text
- * - accent: a muted petrol tone taken from the login photograph; used for the
- *   active navigation item, links, focus rings and charts
- * - success / warning / danger: status badges and messages only
+ * Light theme: "Warm Paper" — a quiet, warm working surface with pine-green
+ * structure. Surfaces step from the page through the sidebar and panels to
+ * white cards and popovers.
+ *
+ * - body: the default reading colour (slightly softer than headings)
+ * - primary: main buttons, brand marks and strong emphasis
+ * - accent: links, focus rings, selected navigation and quiet emphasis
+ * - success / warning / danger / info: status badges and messages only
+ * - verified / ai: the AI Work Coordinator's two information sources
+ *
+ * Phase 0 measured contrast on the card surface: foreground 15.4:1,
+ * body 12.2:1, muted-foreground 5.8:1, accent 6.25:1. Status text on its
+ * soft background is at least 4.6:1. Input borders meet 3:1 against the card.
  */
 :root {
-  --background: #f5f5f3;
-  --foreground: #1c1d20;
+  --background: #f3f1ea;
+  --foreground: #1b2722;
+  --body: #2c3832;
   --card: #ffffff;
-  --card-foreground: #1c1d20;
+  --card-foreground: #1b2722;
   --popover: #ffffff;
-  --popover-foreground: #1c1d20;
-  --muted: #efefec;
-  --muted-foreground: #63666c;
-  --border: #e3e3df;
-  --input: #d6d6d1;
-  --primary: #1f2328;
-  --primary-foreground: #fafaf9;
-  --secondary: #efefec;
-  --secondary-foreground: #1c1d20;
-  --accent: #2f6470;
+  --popover-foreground: #1b2722;
+  --muted: #ece8df;
+  --muted-foreground: #5f6760;
+  --border: #ded8cc;
+  --input: #928a7b;
+  --primary: #2f6b57;
+  --primary-hover: #255746;
+  --primary-foreground: #ffffff;
+  --secondary: #ece8df;
+  --secondary-foreground: #1b2722;
+  --accent: #2f6b57;
   --accent-foreground: #ffffff;
-  --accent-soft: #e5eef0;
-  --accent-soft-foreground: #224b54;
-  --ring: #2f6470;
-  --success: #1d6b45;
-  --success-soft: #e3f1e8;
-  --warning: #8a5300;
-  --warning-soft: #f8eedb;
-  --danger: #b42318;
-  --danger-soft: #fbe9e7;
-  --sidebar: #fbfbfa;
-  /* The attendance bar uses 1-4 (chosen so colour-blind people can tell them apart). */
-  --chart-1: #0a86a0;
-  --chart-2: #4a9a2f;
-  --chart-3: #7a5ab8;
-  --chart-4: #c77d0a;
+  --accent-soft: #e2eee8;
+  --accent-soft-foreground: #1b4a3a;
+  --ring: #2f6b57;
+  --success: #2b7655;
+  --success-soft: #e1f0e8;
+  --warning: #8b5a10;
+  --warning-soft: #f6ead5;
+  --danger: #af3d33;
+  --danger-soft: #f8e6e2;
+  --info: #3e617f;
+  --info-soft: #e7eef5;
+  --info-border: #c9d9e6;
+  --sidebar: #faf8f2;
+  --panel: #eeeae1;
+  --nav-selected: #e2eee8;
+  --nav-selected-foreground: #1b4a3a;
+  --nav-marker: #2f6b57;
+  --verified-surface: #eef4ef;
+  --verified-border: #c9ddd0;
+  --verified-foreground: #235b45;
+  --ai-surface: #fbf3e4;
+  --ai-border: #e3c58f;
+  --ai-foreground: #7a4e12;
+  /* Warm chart accents. Every chart colour is at least 3:1 on the card. */
+  --chart-1: #b8801f;
+  --chart-2: #c26530;
+  --chart-3: #b4473f;
+  --chart-4: #738479;
+  --chart-grid: #e8e3d8;
+  --chart-axis: #5f6760;
+  --chart-empty: #ddd7cb;
 }
 
 /*
- * Dark mode: "Classy Midnight".
- * Depth comes from small steps between the surfaces, darkest to lightest:
- *   background #171c24  →  sidebar #1b222b  →  card #222b36
- *   →  popover (menus, dialogs, toasts) #27313d, which floats above the cards
- *   →  muted #303b49 (hover, table headers, quiet fills): visible on every surface.
- * No pure black, no neon: the petrol accent and the status colours are muted
- * pastels. Text contrast on cards (WCAG): foreground 11.8:1,
- * muted-foreground 5.9:1, accent 6.5:1; status text on its soft background ≥ 5.6:1.
+ * Dark theme: "Deep Pine" — an independently designed dark palette, not an
+ * inversion of the light theme. Depth comes from close, green-tinted steps:
+ *   background #0f1714 → sidebar #14201a → card #1c2b23
+ *   → popover #24352b (menus, dialogs, toasts)
+ *   → muted #26362c (hover, table headers, quiet fills).
+ * Headings are a soft warm white, body text a little quieter, and the accent is
+ * a pale sage so it remains calm rather than fluorescent.
+ * Phase 0 measured contrast on the card surface: foreground 13.0:1,
+ * body 10.9:1, muted-foreground 6.3:1, accent 7.9:1. Status text on its soft
+ * background is at least 6.2:1. Input borders meet 3:1 against the popover.
+ * Main buttons use the sage accent with dark text (components/ui/button.jsx).
  */
 .dark {
-  --background: #171c24;
-  --foreground: #e5eaf0;
-  --card: #222b36;
-  --card-foreground: #e5eaf0;
-  --popover: #27313d;
-  --popover-foreground: #e5eaf0;
-  --muted: #303b49;
-  --muted-foreground: #9ca8b6;
-  --border: #364251;
-  --input: #475464;
-  /* Main buttons: a soft, cool white (never glaring pure white). */
-  --primary: #dbe2e9;
-  --primary-foreground: #171c24;
-  --secondary: #303b49;
-  --secondary-foreground: #e5eaf0;
-  --accent: #78b9c2;
-  --accent-foreground: #0e1a1e;
-  --accent-soft: #1f3940;
-  --accent-soft-foreground: #a9d5db;
-  --ring: #78b9c2;
-  --success: #6dc69a;
-  --success-soft: #1c3529;
-  --warning: #e2b766;
-  --warning-soft: #3a301f;
-  --danger: #ef918a;
-  --danger-soft: #422a2b;
-  --sidebar: #1b222b;
-  --chart-1: #4aaec0;
-  --chart-2: #7aae4a;
-  --chart-3: #a085d6;
-  --chart-4: #d19a3a;
+  --background: #0f1714;
+  --foreground: #ecf2ed;
+  --body: #d6e0d9;
+  --card: #1c2b23;
+  --card-foreground: #ecf2ed;
+  --popover: #24352b;
+  --popover-foreground: #ecf2ed;
+  --muted: #26362c;
+  --muted-foreground: #9fada5;
+  --border: #2c3d33;
+  --input: #64806f;
+  --primary: #8ccbae;
+  --primary-hover: #6fb795;
+  --primary-foreground: #0d1e17;
+  --secondary: #26362c;
+  --secondary-foreground: #ecf2ed;
+  --accent: #8ccbae;
+  --accent-foreground: #0d1e17;
+  --accent-soft: #1b382c;
+  --accent-soft-foreground: #c3e6d4;
+  --ring: #8ccbae;
+  --success: #6ec79b;
+  --success-soft: #153126;
+  --warning: #e6b866;
+  --warning-soft: #332817;
+  --danger: #ee9087;
+  --danger-soft: #3b2220;
+  --info: #91b7d8;
+  --info-soft: #1a2b38;
+  --info-border: #2c455c;
+  --sidebar: #14201a;
+  --panel: #18261f;
+  --nav-selected: #203f32;
+  --nav-selected-foreground: #d5efe0;
+  --nav-marker: #8ccbae;
+  --verified-surface: #172a20;
+  --verified-border: #2e4a3b;
+  --verified-foreground: #a7d9be;
+  --ai-surface: #2a2217;
+  --ai-border: #5c4929;
+  --ai-foreground: #e9c37d;
+  --chart-1: #e4b45e;
+  --chart-2: #dd8f5d;
+  --chart-3: #e27c72;
+  --chart-4: #849a8d;
+  --chart-grid: #26372d;
+  --chart-axis: #9fada5;
+  --chart-empty: #31443a;
 }
 
 @theme inline {
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-body: var(--body);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -103,6 +151,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -117,15 +166,91 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-border: var(--info-border);
   --color-sidebar: var(--sidebar);
+  --color-panel: var(--panel);
+  --color-nav-selected: var(--nav-selected);
+  --color-nav-selected-foreground: var(--nav-selected-foreground);
+  --color-nav-marker: var(--nav-marker);
+  --color-verified-surface: var(--verified-surface);
+  --color-verified-border: var(--verified-border);
+  --color-verified-foreground: var(--verified-foreground);
+  --color-ai-surface: var(--ai-surface);
+  --color-ai-border: var(--ai-border);
+  --color-ai-foreground: var(--ai-foreground);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
+  --color-chart-empty: var(--chart-empty);
   --radius-sm: 0.25rem;
   --radius-md: 0.375rem;
   --radius-lg: 0.5rem;
   --radius-xl: 0.75rem;
+}
+
+/*
+ * Type scale (Phase V1). Use these sizes and no others in new work:
+ *   text-xs     12px  dates, hints, small labels
+ *   text-small  13px  secondary text, descriptions, small tabs
+ *   text-sm     14px  body text, buttons, tables (the page default)
+ *   text-base   16px  card and section titles
+ *   text-xl/2xl 20-24px  page titles
+ */
+@theme {
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.25rem;
+
+  /*
+   * Motion (Phase V1): short and quiet, only for things that open and close.
+   * Each one becomes a class, for example "animate-dialog-in".
+   * Turned off when the computer asks for reduced motion (see the end of this file).
+   */
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-fade-out: fade-out 120ms ease-in;
+  --animate-dialog-in: dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-dialog-out: dialog-out 120ms ease-in;
+  --animate-menu-in: menu-in 140ms ease-out;
+  --animate-menu-out: fade-out 100ms ease-in;
+  --animate-sheet-in: sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-out: sheet-out 160ms ease-in;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+  }
+  /* Dialogs grow very slightly into place. "transform" does not clash with
+     the centring, which Tailwind does with the separate "translate" property. */
+  @keyframes dialog-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes dialog-out {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.98); }
+  }
+  /* Menus drop down a few pixels from their button. */
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  /* The mobile navigation drawer slides in from the left. */
+  @keyframes sheet-in {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes sheet-out {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+  }
 }
 
 @layer base {
@@ -162,13 +287,19 @@
   .dark input[type="datetime-local"] {
     color-scheme: dark;
   }
+  /* Numbers in tables use equal-width digits, so columns line up. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
   ::selection {
     background-color: var(--accent-soft);
     color: var(--accent-soft-foreground);
   }
-  /* Dark mode: scrollbars in the same slate tones as the surfaces. */
+  /* Dark mode: the browser's own parts (scrollbars, dropdown lists, autofill,
+     date pickers) are drawn dark too, and scrollbars use the field-border colour. */
   .dark {
-    scrollbar-color: #475464 transparent;
+    color-scheme: dark;
+    scrollbar-color: var(--input) transparent;
   }
 }
 
@@ -181,5 +312,18 @@
     background-position: right 0.6rem center;
     background-repeat: no-repeat;
     background-size: 16px;
+  }
+}
+
+/* Reduced motion: when the computer asks for less movement, every animation and
+   transition ends at once. Loading spinners keep turning, so waiting is still visible. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

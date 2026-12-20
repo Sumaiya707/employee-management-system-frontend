@@ -1,0 +1,39 @@
+// Today's attendance as ONE divided bar (Super Admin, HR and Department Head).
+// Every person is in at most one part. People with no shift today, or on one of
+// their holidays, are not counted (the backend decides).
+//   attendance  { date, isHoliday, clockedIn, stillWorking, finished, onLeave, notClockedInYet }
+//   note        optional extra text after the date, e.g. the team size
+import { useSession } from '@/features/auth/useSession'
+import { formatDate } from '@/lib/format'
+import { SectionCard, ViewAllLink } from './cards'
+import { SegmentBar } from './charts'
+
+export function AttendanceBar({ attendance, title, note }) {
+  const { can } = useSession()
+
+  const parts = [
+    { label: 'Still working', hint: 'Not clocked out yet', value: attendance.stillWorking, color: 'bg-chart-1' },
+    { label: 'Finished', hint: 'Clocked in and out', value: attendance.finished, color: 'bg-chart-2' },
+    { label: 'On leave', hint: 'Approved leave, no clock-in', value: attendance.onLeave, color: 'bg-chart-3' },
+    { label: 'Not clocked in yet', hint: 'Expected to work today', value: attendance.notClockedInYet, color: 'bg-chart-4' },
+  ]
+
+  let description = formatDate(attendance.date) + ' · ' + attendance.clockedIn + ' clocked in'
+  if (note) {
+    description = description + ' · ' + note
+  }
+  // isHoliday = today is a holiday for EVERYONE.
+  if (attendance.isHoliday) {
+    description = description + ' · Holiday'
+  }
+
+  return (
+    <SectionCard
+      title={title}
+      description={description}
+      action={can('attendance:view') ? <ViewAllLink to="/attendance?view=daily">See who</ViewAllLink> : null}
+    >
+      <SegmentBar parts={parts} />
+    </SectionCard>
+  )
+}

@@ -6,12 +6,14 @@ import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
+import { UserAvatar } from '@/components/UserAvatar'
+import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
-import { activityLabel, formatDateTime, fullName } from '@/lib/format'
+import { addDays, getToday, longDateText } from '@/lib/calendarDates'
+import { activityLabel, formatTime, fullName } from '@/lib/format'
 import { useListActivityLogsQuery } from './activityApi'
 
 const DEFAULTS = { search: '', module: '', action: '', from: '', to: '' }
@@ -20,15 +22,16 @@ const DEFAULTS = { search: '', module: '', action: '', from: '', to: '' }
 // (the same names the backend services use when they call logActivity).
 const MODULES = [
   { value: 'announcements', label: 'Announcements', actions: ['announcement.create', 'announcement.update', 'announcement.publish', 'announcement.delete'] },
-  { value: 'attendance', label: 'Attendance', actions: ['attendance.clock_in', 'attendance.clock_out', 'attendance.correct'] },
-  { value: 'auth', label: 'Auth', actions: ['auth.login', 'auth.login_failed', 'auth.login_blocked', 'auth.logout', 'auth.password_change'] },
-  { value: 'departments', label: 'Departments', actions: ['department.create', 'department.update', 'department.activate', 'department.deactivate'] },
-  { value: 'designations', label: 'Designations', actions: ['designation.create', 'designation.update', 'designation.activate', 'designation.deactivate'] },
+  { value: 'attendance', label: 'Attendance', actions: ['attendance.clock_in', 'attendance.clock_out', 'attendance.add', 'attendance.correct'] },
+  { value: 'auth', label: 'Login & password', actions: ['auth.login', 'auth.login_failed', 'auth.login_blocked', 'auth.logout', 'auth.password_change'] },
+  { value: 'departments', label: 'Departments', actions: ['department.create', 'department.update', 'department.activate', 'department.deactivate', 'department.delete'] },
+  { value: 'designations', label: 'Designations', actions: ['designation.create', 'designation.update', 'designation.activate', 'designation.deactivate', 'designation.delete'] },
   {
     value: 'employees',
     label: 'Employees',
     actions: ['employee.create', 'employee.update', 'employee.password_reset', 'employee_document.upload', 'employee_document.delete'],
   },
+  { value: 'events', label: 'Events', actions: ['event.create', 'event.update', 'event.delete', 'event.cover_update', 'event.cover_remove'] },
   {
     value: 'leave',
     label: 'Leave',
@@ -46,9 +49,31 @@ const MODULES = [
       'work_calendar.update',
     ],
   },
-  { value: 'profile', label: 'Profile', actions: ['profile.update', 'profile.photo_update'] },
+  {
+    value: 'payroll',
+    label: 'Payroll & salaries',
+    actions: [
+      'payroll.create',
+      'payroll.submit',
+      'payroll.return',
+      'payroll.approve',
+      'payroll.review_days',
+      'payroll.adjustment_add',
+      'payroll.adjustment_remove',
+      'payroll.payment_record',
+      'payroll.payment_cancel',
+      'salary.create',
+      'salary.correct',
+    ],
+  },
+  { value: 'profile', label: 'Profile', actions: ['profile.update', 'profile.photo_update', 'profile.photo_remove'] },
   { value: 'reports', label: 'Reports', actions: ['report.export'] },
   { value: 'roles', label: 'Roles', actions: ['role.create', 'role.update', 'role.activate', 'role.deactivate', 'user.permissions_update'] },
+  {
+    value: 'tasks',
+    label: 'Tasks',
+    actions: ['task.create', 'task.update', 'task.reassign', 'task.start', 'task.progress', 'task.submit', 'task.complete', 'task.return', 'task.cancel'],
+  },
   {
     value: 'shifts',
     label: 'Shifts',
@@ -56,6 +81,71 @@ const MODULES = [
   },
   { value: 'users', label: 'Users', actions: ['user.create', 'user.update', 'user.role_change', 'user.password_reset'] },
 ]
+
+// The name of a module, as in the Module filter.
+function moduleLabel(value) {
+  const found = MODULES.find((item) => item.value === value)
+  return found ? found.label : value
+}
+
+// The day an entry was written: "YYYY-MM-DD" in the viewer's time zone, the same as
+// the time shown beside it. (en-CA writes dates as YYYY-MM-DD.)
+function dayOf(log) {
+  return new Date(log.createdAt).toLocaleDateString('en-CA')
+}
+
+// "Today", "Yesterday" or "Wednesday, 16 December 2026".
+function dayHeading(day) {
+  const today = getToday().text
+  if (day === today) {
+    return 'Today'
+  }
+  if (day === addDays(today, -1)) {
+    return 'Yesterday'
+  }
+  return longDateText(day)
+}
+
+// Puts the entries into one group per day: [{ day, logs }], newest first
+// (the order the backend sends them in).
+function groupByDay(logs) {
+  const groups = []
+  for (const log of logs) {
+    const day = dayOf(log)
+    let group = groups[groups.length - 1]
+    if (!group || group.day !== day) {
+      group = { day: day, logs: [] }
+      groups.push(group)
+    }
+    group.logs.push(log)
+  }
+  return groups
+}
+
+// One entry: who, what and when. No person = done by the system (for example a
+// failed login with an unknown email).
+function ActivityRow({ log }) {
+  return (
+    <li className="flex gap-3 px-4 py-3 sm:px-5">
+      {log.actor ? <UserAvatar person={log.actor} /> : <span className="size-8 shrink-0 rounded-full bg-muted" aria-hidden="true" />}
+      <div className="min-w-0 flex-1">
+        <p className="text-sm break-words">{log.description || activityLabel(log.action)}</p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          {log.actor ? fullName(log.actor) + ' (' + log.actor.email + ')' : 'System'}
+          {' · ' + activityLabel(log.action)}
+        </p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <time dateTime={log.createdAt} className="text-[13px] text-muted-foreground tabular-nums">
+          {formatTime(log.createdAt)}
+        </time>
+        <span className="hidden sm:block">
+          <Badge variant="neutral">{moduleLabel(log.module)}</Badge>
+        </span>
+      </div>
+    </li>
+  )
+}
 
 // A labelled date input (the same as on the Attendance page).
 function DateFilter({ id, label, value, onChange }) {
@@ -151,45 +241,18 @@ export default function ActivityLogPage() {
         ) : null}
         {!rangeInvalid && logs.data && logs.data.items.length > 0 ? (
           <div aria-busy={logs.isFetching}>
-            <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  {/* Below 1024px Date & time, Module and Action move under the person. */}
-                  <TableHead className="hidden lg:table-cell">Date &amp; time</TableHead>
-                  <TableHead>Done by</TableHead>
-                  <TableHead className="hidden lg:table-cell">Module</TableHead>
-                  <TableHead className="hidden lg:table-cell">Action</TableHead>
-                  <TableHead>Details</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody className={logs.isFetching ? 'opacity-60' : undefined}>
-                {logs.data.items.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell className="hidden lg:table-cell whitespace-nowrap tabular-nums">{formatDateTime(log.createdAt)}</TableCell>
-                    <TableCell>
-                      {/* No person = done by the system (for example a failed login with an unknown email). */}
-                      {log.actor ? (
-                        <>
-                          <span className="font-medium">{fullName(log.actor)}</span>
-                          <span className="block text-xs text-muted-foreground">{log.actor.email}</span>
-                        </>
-                      ) : (
-                        <span className="text-muted-foreground">System</span>
-                      )}
-                      {/* Phones and tablets: date and time, module and action. */}
-                      <TableCellNote>
-                        {formatDateTime(log.createdAt) + ' · '}
-                        <span className="capitalize">{log.module}</span>
-                        {' · ' + activityLabel(log.action)}
-                      </TableCellNote>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell capitalize">{log.module}</TableCell>
-                    <TableCell className="hidden lg:table-cell whitespace-nowrap">{activityLabel(log.action)}</TableCell>
-                    <TableCell className="max-w-md whitespace-normal text-muted-foreground">{log.description}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <div className={logs.isFetching ? 'opacity-60' : undefined}>
+              {groupByDay(logs.data.items).map((group) => (
+                <section key={group.day} className="border-b last:border-b-0">
+                  <h2 className="bg-muted/40 px-4 py-2 text-[13px] font-medium sm:px-5">{dayHeading(group.day)}</h2>
+                  <ul className="divide-y">
+                    {group.logs.map((log) => (
+                      <ActivityRow key={log.id} log={log} />
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
             <Pagination meta={logs.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={logs.isFetching} />
           </div>
         ) : null}

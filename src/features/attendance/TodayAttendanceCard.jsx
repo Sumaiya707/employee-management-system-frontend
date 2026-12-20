@@ -1,4 +1,4 @@
-import { Loader2Icon, LogInIcon, LogOutIcon } from 'lucide-react'
+import { CalendarOffIcon, Loader2Icon, LogInIcon, LogOutIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { AttendanceStatusBadge, DayStatusBadge } from '@/components/StatusBadges'
@@ -43,11 +43,22 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     startsOn = today.data.startsOn
   }
 
-  // "not_joined" = attendance has not started, "not_started" = no record yet,
+  // The employee's own holiday on this date ({ date, name, category }), or null.
+  // The backend uses the same rule as clock-in (an "everyone" holiday, or one of
+  // the employee's religion), so clocking in would be refused on this day.
+  let holiday = null
+  if (today.data && today.data.holiday) {
+    holiday = today.data.holiday
+  }
+
+  // "not_joined" = attendance has not started, "holiday" = no record and today is
+  // the employee's holiday (no "Clock in" button), "not_started" = no record yet,
   // "working" = clocked in, "done" = clocked out.
   let status
   if (!record && startsOn) {
     status = 'not_joined'
+  } else if (!record && holiday) {
+    status = 'holiday'
   } else if (!record) {
     status = 'not_started'
   } else if (record.isOpen) {
@@ -86,8 +97,11 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
   }
 
   // For an overnight shift time in the morning, the record (and this date) is last night's.
+  // On a holiday the date is not called a working day.
   let dateText = 'Your attendance for today'
-  if (today.data) {
+  if (today.data && holiday) {
+    dateText = formatDate(today.data.workDate) + ' · Holiday'
+  } else if (today.data) {
     dateText = formatDate(today.data.workDate) + ' (company working day)'
   }
   // The shift planned for this record, if there is one.
@@ -122,6 +136,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
           </Button>
         ) : null}
         {status === 'done' ? <p className="text-sm text-muted-foreground">You have finished today's attendance.</p> : null}
+        {status === 'holiday' ? <p className="text-sm text-muted-foreground">No clock-in needed on a holiday.</p> : null}
       </div>
     )
   }
@@ -135,6 +150,13 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
           {record.status ? <DayStatusBadge status={record.status} /> : null}
           <AttendanceStatusBadge record={record} />
         </div>
+      ) : null}
+      {/* The holiday's name, also when a record exists (for example one HR added). */}
+      {holiday ? (
+        <p className="mt-2 flex items-center gap-2 text-sm font-medium text-accent">
+          <CalendarOffIcon className="size-4 shrink-0" aria-hidden="true" />
+          Holiday: {holiday.name}
+        </p>
       ) : null}
       {today.data && status === 'not_started' ? <p className="mt-2 text-sm text-muted-foreground">You have not clocked in today.</p> : null}
       {status === 'not_joined' ? <p className="mt-2 text-sm text-muted-foreground">Your attendance starts on {formatDate(startsOn)}.</p> : null}

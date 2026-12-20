@@ -119,12 +119,13 @@ export function RequireSuperAdmin({ children }) {
   return children
 }
 
-// A page only one role may open (Workplace Reports). The backend
+// A page only some roles may open (Workplace Reports). roleKeys is the list
+// of allowed role keys, e.g. ['employee', 'department_head']. The backend
 // checks the same rule (requireEmployeeRole.js / requireHrRole.js).
-export function RequireRole({ roleKey, children }) {
+export function RequireRole({ roleKeys, children }) {
   const { user } = useSession()
-  // Block users whose role does not match
-  if (!user || !user.role || user.role.key !== roleKey) {
+  // Block users whose role is not in the list
+  if (!user || !user.role || !roleKeys.includes(user.role.key)) {
     return <ForbiddenPage />
   }
   return children

@@ -13,7 +13,12 @@ export function DropdownMenuContent({ className, sideOffset = 6, align = 'end', 
       <MenuPrimitive.Content
         sideOffset={sideOffset}
         align={align}
-        className={cn('z-50 min-w-44 overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg', className)}
+        // The menu drops down a few pixels from its button and fades out when it closes.
+        // Dark mode: a clearer border, a hairline of light on top and a deeper shadow.
+        className={cn(
+          'z-50 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg dark:border-input/50 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_12px_32px_-8px_rgb(0_0_0/0.55)] data-[state=open]:animate-menu-in data-[state=closed]:animate-menu-out',
+          className,
+        )}
         {...props}
       />
     </MenuPrimitive.Portal>

@@ -1,35 +1,25 @@
 // HR's view of one workplace report: reporter, details, files, status, priority
 // and messages. HR cannot change the employee's original details or files.
-import { ArrowLeftIcon, EyeOffIcon, Loader2Icon, Trash2Icon } from 'lucide-react'
+import { EyeOffIcon, Loader2Icon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/input'
 import { normalizeError } from '@/lib/apiError'
-import { formatDateTime } from '@/lib/format'
+import { ReportHeader, BackLink } from './ReportHeader'
 import { ReportInformation } from './ReportInformation'
 import { ReportMessages } from './ReportMessages'
-import { StatusBadge, StatusTimeline } from './ReportStatus'
-import { PRIORITIES, reportTitle } from './reportOptions'
+import { ReportProgress } from './ReportStatus'
+import { PRIORITIES } from './reportOptions'
 import { useChangeReportPriorityMutation, useChangeReportStatusMutation, useDeleteReportAsHrMutation, useGetReportForHrQuery } from './workplaceReportsApi'
 
 // Reload every 30 seconds to show new employee messages
 const REFRESH_EVERY_MS = 30000
-
-function BackLink() {
-  return (
-    <Link to="/workplace-reports" className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
-      <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
-      Workplace Reports
-    </Link>
-  )
-}
 
 // Find the only allowed next status for HR
 // New -> Under Review -> Resolved; Resolved is final.
@@ -41,6 +31,40 @@ function nextStatusStep(status) {
     return { status: 'resolved', buttonText: 'Mark as resolved', question: 'Mark this report as resolved?' }
   }
   return null
+}
+
+// The reporter: name, employee code and department, or "Anonymous".
+// The backend sends only "Anonymous" for anonymous reports; nothing else exists to show.
+function ReporterDetails({ reporter }) {
+  if (reporter.isAnonymous) {
+    return (
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground" aria-hidden="true">
+          <EyeOffIcon className="size-4" />
+        </span>
+        <div className="text-sm">
+          <p className="font-medium">Anonymous</p>
+          <p className="text-xs text-muted-foreground">The reporter chose not to share their name.</p>
+        </div>
+      </div>
+    )
+  }
+
+  let details = reporter.employeeCode || 'No employee code'
+  if (reporter.department) {
+    details = details + ' · ' + reporter.department
+  }
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-soft-foreground" aria-hidden="true">
+        {reporter.name.slice(0, 1).toUpperCase()}
+      </span>
+      <div className="min-w-0 text-sm">
+        <p className="font-medium break-words">{reporter.name}</p>
+        <p className="text-xs text-muted-foreground">{details}</p>
+      </div>
+    </div>
+  )
 }
 
 export default function HrReportDetailsPage() {
@@ -60,7 +84,7 @@ export default function HrReportDetailsPage() {
   if (reportQuery.isError) {
     return (
       <>
-        <BackLink />
+        <BackLink to="/workplace-reports" text="Workplace Reports" />
         <ErrorState error={reportQuery.error} onRetry={reportQuery.refetch} />
       </>
     )
@@ -103,40 +127,20 @@ export default function HrReportDetailsPage() {
     }
   }
 
-  // Hide reporter identity for anonymous submissions
-  // The backend sends only "Anonymous"; nothing else exists to show.
-  let reporterBlock = (
-    <p className="flex items-center gap-2 text-sm">
-      <EyeOffIcon className="size-4 text-muted-foreground" aria-hidden="true" />
-      Anonymous
-    </p>
-  )
-  if (!report.reporter.isAnonymous) {
-    reporterBlock = (
-      <div className="text-sm">
-        <p className="font-medium">{report.reporter.name}</p>
-        <p className="text-muted-foreground">
-          {report.reporter.employeeCode || '—'}
-          {report.reporter.department ? ' · ' + report.reporter.department : ''}
-        </p>
-      </div>
-    )
-  }
-
   return (
     <>
-      <PageHeader
-        title={reportTitle(report)}
-        description={report.editedAt ? 'Edited by the reporter on ' + formatDateTime(report.editedAt) : 'Submitted by an employee'}
+      <ReportHeader
+        report={report}
+        backTo="/workplace-reports"
+        backText="Workplace Reports"
+        priority={report.priority}
         actions={
           <Button variant="destructive-outline" onClick={() => setDeleteConfirmOpen(true)}>
             <Trash2Icon aria-hidden="true" />
             Delete
           </Button>
         }
-      >
-        <BackLink />
-      </PageHeader>
+      />
 
       {report.immediateDanger && !isResolved ? (
         <Alert variant="danger" className="mb-4">
@@ -144,53 +148,53 @@ export default function HrReportDetailsPage() {
         </Alert>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="flex flex-col gap-4 lg:col-span-2">
-          <ReportInformation report={report} apiPath={'/workplace-reports/' + report.id} canChangeFiles={false} />
-          <ReportMessages report={report} viewer="hr" />
-        </div>
-
-        <div className="flex flex-col gap-4 self-start">
-          <Card>
-            <CardHeader>
-              <CardTitle>Reporter</CardTitle>
-            </CardHeader>
-            <CardContent>{reporterBlock}</CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Status and priority</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <StatusBadge report={report} />
-
-              {/* Show only the next allowed status step */}
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        {/* Phones and tablets: the review panel comes first; desktop: on the right */}
+        <Card className="lg:order-2">
+          <CardHeader>
+            <CardTitle>Review</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-5">
+            {/* Show only the next allowed status step */}
+            <div className="flex flex-col gap-2">
               {nextStep ? (
                 <Button onClick={() => setStatusConfirmOpen(true)} disabled={statusState.isLoading}>
                   {statusState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
                   {nextStep.buttonText}
                 </Button>
               ) : (
-                <p className="text-xs text-muted-foreground">This report is resolved and cannot be reopened.</p>
+                <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">This report is resolved and cannot be reopened.</p>
               )}
+            </div>
 
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="priority" className="text-xs text-muted-foreground">
-                  Priority (only HR sees this)
-                </label>
-                <NativeSelect id="priority" value={report.priority} onChange={handlePriorityChange} disabled={isResolved || priorityState.isLoading}>
-                  {PRIORITIES.map((priority) => (
-                    <option key={priority.value} value={priority.value}>
-                      {priority.label}
-                    </option>
-                  ))}
-                </NativeSelect>
-              </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="priority" className="text-xs font-medium text-muted-foreground">
+                Priority <span className="font-normal">(only HR sees this)</span>
+              </label>
+              <NativeSelect id="priority" value={report.priority} onChange={handlePriorityChange} disabled={isResolved || priorityState.isLoading}>
+                {PRIORITIES.map((priority) => (
+                  <option key={priority.value} value={priority.value}>
+                    {priority.label}
+                  </option>
+                ))}
+              </NativeSelect>
+            </div>
 
-              <StatusTimeline report={report} />
-            </CardContent>
-          </Card>
+            <div className="border-t pt-5">
+              <h3 className="mb-3 text-xs font-medium text-muted-foreground">Progress</h3>
+              <ReportProgress report={report} />
+            </div>
+
+            <div className="border-t pt-5">
+              <h3 className="mb-3 text-xs font-medium text-muted-foreground">Reporter</h3>
+              <ReporterDetails reporter={report.reporter} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <div className="flex min-w-0 flex-col gap-4 lg:order-1 lg:col-span-2">
+          <ReportInformation report={report} apiPath={'/workplace-reports/' + report.id} canChangeFiles={false} />
+          <ReportMessages report={report} viewer="hr" />
         </div>
       </div>
 

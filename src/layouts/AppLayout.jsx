@@ -1,11 +1,18 @@
 import { Suspense } from 'react'
-import { Outlet } from 'react-router'
+import { Outlet, useLocation } from 'react-router'
 import { LoadingBlock } from '@/components/QueryState'
+import { LunchBreakModal } from '@/features/lunch/LunchBreakModal'
+import { cn } from '@/lib/utils'
 import { Header } from './Header'
+import { RelatedTabs } from './RelatedTabs'
 import { Sidebar } from './Sidebar'
 
 // The signed-in application: sidebar (desktop) or drawer (mobile), header, page.
 export function AppLayout() {
+  const { pathname } = useLocation()
+  // The AI Assistant fills the whole page; every other page has margins and a maximum width.
+  const isChat = pathname === '/assistant' || pathname.startsWith('/assistant/')
+
   return (
     <div className="min-h-svh bg-background">
       <a
@@ -17,12 +24,19 @@ export function AppLayout() {
       <Sidebar />
       <div className="flex min-h-svh flex-col lg:pl-64">
         <Header />
-        <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 outline-none sm:px-6 lg:px-8 lg:py-8">
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className={cn('w-full flex-1 outline-none', isChat ? '' : 'mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8')}
+        >
+          <RelatedTabs />
           <Suspense fallback={<LoadingBlock />}>
             <Outlet />
           </Suspense>
         </main>
       </div>
+      {/* The running lunch break, in the middle of the screen on every page. */}
+      <LunchBreakModal />
     </div>
   )
 }

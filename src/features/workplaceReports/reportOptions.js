@@ -1,6 +1,6 @@
 // Fixed choices and labels for workplace reports, shared by all report pages.
 // The values match the backend exactly (models/WorkplaceReport.js).
-import { formatDate } from '@/lib/format'
+import { formatDate, formatDateTime } from '@/lib/format'
 import { timeAgo } from '@/lib/relativeTime'
 
 export const CATEGORIES = [
@@ -58,11 +58,46 @@ export function priorityLabel(value) {
   return findLabel(PRIORITIES, value)
 }
 
+// The day the report was submitted, in the viewer's own time zone: "12 Dec 2026"
+export function submittedDay(report) {
+  return new Date(report.submittedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+}
+
 // Build a report title from category and date
 export function reportTitle(report) {
-  // Show the submit day in the viewer's own time zone
-  const submittedDay = new Date(report.submittedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
-  return categoryLabel(report.category) + ' report · ' + submittedDay
+  return categoryLabel(report.category) + ' report · ' + submittedDay(report)
+}
+
+// The heading of a report: "Harassment report"
+export function reportHeading(report) {
+  return categoryLabel(report.category) + ' report'
+}
+
+// A short reference to the report: the last 6 characters of its id, e.g. "3F9A2C".
+// Only for reading out or comparing; there is no separate report number.
+export function reportReference(report) {
+  return report.id.slice(-6).toUpperCase()
+}
+
+// "Submitted 12 Dec 2026, 14:30"
+export function submittedText(report) {
+  return 'Submitted ' + formatDateTime(report.submittedAt)
+}
+
+// Colours used for status and priority on every report page, in both themes.
+//   New: blue · Under Review: violet · Resolved: green
+//   Urgent: red · High: orange · Medium: yellow
+// badge = the badge colours; dot = a small solid marker of the same colour.
+export const STATUS_STYLES = {
+  new: { badge: 'bg-info-soft text-info', dot: 'bg-info' },
+  under_review: { badge: 'bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300', dot: 'bg-violet-600 dark:bg-violet-400' },
+  resolved: { badge: 'bg-success-soft text-success', dot: 'bg-success' },
+}
+
+export const PRIORITY_STYLES = {
+  urgent: { badge: 'bg-danger-soft text-danger', dot: 'bg-danger' },
+  high: { badge: 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300', dot: 'bg-orange-500 dark:bg-orange-400' },
+  medium: { badge: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-300/15 dark:text-yellow-200', dot: 'bg-yellow-500 dark:bg-yellow-300' },
 }
 
 // Show status with its relative time
@@ -75,28 +110,6 @@ export function statusWithTime(report) {
     return 'Under Review · Started ' + timeAgo(report.reviewStartedAt)
   }
   return 'New · ' + timeAgo(report.submittedAt)
-}
-
-// Badge colour for each report status
-export function statusBadgeVariant(status) {
-  if (status === 'resolved') {
-    return 'success'
-  }
-  if (status === 'under_review') {
-    return 'warning'
-  }
-  return 'accent'
-}
-
-// Badge colour for each HR priority
-export function priorityBadgeVariant(priority) {
-  if (priority === 'urgent') {
-    return 'danger'
-  }
-  if (priority === 'high') {
-    return 'warning'
-  }
-  return 'neutral'
 }
 
 // Describe when the incident happened

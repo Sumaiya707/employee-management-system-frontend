@@ -2,17 +2,41 @@
 //   apiPath         '/workplace-reports/mine/<id>' (employee) or '/workplace-reports/<id>' (HR)
 //   canChangeFiles  true only for the employee while the report is New
 // HR can only view and download files: no add or remove buttons for HR.
-import { DownloadIcon, EyeIcon, FileTextIcon, Loader2Icon, PaperclipIcon, Trash2Icon } from 'lucide-react'
+import { CalendarIcon, DownloadIcon, EyeIcon, FileImageIcon, FileTextIcon, Loader2Icon, MapPinIcon, PaperclipIcon, SirenIcon, Trash2Icon, UsersIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
-import { DetailList } from '@/components/DetailList'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { fileSizeText } from '@/features/leave/leaveDocuments'
 import { normalizeError } from '@/lib/apiError'
 import { downloadReport, viewFile } from '@/lib/download'
+import { formatDateTime } from '@/lib/format'
 import { DOCX_TYPE, FILE_ACCEPT, MAX_FILES, categoryLabel, fileProblem, incidentWhenText } from './reportOptions'
+import { CategoryIcon } from './ReportStatus'
 import { useRemoveAttachmentMutation, useUploadAttachmentMutation } from './workplaceReportsApi'
+
+// One labelled fact with an icon. An empty value shows "Not provided".
+function Fact({ icon, label, children }) {
+  return (
+    <div className="flex min-w-0 gap-3">
+      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground" aria-hidden="true">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="mt-0.5 text-sm break-words text-foreground">{children ? children : <span className="text-muted-foreground italic">Not provided</span>}</dd>
+      </div>
+    </div>
+  )
+}
+
+// Images get a picture icon; PDF and DOCX files a page icon
+function FileIcon({ contentType }) {
+  if (contentType.startsWith('image/')) {
+    return <FileImageIcon className="size-4" />
+  }
+  return <FileTextIcon className="size-4" />
+}
 
 export function ReportInformation({ report, apiPath, canChangeFiles }) {
   const fileInputRef = useRef(null)
@@ -21,24 +45,10 @@ export function ReportInformation({ report, apiPath, canChangeFiles }) {
   const [removeAttachment] = useRemoveAttachmentMutation()
 
   // Describe the person involved in plain words
-  let personText = 'None'
+  let personText = 'No one named'
   if (report.personInvolved.type === 'external') {
     personText = 'Someone outside PeopleDesk: ' + report.personInvolved.description
   }
-
-  let dangerText = 'No'
-  if (report.immediateDanger) {
-    dangerText = 'Yes'
-  }
-
-  const details = [
-    { label: 'Category', value: categoryLabel(report.category) },
-    { label: 'When', value: incidentWhenText(report) },
-    { label: 'Location', value: report.incidentLocation },
-    { label: 'Immediate danger', value: dangerText },
-    { label: 'Person involved', value: personText, wide: true },
-    { label: 'Description', value: <span className="whitespace-pre-line">{report.description}</span>, wide: true },
-  ]
 
   // Open images and PDFs; DOCX files are downloaded
   async function openFile(attachment) {
@@ -101,11 +111,39 @@ export function ReportInformation({ report, apiPath, canChangeFiles }) {
         <CardTitle>Report details</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
-        <DetailList items={details} />
+        {/* The facts: two columns on wider screens, one on phones */}
+        <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+          <Fact icon={<CategoryIcon category={report.category} className="size-4" />} label="Category">
+            {categoryLabel(report.category)}
+          </Fact>
+          <Fact icon={<CalendarIcon className="size-4" />} label="When it happened">
+            {incidentWhenText(report)}
+          </Fact>
+          <Fact icon={<MapPinIcon className="size-4" />} label="Location">
+            {report.incidentLocation}
+          </Fact>
+          <Fact icon={<SirenIcon className="size-4" />} label="Immediate danger">
+            {report.immediateDanger ? <span className="font-medium text-danger">Yes, someone may be in danger</span> : 'No'}
+          </Fact>
+          <div className="sm:col-span-2">
+            <Fact icon={<UsersIcon className="size-4" />} label="Person involved">
+              {personText}
+            </Fact>
+          </div>
+        </dl>
 
-        <div className="flex flex-col gap-2">
+        {/* What happened, in the reporter's own words */}
+        <div className="border-t pt-5">
+          <h3 className="text-xs text-muted-foreground">Description</h3>
+          <p className="mt-1.5 text-sm leading-relaxed break-words whitespace-pre-line text-foreground">{report.description}</p>
+          {report.editedAt ? <p className="mt-2 text-xs text-muted-foreground">Edited by the reporter on {formatDateTime(report.editedAt)}</p> : null}
+        </div>
+
+        <div className="flex flex-col gap-3 border-t pt-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-medium">Attachments ({report.attachments.length})</p>
+            <h3 className="text-sm font-medium">
+              Attachments <span className="font-normal text-muted-foreground">({report.attachments.length})</span>
+            </h3>
             {canChangeFiles ? (
               <>
                 <input ref={fileInputRef} type="file" accept={FILE_ACCEPT} className="hidden" onChange={handleFileChosen} />
@@ -117,30 +155,43 @@ export function ReportInformation({ report, apiPath, canChangeFiles }) {
             ) : null}
           </div>
 
-          {report.attachments.length === 0 ? <p className="text-sm text-muted-foreground">No files were attached.</p> : null}
+          {report.attachments.length === 0 ? (
+            <p className="flex items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground">
+              <PaperclipIcon className="size-4" aria-hidden="true" />
+              No files were attached.
+            </p>
+          ) : null}
 
-          <ul className="flex flex-col gap-2">
-            {report.attachments.map((attachment) => (
-              <li key={attachment.id} className="flex flex-wrap items-center gap-3 rounded-md border px-3 py-2">
-                <FileTextIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate text-sm">{attachment.fileName}</span>
-                <span className="text-xs text-muted-foreground">{fileSizeText(attachment.size)}</span>
-                <span className="flex gap-1">
-                  <Button variant="ghost" size="icon-sm" onClick={() => openFile(attachment)} aria-label={'View ' + attachment.fileName}>
-                    <EyeIcon aria-hidden="true" />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" onClick={() => saveFile(attachment)} aria-label={'Download ' + attachment.fileName}>
-                    <DownloadIcon aria-hidden="true" />
-                  </Button>
-                  {canChangeFiles ? (
-                    <Button variant="ghost" size="icon-sm" className="text-danger" onClick={() => handleRemove(attachment)} aria-label={'Remove ' + attachment.fileName}>
-                      <Trash2Icon aria-hidden="true" />
+          {report.attachments.length > 0 ? (
+            <ul className="grid gap-2 md:grid-cols-2">
+              {report.attachments.map((attachment) => (
+                <li key={attachment.id} className="flex min-w-0 items-center gap-3 rounded-md border px-3 py-2">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground" aria-hidden="true">
+                    <FileIcon contentType={attachment.contentType} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm" title={attachment.fileName}>
+                      {attachment.fileName}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{fileSizeText(attachment.size)}</span>
+                  </span>
+                  <span className="flex shrink-0 gap-0.5">
+                    <Button variant="ghost" size="icon-sm" onClick={() => openFile(attachment)} aria-label={'View ' + attachment.fileName} title="View">
+                      <EyeIcon aria-hidden="true" />
                     </Button>
-                  ) : null}
-                </span>
-              </li>
-            ))}
-          </ul>
+                    <Button variant="ghost" size="icon-sm" onClick={() => saveFile(attachment)} aria-label={'Download ' + attachment.fileName} title="Download">
+                      <DownloadIcon aria-hidden="true" />
+                    </Button>
+                    {canChangeFiles ? (
+                      <Button variant="ghost" size="icon-sm" className="text-danger" onClick={() => handleRemove(attachment)} aria-label={'Remove ' + attachment.fileName} title="Remove">
+                        <Trash2Icon aria-hidden="true" />
+                      </Button>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       </CardContent>
     </Card>

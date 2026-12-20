@@ -1,4 +1,5 @@
-// One AI Assistant conversation: the messages, the question box, rename and delete.
+// One AI Assistant conversation: the messages, the question box, and the
+// conversation's three-dot menu (pin, rename, delete: see ConversationMenu.jsx).
 //
 // conversationId = null  -> a new chat: the first question creates it, then the
 //                           page moves to /assistant/<new id>.
@@ -10,27 +11,23 @@
 //
 // Messages are shown as plain text (never as HTML), so an answer can never
 // add code or links to the page.
-import { EllipsisVerticalIcon, HistoryIcon, Loader2Icon, PencilIcon, Trash2Icon } from 'lucide-react'
+import { HistoryIcon, Loader2Icon, PinIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { normalizeError } from '@/lib/apiError'
 import {
   assistantErrorMessage,
   useAskAssistantMutation,
-  useDeleteConversationMutation,
   useGetAssistantUsageQuery,
   useGetConversationQuery,
   useLazyGetConversationQuery,
-  useRenameConversationMutation,
 } from './assistantApi'
 import { AnswerBubble, EmptyChat, QuestionBubble, ThinkingBubble } from './ChatMessages'
 import { ChatComposer } from './ChatComposer'
-import { RenameDialog } from './RenameDialog'
+import { ConversationMenu } from './ConversationMenu'
 
 // onShowChats: opens the list of conversations (smaller screens)
 export function ChatPanel({ conversationId, onShowChats }) {
@@ -40,8 +37,6 @@ export function ChatPanel({ conversationId, onShowChats }) {
   const opened = useGetConversationQuery({ id: conversationId }, { skip: !conversationId, refetchOnMountOrArgChange: true })
   const [loadEarlierPage, earlierRequest] = useLazyGetConversationQuery()
   const [askAssistant, askRequest] = useAskAssistantMutation()
-  const [renameConversation, renameRequest] = useRenameConversationMutation()
-  const [deleteConversation, deleteRequest] = useDeleteConversationMutation()
 
   // Older exchanges loaded with "Load earlier messages", and whether there are more.
   const [earlier, setEarlier] = useState([])
@@ -52,26 +47,22 @@ export function ChatPanel({ conversationId, onShowChats }) {
   const [text, setText] = useState('')
   const [pendingQuestion, setPendingQuestion] = useState(null)
   const [askError, setAskError] = useState(null)
-  // A new title after renaming (null = the loaded title).
-  const [renamedTitle, setRenamedTitle] = useState(null)
-  const [renameOpen, setRenameOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const messagesRef = useRef(null)
 
   let loadedExchanges = []
   let hasMore = false
   let title = 'New chat'
+  let isPinned = false
   if (opened.data) {
     loadedExchanges = opened.data.exchanges
     hasMore = opened.data.hasMore
+    // Kept up to date after a rename or pin (updateOpenChat in assistantApi.js).
     title = opened.data.conversation.title
+    isPinned = opened.data.conversation.pinned
   }
   if (earlierHasMore !== null) {
     hasMore = earlierHasMore
-  }
-  if (renamedTitle) {
-    title = renamedTitle
   }
   const exchanges = [...earlier, ...loadedExchanges, ...added]
 
@@ -118,28 +109,6 @@ export function ChatPanel({ conversationId, onShowChats }) {
     }
   }
 
-  async function saveTitle(newTitle) {
-    try {
-      const conversation = await renameConversation({ id: conversationId, title: newTitle }).unwrap()
-      setRenamedTitle(conversation.title)
-      setRenameOpen(false)
-      toast.success('Conversation renamed')
-    } catch (error) {
-      toast.error('Conversation not renamed', { description: normalizeError(error).message })
-    }
-  }
-
-  async function confirmDelete() {
-    try {
-      await deleteConversation(conversationId).unwrap()
-      setDeleteOpen(false)
-      toast.success('Conversation deleted')
-      navigate('/assistant')
-    } catch (error) {
-      toast.error('Conversation not deleted', { description: normalizeError(error).message })
-    }
-  }
-
   const isEmptyNewChat = !conversationId && !pendingQuestion
 
   return (
@@ -150,29 +119,13 @@ export function ChatPanel({ conversationId, onShowChats }) {
           <HistoryIcon aria-hidden="true" />
         </Button>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-semibold">{title}</h2>
+          <h2 className="flex items-center gap-1.5 text-sm font-semibold">
+            {isPinned ? <PinIcon className="size-3.5 shrink-0 text-muted-foreground" aria-label="Pinned" /> : null}
+            <span className="truncate">{title}</span>
+          </h2>
           <p className="truncate text-xs text-muted-foreground">Uses only what you are allowed to see. It never changes anything.</p>
         </div>
-        {conversationId && opened.data ? (
-          // modal={false}: the menu must not block the dialog it opens.
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon-sm" aria-label="Conversation actions">
-                <EllipsisVerticalIcon aria-hidden="true" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
-                <PencilIcon aria-hidden="true" />
-                Rename
-              </DropdownMenuItem>
-              <DropdownMenuItem destructive onSelect={() => setDeleteOpen(true)}>
-                <Trash2Icon aria-hidden="true" />
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        ) : null}
+        {conversationId && opened.data ? <ConversationMenu conversation={opened.data.conversation} isActive /> : null}
       </div>
 
       {/* Messages: the only part that scrolls */}
@@ -214,29 +167,6 @@ export function ChatPanel({ conversationId, onShowChats }) {
       </div>
 
       <ChatComposer text={text} onTextChange={setText} onSend={send} isAsking={isAsking} usage={usage.data} askError={askError} />
-
-      {conversationId && opened.data ? (
-        <>
-          <RenameDialog
-            key={renameOpen ? 'open' : 'closed'}
-            open={renameOpen}
-            onOpenChange={setRenameOpen}
-            currentTitle={title}
-            onSave={saveTitle}
-            isSaving={renameRequest.isLoading}
-          />
-          <ConfirmDialog
-            open={deleteOpen}
-            onOpenChange={setDeleteOpen}
-            title="Delete this conversation?"
-            description="The conversation and all its messages are deleted permanently. This does not give back any questions used today."
-            confirmText="Delete"
-            destructive
-            isWorking={deleteRequest.isLoading}
-            onConfirm={confirmDelete}
-          />
-        </>
-      ) : null}
     </section>
   )
 }

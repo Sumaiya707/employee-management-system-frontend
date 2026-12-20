@@ -3,7 +3,8 @@
 //
 // Who can be chosen? The backend allows only an employee who:
 //   - belongs to THIS department,
-//   - is active (job status Active and the record is active), and
+//   - is active (job status Active and the record is active),
+//   - is Full-time (Part-time, Contract and Intern cannot be heads), and
 //   - has the login role Department Head.
 // The list below shows only those people. The backend checks the same rules
 // again, so its error message is shown if something changed in the meantime.
@@ -19,6 +20,7 @@ import { NativeSelect } from '@/components/ui/input'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { normalizeError } from '@/lib/apiError'
 import { fullName } from '@/lib/format'
+import { canBeDepartmentHead } from '@/lib/permissions'
 import { useSetDepartmentHeadMutation } from './departmentsApi'
 
 // true if this employee may be the head of the department (the backend's rules).
@@ -27,6 +29,10 @@ function canBeHead(employee, departmentId) {
     return false
   }
   if (employee.employmentStatus !== 'active' || !employee.isActive) {
+    return false
+  }
+  // Only Full-time employees can be department heads.
+  if (!canBeDepartmentHead(employee.employmentType)) {
     return false
   }
   if (!employee.account || !employee.account.role) {
@@ -99,13 +105,13 @@ function HeadForm({ department, onDone, onCancel }) {
   } else if (candidates.length === 0) {
     content = (
       <p className="text-sm text-muted-foreground">
-        Nobody in {department.name} can be head yet. The head must be an active employee of this department whose login role is Department Head
+        Nobody in {department.name} can be head yet. The head must be an active, Full-time employee of this department whose login role is Department Head
         (the Super Admin chooses the login role on the employee's record).
       </p>
     )
   } else {
     content = (
-      <FormField id="department-head" label="Department head" hint="An active employee of this department with the Department Head login role">
+      <FormField id="department-head" label="Department head" hint="An active, Full-time employee of this department with the Department Head login role">
         <NativeSelect id="department-head" aria-describedby="department-head-hint" value={chosenId} onChange={(event) => setChosenId(event.target.value)} disabled={busy}>
           {currentHeadId === '' ? <option value="">Select…</option> : null}
           {candidates.map((employee) => (

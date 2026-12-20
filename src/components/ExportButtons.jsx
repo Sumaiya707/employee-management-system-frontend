@@ -4,6 +4,7 @@
 //   params    the current filters (page and limit are left out: the export has ALL matching rows)
 //   fileName  e.g. 'attendance-report' (the server normally sends the full name)
 //   disabled  true while the filters are not valid
+//   label     optional button text, e.g. 'Export leave requests' (default: 'Export')
 // The backend decides what may be exported; this button only asks for it.
 import { ChevronDownIcon, DownloadIcon, FileSpreadsheetIcon, FileTextIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -12,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { downloadReport } from '@/lib/download'
 
-export function ExportButtons({ path, params, fileName, disabled = false }) {
+export function ExportButtons({ path, params, fileName, disabled = false, label = 'Export' }) {
   // The format being downloaded now ('csv' or 'pdf'), or null.
   const [busyFormat, setBusyFormat] = useState(null)
 
@@ -36,8 +37,9 @@ export function ExportButtons({ path, params, fileName, disabled = false }) {
     }
   }
 
-  // The button text: "Export", or "Preparing CSV…" / "Preparing PDF…" while a file is being made.
-  let buttonText = 'Export'
+  // The button text: the label ("Export" unless the page gives another), or
+  // "Preparing CSV…" / "Preparing PDF…" while a file is being made.
+  let buttonText = label
   if (busyFormat !== null) {
     buttonText = 'Preparing ' + busyFormat.toUpperCase() + '…'
   }

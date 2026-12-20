@@ -15,6 +15,7 @@ import { timeAgo } from '@/lib/relativeTime'
 import { cn } from '@/lib/utils'
 import { LeaveDetails } from './LeaveDetailsDialog'
 import { useListLeavesQuery } from './leaveApi'
+import { INBOX_QUERY, leavesToDecide } from './leaveInboxList'
 
 function InboxRow({ leave, isSelected, onSelect }) {
   let dates = formatDate(leave.startDate)
@@ -28,8 +29,9 @@ function InboxRow({ leave, isSelected, onSelect }) {
         onClick={onSelect}
         aria-current={isSelected ? 'true' : undefined}
         className={cn(
-          'flex w-full items-start gap-3 border-l-2 border-l-transparent px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
-          isSelected && 'lg:border-l-accent lg:bg-muted',
+          'group flex w-full items-start gap-3 border-l-2 border-l-transparent px-4 py-3 text-left transition-colors hover:bg-accent-soft/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-accent-soft/50',
+          // The open request: a petrol edge and a soft petrol tint (wide screens).
+          isSelected && 'lg:border-l-accent lg:bg-accent-soft lg:hover:bg-accent-soft',
         )}
       >
         <UserAvatar person={leave.employee} className="mt-0.5" />
@@ -38,15 +40,15 @@ function InboxRow({ leave, isSelected, onSelect }) {
             <span className="truncate text-sm font-medium">{fullName(leave.employee)}</span>
             <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(leave.createdAt)}</span>
           </span>
-          <span className="block truncate text-[13px]">{leave.leaveTypeName + ' · ' + leave.days + (leave.days === 1 ? ' day' : ' days')}</span>
-          <span className="block text-[13px] text-muted-foreground">{dates}</span>
+          <span className="block truncate text-small">{leave.leaveTypeName + ' · ' + leave.days + (leave.days === 1 ? ' day' : ' days')}</span>
+          <span className="block text-small text-muted-foreground">{dates}</span>
           {leave.isExcess ? (
             <Badge variant="warning" className="mt-1">
               Above the balance
             </Badge>
           ) : null}
         </span>
-        <ChevronRightIcon className="mt-1 size-4 shrink-0 text-muted-foreground lg:hidden" aria-hidden="true" />
+        <ChevronRightIcon className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 lg:hidden" aria-hidden="true" />
       </button>
     </li>
   )
@@ -56,7 +58,7 @@ export function LeaveInbox({ ownEmployeeId }) {
   const [selectedId, setSelectedId] = useState(null)
   const [justDecided, setJustDecided] = useState(false)
   // The oldest requests first (up to 100; the rest follow as these are decided).
-  const leaves = useListLeavesQuery({ status: 'pending', sort: 'createdAt', limit: 100 })
+  const leaves = useListLeavesQuery(INBOX_QUERY)
 
   if (leaves.isLoading) {
     return (
@@ -73,7 +75,7 @@ export function LeaveInbox({ ownEmployeeId }) {
     )
   }
 
-  const items = leaves.data.items.filter((leave) => !leave.employee || leave.employee.id !== ownEmployeeId)
+  const items = leavesToDecide(leaves.data.items, ownEmployeeId)
   if (items.length === 0) {
     return (
       <Card>
@@ -98,8 +100,10 @@ export function LeaveInbox({ ownEmployeeId }) {
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
       <Card className={cn('min-w-0 overflow-hidden', chosen && 'hidden lg:block')}>
-        <p className="border-b px-4 py-3 text-[13px] text-muted-foreground">
-          {items.length === 1 ? '1 request waits for a decision' : items.length + ' requests wait for a decision'}
+        {/* The count of waiting requests, as a small petrol badge with a label. */}
+        <p className="flex items-center gap-2 border-b px-4 py-3 text-small text-muted-foreground">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground tabular-nums">{items.length}</span>
+          {items.length === 1 ? 'request waits for a decision' : 'requests wait for a decision'}
         </p>
         <ul className="divide-y lg:max-h-[calc(100svh-18rem)] lg:overflow-y-auto">
           {items.map((leave) => (

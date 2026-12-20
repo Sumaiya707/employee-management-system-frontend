@@ -8,8 +8,10 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        accent: 'bg-accent text-accent-foreground hover:bg-accent/90',
+        // Main buttons: pine in light mode, pale sage in dark mode. The darker
+        // hover token keeps the label readable in both themes.
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent/90',
+        accent: 'bg-accent text-accent-foreground hover:bg-primary-hover dark:hover:bg-accent/90',
         outline: 'border border-input bg-card text-foreground hover:bg-muted',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'text-foreground hover:bg-muted',
@@ -18,7 +20,8 @@ export const buttonVariants = cva(
         // where max-lg:px-2 makes the button square.
         row: 'text-muted-foreground hover:bg-muted hover:text-foreground max-lg:px-2',
         'row-danger': 'text-danger hover:bg-danger-soft hover:text-danger max-lg:px-2',
-        destructive: 'bg-danger text-white hover:bg-danger/90 dark:text-[#1a0d0b]',
+        // Dark mode: dark text (the page colour) on the soft red, which is easier to read.
+        destructive: 'bg-danger text-white hover:bg-danger/90 dark:text-background',
         'destructive-outline': 'border border-danger/40 bg-card text-danger hover:bg-danger-soft',
         link: 'h-auto px-0 text-accent underline-offset-4 hover:underline',
       },

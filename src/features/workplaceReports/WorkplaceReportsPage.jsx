@@ -1,20 +1,18 @@
 // Workplace Reports page (HR role only): every report in one list with filters.
 // Anonymous reports show the reporter as "Anonymous" (the backend never sends who).
-import { ChevronRightIcon, EyeOffIcon, SlidersHorizontalIcon } from 'lucide-react'
+import { EyeOffIcon, SlidersHorizontalIcon, UserRoundIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useListParams } from '@/hooks/useListParams'
-import { StatusBadge } from './ReportStatus'
-import { CATEGORIES, PRIORITIES, STATUSES, priorityBadgeVariant, priorityLabel, reportTitle } from './reportOptions'
+import { ReportListItem } from './ReportListItem'
+import { CATEGORIES, PRIORITIES, STATUSES } from './reportOptions'
 import { useListAllReportsQuery } from './workplaceReportsApi'
 
 // The filters start empty: show every report
@@ -37,44 +35,18 @@ function DateFilter({ id, label, value, onChange }) {
 function ReporterText({ reporter }) {
   if (reporter.isAnonymous) {
     return (
-      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+      <span className="inline-flex items-center gap-1">
         <EyeOffIcon className="size-3.5" aria-hidden="true" />
         Anonymous
       </span>
     )
   }
   return (
-    <span>
+    <span className="inline-flex items-center gap-1 text-foreground">
+      <UserRoundIcon className="size-3.5 text-muted-foreground" aria-hidden="true" />
       {reporter.name}
       {reporter.employeeCode ? <span className="text-muted-foreground"> · {reporter.employeeCode}</span> : null}
     </span>
-  )
-}
-
-// One report; the whole row opens it.
-function ReportRow({ report }) {
-  return (
-    <li>
-      <Link
-        to={'/workplace-reports/' + report.id}
-        className="flex items-center gap-4 px-4 py-4 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5"
-      >
-        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-2">
-          <span className="min-w-0 text-sm">
-            <span className="block font-medium">{reportTitle(report)}</span>
-            <span className="block text-[13px]">
-              <ReporterText reporter={report.reporter} />
-            </span>
-          </span>
-          <span className="flex flex-wrap items-center gap-2">
-            {/* Priorities are only Urgent, High or Medium. */}
-            <Badge variant={priorityBadgeVariant(report.priority)}>{priorityLabel(report.priority)} priority</Badge>
-            <StatusBadge report={report} />
-          </span>
-        </span>
-        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-      </Link>
-    </li>
   )
 }
 
@@ -148,7 +120,13 @@ export default function WorkplaceReportsPage() {
         {items.length > 0 ? (
           <ul className={reports.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
             {items.map((report) => (
-              <ReportRow key={report.id} report={report} />
+              <ReportListItem
+                key={report.id}
+                report={report}
+                to={'/workplace-reports/' + report.id}
+                priority={report.priority}
+                extra={<ReporterText reporter={report.reporter} />}
+              />
             ))}
           </ul>
         ) : null}

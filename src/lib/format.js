@@ -381,3 +381,31 @@ export function activityLabel(action) {
   const text = action.replace(/[._]/g, ' ')
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
+
+// Why a salary record was added (backend: models/SalaryRecord.js CHANGE_TYPES).
+export const SALARY_CHANGE_TYPE_LABELS = {
+  initial: 'Initial salary',
+  increment: 'Increment',
+  promotion: 'Promotion',
+  adjustment: 'Adjustment',
+  correction: 'Correction',
+}
+
+// A whole-Taka amount with thousands separators, e.g. 48000 → "৳48,000".
+export function formatTaka(amount) {
+  if (amount === null || amount === undefined) {
+    return '—'
+  }
+  return '৳' + Number(amount).toLocaleString('en-US')
+}
+
+// A "YYYY-MM" month as text, e.g. "2027-01" → "January 2027".
+export function formatMonth(month) {
+  if (!month) {
+    return '—'
+  }
+  const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+  const year = month.slice(0, 4)
+  const monthNumber = Number(month.slice(5, 7))
+  return monthNames[monthNumber - 1] + ' ' + year
+}

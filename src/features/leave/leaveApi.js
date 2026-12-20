@@ -2,6 +2,8 @@
 // Flow: pending → approved / rejected (reviewer), or pending → cancelled (owner).
 // Every change to a request also changes leave balances, so 'LeaveBalance' is
 // refreshed after submit, cancel and review.
+// A cancel or a decision also changes the request's AI Monitor case, so
+// 'MonitorCase' is refreshed after those two as well.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
 export const leaveApi = baseApi.injectEndpoints({
@@ -34,7 +36,7 @@ export const leaveApi = baseApi.injectEndpoints({
     cancelLeave: build.mutation({
       query: (id) => ({ url: '/leaves/' + id + '/cancel', method: 'PATCH' }),
       transformResponse: (response) => response.data.leave,
-      invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard'],
+      invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard', 'MonitorCase'],
     }),
 
     // PATCH /api/leaves/:id/review { decision, note, excess? } (leave:approve)
@@ -42,7 +44,7 @@ export const leaveApi = baseApi.injectEndpoints({
     reviewLeave: build.mutation({
       query: ({ id, decision, note, excess }) => ({ url: '/leaves/' + id + '/review', method: 'PATCH', body: { decision: decision, note: note, excess: excess } }),
       transformResponse: (response) => response.data.leave,
-      invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard'],
+      invalidatesTags: ['Leave', 'LeaveBalance', 'Dashboard', 'MonitorCase'],
     }),
 
     // Supporting documents (own pending request, at most 2). The body is the file

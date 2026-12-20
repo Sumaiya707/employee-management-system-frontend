@@ -79,16 +79,22 @@ export function FilterSelect({ id, label, value, onChange, options, className })
 }
 
 // Phones: filters in two columns; a lone or odd last item takes the whole row.
-// From 640px: one wrapping row, as before.
+// From 640px: one wrapping row.
+// Every button in the bar is 36px high ([&_[data-slot=button]]:h-9), the same as
+// the search box, the selects and the status tabs, so the controls line up.
+// "Clear filters" (only while a filter is in use) sits on its own short line at the
+// right, so it never pushes the page's own right-hand controls (e.g. Sort) around.
 export function ListToolbar({ children, onClear, showClear }) {
   return (
-    <div className="grid grid-cols-2 items-end gap-2 border-b p-4 sm:flex sm:flex-row sm:flex-wrap sm:items-center [&>*:last-child:nth-child(odd)]:col-span-2">
+    <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-b p-4 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:px-5 [&_[data-slot=button]]:h-9 [&>*:last-child:nth-child(odd)]:col-span-2">
       {children}
       {showClear ? (
-        <Button variant="ghost" size="sm" onClick={onClear} className="col-span-2 justify-self-start sm:self-auto">
-          <XIcon aria-hidden="true" />
-          Clear filters
-        </Button>
+        <div className="col-span-2 flex justify-end sm:basis-full">
+          <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground hover:text-foreground">
+            <XIcon aria-hidden="true" />
+            Clear filters
+          </Button>
+        </div>
       ) : null}
     </div>
   )

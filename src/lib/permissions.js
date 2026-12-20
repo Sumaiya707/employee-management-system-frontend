@@ -13,6 +13,12 @@ export function hasAnyPermission(user, keys) {
   return keys.some((key) => hasPermission(user, key))
 }
 
+// Only Full-time employees may have the Department Head login role or head a
+// department (backend: config/roles.js canBeDepartmentHead).
+export function canBeDepartmentHead(employmentType) {
+  return employmentType === 'full_time'
+}
+
 // "all" (organisation-wide), "self" (own records only) or "department"
 // (Department Head: own records plus their team), from the role.
 export function dataScope(user) {

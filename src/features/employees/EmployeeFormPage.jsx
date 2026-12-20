@@ -1,5 +1,5 @@
 // Create (POST /api/employees) or edit (PATCH /api/employees/:id) an employee.
-// This is the ONE place where every workforce member (Employee or HR) is created:
+// This is the ONE place where every workforce member (Employee, HR or Department Head) is created:
 // one Save creates the employee record AND its linked login account. The account
 // uses the employee email, gets the chosen login role and must change the
 // temporary password at first login.
@@ -12,6 +12,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormField, FormSection } from '@/components/FormField'
 import { PageHeader } from '@/components/PageHeader'
 import { PasswordInput } from '@/components/PasswordInput'
@@ -20,12 +21,13 @@ import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Input, NativeSelect, Textarea } from '@/components/ui/input'
-import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
+import { useGetDepartmentQuery, useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useSession } from '@/features/auth/useSession'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
 import { applyFieldErrors, normalizeError } from '@/lib/apiError'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, STATUS_CHOICE_LABELS, fullName, toDateInput } from '@/lib/format'
 import { errorAt, fieldA11y } from '@/lib/form'
+import { canBeDepartmentHead } from '@/lib/permissions'
 import {
   PASSWORD_HINT,
   addressField,
@@ -48,7 +50,25 @@ import { useCreateEmployeeMutation, useGetEmployeeQuery, useUpdateEmployeeMutati
 const COMPANY_LEVEL = 'company'
 
 // The login roles a person can have (backend: config/roles.js LOGIN_ROLE_KEYS).
-const LOGIN_ROLE_LABELS = { employee: 'Employee', hr: 'HR' }
+// Only the Super Admin sees this choice; HR always creates Employee accounts.
+// Which department a Department Head leads is set on the Departments page.
+const LOGIN_ROLE_LABELS = { employee: 'Employee', hr: 'HR', department_head: 'Department Head' }
+
+// Department Head is offered only for Full-time employees (lib/permissions.js).
+// It stays in the list while it is the chosen role, so the dropdown never shows
+// a different role than the one that would be saved; saving then explains the rule.
+function loginRoleLabels(employmentType, chosenRole) {
+  if (canBeDepartmentHead(employmentType) || chosenRole === 'department_head') {
+    return LOGIN_ROLE_LABELS
+  }
+  return { employee: LOGIN_ROLE_LABELS.employee, hr: LOGIN_ROLE_LABELS.hr }
+}
+
+// The same messages as the backend (services/employee.service.js).
+const HEAD_ROLE_NOT_ALLOWED = 'Only Full-time employees can have the Department Head login role. Set the employment type to Full-time, or choose another login role.'
+const HEAD_ROLE_KEEPS_TYPE =
+  'This person has the Department Head login role, which is only for Full-time employees. The Super Admin must change the login role first; then the employment type can be changed.'
+const ROLE_HINT = 'HR and Department Heads also keep their own attendance, leave and roster. Department Head is only for Full-time employees.'
 
 function choice(labels, message) {
   return z.string().refine((value) => Object.keys(labels).includes(value), message)
@@ -74,30 +94,28 @@ const editSchema = z.object({
   // Only Active, Resigned or Terminated ("On leave" is shown automatically).
   employmentStatus: choice(STATUS_CHOICE_LABELS, 'Select a job status'),
   joiningDate: requiredDate('Joining date'),
+  // Only used for Resigned or Terminated ('' = not set); see onSubmit.
+  lastWorkingDay: z.string(),
   address: addressField,
   permanentAddress: addressField,
   dateOfBirth: optionalPastDate,
   emergencyContact: emergencyContactField,
   family: familyField,
-  // The login role ("employee" or "hr"); the backend checks who may choose it.
+  // The login role ("employee", "hr" or "department_head"); the backend checks who may choose it.
   role: z.string(),
 })
 
-// Create form rules: all edit rules, plus two fields that exist only when
-// creating (Employee ID, temporary password). Login access is not a separate
+// Create form rules: all edit rules, plus the temporary password, which exists
+// only when creating. There is no Employee ID field: the backend assigns the next
+// number automatically when the employee is saved. Login access is not a separate
 // field: it follows the job status.
 const createSchema = editSchema.extend({
-  employeeCode: z
-    .string()
-    .trim()
-    .regex(/^[0-9]{1,20}$/, 'Employee ID may contain only digits (at most 20)'),
   password: strongPassword,
   // A new employee must have a religion (used for religion-specific holidays).
   religion: choice(RELIGION_LABELS, 'Select a religion'),
 })
 
 const EMPTY = {
-  employeeCode: '',
   firstName: '',
   lastName: '',
   email: '',
@@ -110,6 +128,7 @@ const EMPTY = {
   employmentType: '',
   employmentStatus: 'active',
   joiningDate: '',
+  lastWorkingDay: '',
   address: '',
   permanentAddress: '',
   dateOfBirth: '',
@@ -159,6 +178,7 @@ function valuesFrom(employee) {
     employmentType: employee.employmentType || '',
     employmentStatus: statusChoiceFrom(employee.employmentStatus),
     joiningDate: toDateInput(employee.joiningDate),
+    lastWorkingDay: employee.lastWorkingDay || '',
     address: employee.address || '',
     permanentAddress: employee.permanentAddress || '',
     dateOfBirth: toDateInput(employee.dateOfBirth),
@@ -173,7 +193,11 @@ const FORM_FIELDS = Object.keys(EMPTY)
 // The hint under the religion dropdown.
 const RELIGION_HINT = 'Used only for religion-specific holidays. Shown only on this employee\'s details.'
 
+// The hint under the Employee ID box of the new-employee form.
+const AUTOMATIC_ID_HINT = 'Employee ID will be assigned automatically when you save.'
+
 // The hint under the job status dropdown.
+const LAST_DAY_HINT = 'Payroll pays the final month up to this day.'
 const STATUS_HINT = 'Resigned or Terminated blocks login. On leave is shown automatically from approved leave.'
 
 function OptionList({ labels, placeholder }) {
@@ -237,7 +261,7 @@ function assignmentHint(listQuery, options, failedText, emptyText) {
 function EmployeeForm({ employee }) {
   const isEdit = Boolean(employee)
   const navigate = useNavigate()
-  // Only the Super Admin may choose the login role (Employee or HR).
+  // Only the Super Admin may choose the login role (Employee, HR or Department Head).
   const { isSuperAdmin } = useSession()
   // Only active departments can be newly assigned.
   const departments = useListDepartmentsQuery({ status: 'active', limit: 100, sort: 'name' })
@@ -248,7 +272,7 @@ function EmployeeForm({ employee }) {
   // Everything that differs between creating and editing.
   let schema = createSchema
   let startValues = EMPTY
-  let identityText = 'The Employee ID is permanent and is never reused.'
+  let identityText = 'The Employee ID is assigned automatically when you save. It is permanent and never reused.'
   let emailHint = 'Also the login email'
   let cancelLink = '/employees'
   let submitText = 'Create employee'
@@ -268,12 +292,31 @@ function EmployeeForm({ employee }) {
     setValue,
     control,
     formState: { errors, dirtyFields, isSubmitting, isDirty },
-  } = useForm({ resolver: zodResolver(schema), defaultValues: startValues })
+  } = useForm({ resolver: zodResolver(schema), defaultValues: startValues, mode: 'onTouched' })
 
   // The department chosen right now (useWatch redraws the form when it changes).
   // Only ITS active designations are loaded; nothing is loaded until a department
   // is chosen (skip).
   const selectedDepartment = useWatch({ control, name: 'department' })
+  // The last working day is asked only for someone who left.
+  const selectedStatus = useWatch({ control, name: 'employmentStatus' })
+  const hasLeft = selectedStatus === 'resigned' || selectedStatus === 'terminated'
+
+  // Editing a Department Head: the backend removes them as head when their
+  // department changes, they leave, or their login role changes. We warn first.
+  const selectedRole = useWatch({ control, name: 'role' })
+  // Department Head is only offered for Full-time employees (see loginRoleLabels).
+  const selectedType = useWatch({ control, name: 'employmentType' })
+  let employeeDepartmentId = null
+  if (isEdit && employee.department) {
+    employeeDepartmentId = employee.department.id
+  }
+  const ownDepartment = useGetDepartmentQuery(employeeDepartmentId, { skip: employeeDepartmentId === null })
+  const isHead = Boolean(ownDepartment.data && ownDepartment.data.head && ownDepartment.data.head.id === employee.id)
+  const losesHeadship = isHead && (selectedDepartment !== startValues.department || hasLeft || selectedRole !== 'department_head')
+  // The values waiting for the "Remove as Department Head?" confirmation, or null.
+  const [valuesToConfirm, setValuesToConfirm] = useState(null)
+
   const designations = useListDesignationsQuery(
     { status: 'active', departmentId: selectedDepartment, limit: 100, sort: 'name' },
     { skip: !selectedDepartment },
@@ -281,7 +324,6 @@ function EmployeeForm({ employee }) {
 
   // The error message of each field (undefined while the field is valid).
   const errorText = {
-    employeeCode: errorAt(errors, 'employeeCode'),
     firstName: errorAt(errors, 'firstName'),
     lastName: errorAt(errors, 'lastName'),
     gender: errorAt(errors, 'gender'),
@@ -290,6 +332,7 @@ function EmployeeForm({ employee }) {
     department: errorAt(errors, 'department'),
     designation: errorAt(errors, 'designation'),
     joiningDate: errorAt(errors, 'joiningDate'),
+    lastWorkingDay: errorAt(errors, 'lastWorkingDay'),
     employmentType: errorAt(errors, 'employmentType'),
     employmentStatus: errorAt(errors, 'employmentStatus'),
     email: errorAt(errors, 'email'),
@@ -343,12 +386,55 @@ function EmployeeForm({ employee }) {
 
   // A designation belongs to one department (or to Company level), so a new choice
   // clears the designation: the person must pick one that belongs to it.
-  const departmentField = register('department', {
-    onChange: () => setValue('designation', '', { shouldDirty: true }),
-  })
+  function clearDesignation() {
+    setValue('designation', '', { shouldDirty: true })
+  }
 
+  // The Save button.
   async function onSubmit(values) {
     setFormError(null)
+    // Someone who leaves now needs a last working day: payroll pays up to that day.
+    if (hasLeft && values.lastWorkingDay === '' && (!isEdit || dirtyFields.employmentStatus)) {
+      setError('lastWorkingDay', { message: 'Enter the last working day' })
+      return
+    }
+    // Only Full-time employees may be Department Heads (the backend checks this too).
+    // Checked only when the type or the role changes, like the backend.
+    const typeChanged = !isEdit || Boolean(dirtyFields.employmentType)
+    const roleChanged = !isEdit || Boolean(dirtyFields.role)
+    if (!canBeDepartmentHead(values.employmentType) && (typeChanged || roleChanged)) {
+      if (isHead && typeChanged) {
+        setError('employmentType', {
+          message:
+            'This person is the head of ' + ownDepartment.data.name +
+            '. Only Full-time employees can be department heads, so remove them as head on the Departments page (and change their login role) before changing the employment type.',
+        })
+        return
+      }
+      if (values.role === 'department_head') {
+        if (roleChanged) {
+          setError('role', { message: HEAD_ROLE_NOT_ALLOWED })
+        } else {
+          setError('employmentType', { message: HEAD_ROLE_KEEPS_TYPE })
+        }
+        return
+      }
+    }
+    // Ask first when saving would remove a Department Head.
+    if (losesHeadship) {
+      setValuesToConfirm(values)
+      return
+    }
+    await save(values)
+  }
+
+  async function confirmSave() {
+    const values = valuesToConfirm
+    setValuesToConfirm(null)
+    await handleSubmit(() => save(values))()
+  }
+
+  async function save(values) {
     try {
       if (isEdit) {
         // PATCH accepts only changed fields; an empty date of birth clears it.
@@ -357,6 +443,9 @@ function EmployeeForm({ employee }) {
           changes[key] = values[key]
         }
         if ('dateOfBirth' in changes && changes.dateOfBirth === '') changes.dateOfBirth = null
+        // Active people have no last working day (the backend clears an old one).
+        if (!hasLeft) delete changes.lastWorkingDay
+        if ('lastWorkingDay' in changes && changes.lastWorkingDay === '') changes.lastWorkingDay = null
         // "Company level" is sent as no department (null).
         if ('department' in changes && changes.department === COMPANY_LEVEL) changes.department = null
         // The whole family block is sent when any part of it changed.
@@ -371,11 +460,13 @@ function EmployeeForm({ employee }) {
       } else {
         const body = { ...values }
         if (body.dateOfBirth === '') delete body.dateOfBirth
+        if (!hasLeft || body.lastWorkingDay === '') delete body.lastWorkingDay
         // "Company level" is sent as no department (null).
         if (body.department === COMPANY_LEVEL) body.department = null
         body.family = familyForApi(body.family)
         const created = await createEmployee(body).unwrap()
-        toast.success('Employee created', { description: 'Login account ' + created.email + ' must change the temporary password at first login.' })
+        // The Employee ID comes from the backend's answer (it chose the number).
+        toast.success('Employee #' + created.employeeCode + ' created', { description: 'Login account ' + created.email + ' must change the temporary password at first login.' })
         navigate('/employees/' + created.id)
       }
     } catch (error) {
@@ -386,23 +477,46 @@ function EmployeeForm({ employee }) {
     }
   }
 
+  // The warning for a Department Head.
+  let headWarning = ''
+  if (losesHeadship) {
+    headWarning = 'Saving will remove ' + fullName(employee) + ' as head of ' + ownDepartment.data.name + '. The department will have no head until a new one is assigned.'
+  } else if (isHead) {
+    headWarning = fullName(employee) + ' leads the ' + ownDepartment.data.name + ' department. Changing the department, the login role, or the job status to Resigned or Terminated removes them as head. Their employment type must stay Full-time while they are head.'
+  }
+
+  // The text at the left of the Save button.
+  const hasErrors = Object.keys(errors).length > 0
+  let footerText = 'Fields marked * are required.'
+  if (hasErrors) {
+    footerText = 'Please correct the highlighted fields.'
+  } else if (isEdit && isDirty) {
+    footerText = 'You have unsaved changes.'
+  } else if (isEdit) {
+    footerText = 'No changes yet.'
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <Card>
         <CardContent className="flex flex-col gap-8 p-5 sm:p-6">
           {formError ? <Alert variant="danger">{formError}</Alert> : null}
 
-          <FormSection title="Identity" description={identityText}>
+          <FormSection title="Personal details" description={identityText}>
+            {/* The Employee ID is never typed in: editing shows the existing one,
+                creating shows that the backend assigns it on save. */}
             {isEdit ? (
-              <FormField id="employeeCode" label="Employee ID" error={errorText.employeeCode}>
+              <FormField id="employeeCode" label="Employee ID">
                 <Input id="employeeCode" value={'#' + employee.employeeCode} disabled readOnly />
               </FormField>
             ) : (
-              <FormField id="employeeCode" label="Employee ID" error={errorText.employeeCode} hint="Digits only, e.g. 0042" required>
-                <Input inputMode="numeric" {...fieldA11y('employeeCode', errorText.employeeCode, 'Digits only, e.g. 0042')} {...register('employeeCode')} />
+              <FormField id="employeeCode" label="Employee ID" hint={AUTOMATIC_ID_HINT}>
+                <Input {...fieldA11y('employeeCode', undefined, AUTOMATIC_ID_HINT)} value="Assigned automatically" disabled readOnly />
               </FormField>
             )}
-            <div className="hidden sm:block" />
+            <FormField id="dateOfBirth" label="Date of birth" error={errorText.dateOfBirth}>
+              <Input type="date" {...fieldA11y('dateOfBirth', errorText.dateOfBirth)} {...register('dateOfBirth')} />
+            </FormField>
             <FormField id="firstName" label="First name" error={errorText.firstName} required>
               <Input autoComplete="off" {...fieldA11y('firstName', errorText.firstName)} {...register('firstName')} />
             </FormField>
@@ -419,14 +533,13 @@ function EmployeeForm({ employee }) {
                 <OptionList labels={RELIGION_LABELS} placeholder={religionPlaceholder} />
               </NativeSelect>
             </FormField>
-            <FormField id="dateOfBirth" label="Date of birth" error={errorText.dateOfBirth}>
-              <Input type="date" {...fieldA11y('dateOfBirth', errorText.dateOfBirth)} {...register('dateOfBirth')} />
-            </FormField>
           </FormSection>
 
-          <FormSection title="Employment">
+          {isHead ? <Alert variant={losesHeadship ? 'warning' : 'info'}>{headWarning}</Alert> : null}
+
+          <FormSection title="Job" description="The department decides which designations can be chosen.">
             <FormField id="department" label="Department" error={errorText.department} hint={departmentHint} required>
-              <NativeSelect {...fieldA11y('department', errorText.department, departmentHint)} {...departmentField}>
+              <NativeSelect {...fieldA11y('department', errorText.department, departmentHint)} {...register('department', { onChange: clearDesignation })}>
                 <option value="">{emptyChoiceText(departments, 'Loading departments…', 'Select a department…')}</option>
                 <option value={COMPANY_LEVEL}>Company level (no department)</option>
                 {departmentOptions.map((option) => (
@@ -460,6 +573,11 @@ function EmployeeForm({ employee }) {
                 <OptionList labels={STATUS_CHOICE_LABELS} />
               </NativeSelect>
             </FormField>
+            {hasLeft ? (
+              <FormField id="lastWorkingDay" label="Last working day" error={errorText.lastWorkingDay} hint={LAST_DAY_HINT} required>
+                <Input type="date" {...fieldA11y('lastWorkingDay', errorText.lastWorkingDay, LAST_DAY_HINT)} {...register('lastWorkingDay')} />
+              </FormField>
+            ) : null}
           </FormSection>
 
           <FormSection title="Contact">
@@ -475,13 +593,16 @@ function EmployeeForm({ employee }) {
             <FormField id="permanentAddress" label="Permanent address" error={errorText.permanentAddress}>
               <Textarea rows={2} {...fieldA11y('permanentAddress', errorText.permanentAddress)} {...register('permanentAddress')} />
             </FormField>
-            <FormField id="ec-name" label="Emergency contact name" error={errorText.contactName}>
+          </FormSection>
+
+          <FormSection title="Emergency contact" description="Optional. The person to call in an emergency.">
+            <FormField id="ec-name" label="Name" error={errorText.contactName}>
               <Input {...fieldA11y('ec-name', errorText.contactName)} {...register('emergencyContact.name')} />
             </FormField>
             <FormField id="ec-relationship" label="Relationship" error={errorText.contactRelationship}>
               <Input {...fieldA11y('ec-relationship', errorText.contactRelationship)} {...register('emergencyContact.relationship')} />
             </FormField>
-            <FormField id="ec-phone" label="Emergency contact phone" error={errorText.contactPhone}>
+            <FormField id="ec-phone" label="Phone" error={errorText.contactPhone}>
               <Input type="tel" {...fieldA11y('ec-phone', errorText.contactPhone)} {...register('emergencyContact.phone')} />
             </FormField>
           </FormSection>
@@ -506,9 +627,9 @@ function EmployeeForm({ employee }) {
           {!isEdit || isSuperAdmin ? (
             <FormSection title="Login account" description="The person logs in with the email above. A temporary password must be replaced at first login.">
               {isSuperAdmin ? (
-                <FormField id="role" label="Login role" error={errorText.role} hint="HR also keeps their own attendance, leave and roster." required>
+                <FormField id="role" label="Login role" error={errorText.role} hint={ROLE_HINT} required>
                   <NativeSelect {...fieldA11y('role', errorText.role, true)} {...register('role')}>
-                    <OptionList labels={LOGIN_ROLE_LABELS} />
+                    <OptionList labels={loginRoleLabels(selectedType, selectedRole)} />
                   </NativeSelect>
                 </FormField>
               ) : null}
@@ -520,16 +641,31 @@ function EmployeeForm({ employee }) {
             </FormSection>
           ) : null}
         </CardContent>
-        <CardFooter className="justify-end">
-          <Button asChild variant="outline">
-            <Link to={cancelLink}>Cancel</Link>
-          </Button>
-          <Button type="submit" disabled={isSubmitting || (isEdit && !isDirty)}>
-            {isSubmitting ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
-            {submitText}
-          </Button>
+        {/* The footer stays visible while the long form scrolls. */}
+        <CardFooter className="sticky bottom-0 z-10 flex-wrap justify-between rounded-b-lg bg-card">
+          <p className={hasErrors ? 'text-sm text-danger' : 'text-sm text-muted-foreground'} aria-live="polite">
+            {footerText}
+          </p>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline">
+              <Link to={cancelLink}>Cancel</Link>
+            </Button>
+            <Button type="submit" disabled={isSubmitting || (isEdit && !isDirty)}>
+              {isSubmitting ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
+              {submitText}
+            </Button>
+          </div>
         </CardFooter>
       </Card>
+      <ConfirmDialog
+        open={valuesToConfirm !== null}
+        onOpenChange={() => setValuesToConfirm(null)}
+        title="Remove as Department Head?"
+        description={headWarning}
+        confirmText="Save and remove as head"
+        destructive
+        onConfirm={confirmSave}
+      />
     </form>
   )
 }

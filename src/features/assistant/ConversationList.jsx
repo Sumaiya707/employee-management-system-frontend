@@ -1,7 +1,9 @@
-// The list of MY saved AI Assistant conversations, most recently used first,
-// with a "New chat" button. The backend only ever returns the logged-in user's
-// own conversations. Shown beside the chat on large screens and in a dialog
-// on small screens.
+// The list of MY saved AI Assistant conversations, with a "New chat" button.
+// Pinned conversations come first (under "Pinned"), then the others, most
+// recently used first (under "Recent"). Every conversation has a three-dot
+// menu: Pin / Unpin, Rename, Delete (ConversationMenu.jsx).
+// The backend only ever returns the logged-in user's own conversations.
+// Shown beside the chat on large screens and in a dialog on small screens.
 import { MessageSquarePlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -10,8 +12,47 @@ import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useListConversationsQuery } from './assistantApi'
+import { ConversationMenu } from './ConversationMenu'
 
 const PAGE_SIZE = 30
+
+// One conversation in the list: its link, and its three-dot menu on the right.
+// With a mouse the menu button appears when the row is hovered or focused (and
+// always for the open chat); on touch screens it is always visible.
+function ConversationItem({ conversation, isActive, onNavigate, onDeleted }) {
+  return (
+    <li className="group relative">
+      <Link
+        to={'/assistant/' + conversation.id}
+        onClick={onNavigate}
+        aria-current={isActive ? 'page' : undefined}
+        className={cn(
+          'block rounded-md py-1.5 pr-9 pl-2.5 text-[13px] transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          isActive ? 'bg-accent-soft text-accent-soft-foreground' : 'text-foreground',
+        )}
+      >
+        <span className={cn('block truncate', isActive ? 'font-medium' : '')}>{conversation.title}</span>
+        <span className="block text-[11px] text-muted-foreground">{formatDateTime(conversation.updatedAt)}</span>
+      </Link>
+      <div className="absolute top-1/2 right-1 -translate-y-1/2">
+        <ConversationMenu
+          conversation={conversation}
+          isActive={isActive}
+          onDeleted={onDeleted}
+          triggerClassName={cn(
+            'size-7',
+            !isActive &&
+              'pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100 data-[state=open]:opacity-100',
+          )}
+        />
+      </div>
+    </li>
+  )
+}
+
+function SectionLabel({ children }) {
+  return <p className="px-2.5 pt-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{children}</p>
+}
 
 // activeId:   the conversation open on the page (highlighted), or undefined
 // onNavigate: called after a choice, so the mobile dialog can close itself
@@ -19,6 +60,42 @@ export function ConversationList({ activeId, onNavigate }) {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
   const list = useListConversationsQuery({ page: page, limit: PAGE_SIZE })
+
+  // After deleting the only conversation on a later page, show the page before it.
+  function afterDelete() {
+    if (list.data && list.data.items.length === 1 && page > 1) {
+      setPage(page - 1)
+    }
+  }
+
+  // Split this page into pinned and other conversations (the backend lists pinned first).
+  const pinned = []
+  const others = []
+  if (list.data) {
+    for (const conversation of list.data.items) {
+      if (conversation.pinned) {
+        pinned.push(conversation)
+      } else {
+        others.push(conversation)
+      }
+    }
+  }
+
+  function renderItems(conversations) {
+    return (
+      <ul className="flex flex-col gap-0.5">
+        {conversations.map((conversation) => (
+          <ConversationItem
+            key={conversation.id}
+            conversation={conversation}
+            isActive={conversation.id === activeId}
+            onNavigate={onNavigate}
+            onDeleted={afterDelete}
+          />
+        ))}
+      </ul>
+    )
+  }
 
   function startNewChat() {
     navigate('/assistant')
@@ -46,27 +123,15 @@ export function ConversationList({ activeId, onNavigate }) {
 
         {list.data && list.data.items.length > 0 ? (
           <nav aria-label="Your conversations">
-            <ul className="flex flex-col gap-0.5">
-              {list.data.items.map((conversation) => {
-                const isActive = conversation.id === activeId
-                return (
-                  <li key={conversation.id}>
-                    <Link
-                      to={'/assistant/' + conversation.id}
-                      onClick={onNavigate}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={cn(
-                        'block rounded-md px-2.5 py-1.5 text-[13px] transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-                        isActive ? 'bg-accent-soft text-accent-soft-foreground' : 'text-foreground',
-                      )}
-                    >
-                      <span className={cn('block truncate', isActive ? 'font-medium' : '')}>{conversation.title}</span>
-                      <span className="block text-[11px] text-muted-foreground">{formatDateTime(conversation.updatedAt)}</span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
+            {/* The labels are shown only when at least one conversation is pinned. */}
+            {pinned.length > 0 ? (
+              <>
+                <SectionLabel>Pinned</SectionLabel>
+                {renderItems(pinned)}
+                {others.length > 0 ? <SectionLabel>Recent</SectionLabel> : null}
+              </>
+            ) : null}
+            {renderItems(others)}
           </nav>
         ) : null}
       </div>

@@ -58,6 +58,15 @@ export const assistantApi = baseApi
         query: ({ id, title }) => ({ url: '/assistant/conversations/' + id, method: 'PATCH', body: { title: title } }),
         transformResponse: (response) => response.data.conversation,
         invalidatesTags: ['AssistantConversation'],
+        onQueryStarted: updateOpenChat,
+      }),
+
+      // PATCH /api/assistant/conversations/:id/pin { pinned: true | false }
+      pinConversation: build.mutation({
+        query: ({ id, pinned }) => ({ url: '/assistant/conversations/' + id + '/pin', method: 'PATCH', body: { pinned: pinned } }),
+        transformResponse: (response) => response.data.conversation,
+        invalidatesTags: ['AssistantConversation'],
+        onQueryStarted: updateOpenChat,
       }),
 
       // DELETE /api/assistant/conversations/:id (the chat and all its messages, permanently)
@@ -75,8 +84,27 @@ export const {
   useLazyGetConversationQuery,
   useAskAssistantMutation,
   useRenameConversationMutation,
+  usePinConversationMutation,
   useDeleteConversationMutation,
 } = assistantApi
+
+// After a rename or pin, the conversation list is loaded again (invalidatesTags).
+// The chat that is open on the page is NOT loaded again (that would reset its
+// messages), so its saved copy just gets the new title and pinned value here.
+// Without this, renaming the open chat from the list would leave the old title
+// in the chat's header.
+async function updateOpenChat({ id }, { dispatch, queryFulfilled }) {
+  try {
+    const result = await queryFulfilled
+    dispatch(
+      assistantApi.util.updateQueryData('getConversation', { id: id }, (saved) => {
+        saved.conversation = result.data
+      }),
+    )
+  } catch {
+    // The request failed: the page already shows the error, nothing to update.
+  }
+}
 
 // The message to show when an assistant request failed.
 // normalizeError hides every 5xx text, but the assistant's own 502 / 503 / 504
