@@ -2,12 +2,28 @@
 // Super Admin and HR (scope "all") see everyone's entries; a user with scope "self"
 // sees only their own, so the Person search is hidden for them.
 import { useState } from 'react'
+import {
+  Activity,
+  Briefcase,
+  Building2,
+  CalendarClock,
+  CalendarDays,
+  CalendarOff,
+  Clock,
+  FileText,
+  KeyRound,
+  ListChecks,
+  Megaphone,
+  ShieldCheck,
+  UserCog,
+  UserRound,
+  Users,
+} from 'lucide-react'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { UserAvatar } from '@/components/UserAvatar'
-import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useSession } from '@/features/auth/useSession'
@@ -105,26 +121,133 @@ function groupByDay(logs) {
   return groups
 }
 
-// One entry: who, what and when. No person = done by the system (for example a
-// failed login with an unknown email).
-function ActivityRow({ log }) {
+// The icon shown on the timeline for each module.
+const MODULE_ICONS = {
+  announcements: Megaphone,
+  attendance: Clock,
+  auth: KeyRound,
+  departments: Building2,
+  designations: Briefcase,
+  employees: Users,
+  events: CalendarDays,
+  leave: CalendarOff,
+  profile: UserRound,
+  reports: FileText,
+  roles: ShieldCheck,
+  tasks: ListChecks,
+  shifts: CalendarClock,
+  users: UserCog,
+}
+
+// How an action reads: 'danger' (failed, refused or removed something),
+// 'success' (created, approved or finished something) or 'info' (a change).
+// "deactivate" is checked before "activate", since it ends the same way.
+function toneOf(action) {
+  if (/(failed|blocked|reject|delete|cancel|deactivate|remove|return)$/.test(action)) {
+    return 'danger'
+  }
+  if (/(create|approve|complete|publish|activate|login|clock_in|upload|submit)$/.test(action)) {
+    return 'success'
+  }
+  return 'info'
+}
+
+// Class names per tone (written out in full so Tailwind finds them).
+const TONE_BAR = { danger: 'bg-danger', success: 'bg-success', info: 'bg-info' }
+const TONE_DOT = { danger: 'border-danger', success: 'border-success', info: 'border-info' }
+
+// Puts a day's entries into runs of the same module by the same person, newest first:
+// [{ key, module, actor, logs }]. Each run is one node on the timeline.
+function groupByRun(logs) {
+  const runs = []
+  for (const log of logs) {
+    const actorId = log.actor ? log.actor.id : null
+    let run = runs[runs.length - 1]
+    if (!run || run.module !== log.module || run.actorId !== actorId) {
+      run = { key: log.id, module: log.module, actor: log.actor, actorId: actorId, logs: [] }
+      runs.push(run)
+    }
+    run.logs.push(log)
+  }
+  return runs
+}
+
+// The vertical line of the timeline, drawn through the middle of its column.
+function Spine({ children, className }) {
   return (
-    <li className="flex gap-3 px-4 py-3 sm:px-5">
-      {log.actor ? <UserAvatar person={log.actor} /> : <span className="size-8 shrink-0 rounded-full bg-muted" aria-hidden="true" />}
-      <div className="min-w-0 flex-1">
-        <p className="text-sm break-words">{log.description || activityLabel(log.action)}</p>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">
-          {log.actor ? fullName(log.actor) + ' (' + log.actor.email + ')' : 'System'}
-          {' · ' + activityLabel(log.action)}
-        </p>
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <time dateTime={log.createdAt} className="text-[13px] text-muted-foreground tabular-nums">
-          {formatTime(log.createdAt)}
+    <div className={'relative flex w-10 shrink-0 justify-center ' + (className || '')}>
+      <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 bg-border" aria-hidden="true" />
+      {children}
+    </div>
+  )
+}
+
+// One node: the module, who did it and when, with its entries branching off below.
+// No person = done by the system (for example a failed login with an unknown email).
+function ActivityRun({ run }) {
+  const Icon = MODULE_ICONS[run.module] || Activity
+  const hasDanger = run.logs.some((log) => toneOf(log.action) === 'danger')
+  const first = run.logs[0]
+
+  return (
+    <li>
+      <div className="flex items-center">
+        <time dateTime={first.createdAt} className="hidden w-24 shrink-0 pr-3 text-right text-[13px] text-muted-foreground tabular-nums sm:block">
+          {formatTime(first.createdAt)}
         </time>
-        <span className="hidden sm:block">
-          <Badge variant="neutral">{moduleLabel(log.module)}</Badge>
-        </span>
+        <Spine className="py-3">
+          <span
+            className={
+              'relative flex size-8 items-center justify-center rounded-full ring-4 ring-card ' +
+              (hasDanger ? 'bg-danger text-white' : 'bg-primary text-primary-foreground')
+            }
+          >
+            <Icon className="size-4" aria-hidden="true" />
+          </span>
+        </Spine>
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1 pl-2">
+          <span className="text-sm font-semibold">{moduleLabel(run.module)}</span>
+          <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-muted-foreground">
+            {run.actor ? <UserAvatar person={run.actor} className="size-5 text-[9px] ring-1" /> : null}
+            <span className="truncate" title={run.actor ? run.actor.email : undefined}>
+              {run.actor ? fullName(run.actor) : 'System'}
+            </span>
+          </span>
+        </div>
+      </div>
+
+      <ul>
+        {run.logs.map((log) => (
+          <ActivityEntry key={log.id} log={log} />
+        ))}
+      </ul>
+    </li>
+  )
+}
+
+// One entry branching off the line: a ring in the colour of its outcome, the time,
+// and what happened in a box with a coloured bar.
+function ActivityEntry({ log }) {
+  const tone = toneOf(log.action)
+  return (
+    <li className="flex">
+      <span className="hidden w-24 shrink-0 sm:block" aria-hidden="true" />
+      <Spine />
+      <div className="flex min-w-0 flex-1 items-start pb-3">
+        <span className="mt-2.75 h-px w-3 shrink-0 bg-border sm:w-6" aria-hidden="true" />
+        <span className={'mt-1.5 size-2.5 shrink-0 rounded-full border-2 bg-card ' + TONE_DOT[tone]} aria-hidden="true" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1 pl-2 sm:flex-row sm:items-start sm:gap-3">
+          <time dateTime={log.createdAt} className="shrink-0 pt-0.5 text-[13px] text-muted-foreground tabular-nums sm:w-16">
+            {formatTime(log.createdAt)}
+          </time>
+          <div className="flex min-w-0 flex-1 gap-3 rounded-md bg-muted/50 px-3 py-2.5">
+            <span className={'w-0.75 shrink-0 self-stretch rounded-full ' + TONE_BAR[tone]} aria-hidden="true" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm wrap-break-word">{log.description || activityLabel(log.action)}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{activityLabel(log.action)}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </li>
   )
@@ -225,17 +348,12 @@ export default function ActivityLogPage() {
         {!rangeInvalid && logs.data && logs.data.items.length > 0 ? (
           <div aria-busy={logs.isFetching}>
             <div className={logs.isFetching ? 'opacity-60' : undefined}>
-              <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-                <span className="size-8 shrink-0" aria-hidden="true" />
-                <span className="min-w-0 flex-1">Activity</span>
-                <span className="shrink-0 text-right">Time &amp; module</span>
-              </div>
               {groupByDay(logs.data.items).map((group) => (
                 <section key={group.day} className="border-b last:border-b-0">
-                  <h2 className="bg-muted/40 px-4 py-2 text-[13px] font-medium sm:px-5">{dayHeading(group.day)}</h2>
-                  <ul className="divide-y">
-                    {group.logs.map((log) => (
-                      <ActivityRow key={log.id} log={log} />
+                  <h2 className="border-b bg-muted/40 px-4 py-2 text-[13px] font-medium sm:px-5">{dayHeading(group.day)}</h2>
+                  <ul className="px-2 py-2 sm:px-5">
+                    {groupByRun(group.logs).map((run) => (
+                      <ActivityRun key={run.key} run={run} />
                     ))}
                   </ul>
                 </section>
