@@ -1,7 +1,7 @@
 // One task in the list: a clickable row with the most important facts.
-//   Wide screens (1280px+)  a table row: Task · Assigned to · Status · Priority · Progress · Due
+//   Wide screens (1280px+)  a table row: Task · Assigned to · Status · Priority · Stage · Due
 //   Smaller screens         the same facts stacked: title and status, the person,
-//                           then priority, due date and progress
+//                           then priority, due date and the stage meter
 // Overdue tasks have a red edge on the left and a red due date.
 //   showEmployee  true in the manager's list (who the task is for);
 //                 false on "My Tasks" (who gave the task instead)
@@ -10,7 +10,7 @@ import { UserAvatar } from '@/components/UserAvatar'
 import { formatDate, fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { TASK_PRIORITY_LABELS } from './taskLabels'
-import { TaskStatusBadge } from './TaskBadges'
+import { StageMeter, TaskStatusBadge } from './TaskBadges'
 
 // The column widths, shared by the header (TaskListHeader) and every row.
 const COLUMNS = 'xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1.2fr)_8rem_5.5rem_8rem_7.5rem_4rem]'
@@ -47,7 +47,7 @@ export function TaskListHeader({ showEmployee }) {
       <span>{showEmployee ? 'Assigned to' : 'Assigned by'}</span>
       <span>Status</span>
       <span>Priority</span>
-      <span>Progress</span>
+      <span>Stage</span>
       <span>Due</span>
       <span className="text-right">Action</span>
     </div>
@@ -96,24 +96,6 @@ function Priority({ priority }) {
   )
 }
 
-// A progress bar with its percentage: green when done, grey when not started.
-function Progress({ task }) {
-  let color = 'bg-accent'
-  if (task.progress === 100 || task.status === 'completed') {
-    color = 'bg-success'
-  } else if (task.status === 'cancelled') {
-    color = 'bg-muted-foreground/40'
-  }
-  return (
-    <span className="flex items-center gap-2.5">
-      <span className="h-2 min-w-16 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progress" aria-valuenow={task.progress} aria-valuemin={0} aria-valuemax={100}>
-        <span className={cn('block h-full rounded-full', color)} style={{ width: task.progress + '%' }} />
-      </span>
-      <span className="w-9 text-right text-xs font-semibold text-foreground/80 tabular-nums">{task.progress}%</span>
-    </span>
-  )
-}
-
 // The due date with a short hint: "3 days overdue", "Due today", "In 5 days".
 function DueDate({ task, stacked }) {
   const days = daysUntil(task.dueDate)
@@ -125,7 +107,7 @@ function DueDate({ task, stacked }) {
   } else if (task.isDueSoon) {
     hint = days === 0 ? 'Due today' : 'Due tomorrow'
     tone = 'text-warning'
-  } else if (!task.isLocked && task.status !== 'submitted' && days > 1) {
+  } else if (!task.isLocked && task.status !== 'in_review' && days > 1) {
     hint = 'In ' + days + ' days'
   }
 
@@ -188,7 +170,7 @@ export function TaskCard({ task, showEmployee, onOpen }) {
               <CommentCount count={task.commentCount} />
             </span>
             <span className="sm:w-56">
-              <Progress task={task} />
+              <StageMeter task={task} bold />
             </span>
           </span>
         </span>
@@ -206,7 +188,7 @@ export function TaskCard({ task, showEmployee, onOpen }) {
             <TaskStatusBadge status={task.status} />
           </span>
           <Priority priority={task.priority} />
-          <Progress task={task} />
+          <StageMeter task={task} bold />
           <DueDate task={task} />
           <ChevronRightIcon className="size-4 justify-self-end text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
         </span>
@@ -219,7 +201,7 @@ export function TaskCard({ task, showEmployee, onOpen }) {
 // plus the start of the description.
 //   Top     status and priority
 //   Middle  title, description (two lines), the person
-//   Bottom  progress, due date and comments
+//   Bottom  stage meter, due date and comments
 // Overdue tasks have a red edge on top and a red due date.
 export function TaskGridCard({ task, showEmployee, onOpen }) {
   return (
@@ -247,7 +229,7 @@ export function TaskGridCard({ task, showEmployee, onOpen }) {
         <Person task={task} showEmployee={showEmployee} stacked />
 
         <span className="flex flex-col gap-2.5 border-t pt-3">
-          <Progress task={task} />
+          <StageMeter task={task} bold />
           <span className="flex items-center justify-between gap-3">
             <DueDate task={task} stacked />
             <CommentCount count={task.commentCount} />

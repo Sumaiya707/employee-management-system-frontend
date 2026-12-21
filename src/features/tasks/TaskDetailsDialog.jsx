@@ -7,7 +7,7 @@ import { Alert } from '@/components/ui/alert'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { formatDate, formatDateTime, fullName } from '@/lib/format'
-import { DueDateText, ProgressBar, TaskPriorityBadge, TaskStatusBadge } from './TaskBadges'
+import { DueDateText, StageMeter, TaskPriorityBadge, TaskStatusBadge } from './TaskBadges'
 import { TaskActions } from './TaskActions'
 import { TaskFileList } from './TaskFileList'
 import { TaskComments, TaskHistory } from './TaskTimeline'
@@ -50,7 +50,7 @@ function TaskDetails({ task, onEdit }) {
       </div>
 
       {/* Why the task came back or was stopped. */}
-      {task.status === 'returned' && task.returnReason ? (
+      {task.status === 'ongoing' && task.returnReason ? (
         <Alert variant="warning">
           <span className="font-medium">Changes requested:</span> {task.returnReason}
         </Alert>
@@ -72,8 +72,8 @@ function TaskDetails({ task, onEdit }) {
         <Fact label="Due date">
           <DueDateText task={task} />
         </Fact>
-        <Fact label="Progress">
-          <ProgressBar value={task.progress} />
+        <Fact label="Stage">
+          <StageMeter task={task} />
         </Fact>
       </dl>
 
@@ -88,9 +88,9 @@ function TaskDetails({ task, onEdit }) {
         </section>
       ) : null}
 
-      {task.submission && (task.status === 'submitted' || task.status === 'completed') ? <SubmissionSummary task={task} /> : null}
+      {task.submission && (task.status === 'in_review' || task.status === 'completed') ? <SubmissionSummary task={task} /> : null}
 
-      <TaskActions key={task.status + task.progress} task={task} onEdit={onEdit} />
+      <TaskActions key={task.status} task={task} onEdit={onEdit} />
 
       <TaskComments task={task} />
       <TaskHistory history={task.history} />

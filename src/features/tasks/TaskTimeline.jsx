@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/input'
 import { normalizeError } from '@/lib/apiError'
 import { formatDateTime } from '@/lib/format'
 import { TaskStatusBadge } from './TaskBadges'
+import { TASK_STATUS_LABELS } from './taskLabels'
 import { TaskFileList } from './TaskFileList'
 import { useAddTaskCommentMutation } from './tasksApi'
 
@@ -40,7 +41,7 @@ export function TaskComments({ task }) {
               <span className="text-xs text-muted-foreground">{formatDateTime(comment.createdAt)}</span>
             </p>
             {comment.isSubmission ? <p className="text-xs font-medium text-accent">Submitted for review</p> : null}
-            {comment.progress !== null && !comment.isSubmission ? <p className="text-xs font-medium text-accent">Progress: {comment.progress}%</p> : null}
+            {comment.status && !comment.isSubmission ? <p className="text-xs font-medium text-accent">Moved to {TASK_STATUS_LABELS[comment.status] || comment.status}</p> : null}
             <p className="mt-0.5 text-sm break-words whitespace-pre-line">{comment.text}</p>
             <TaskFileList taskId={task.id} files={comment.files} />
           </li>

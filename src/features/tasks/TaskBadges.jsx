@@ -1,16 +1,17 @@
-// Labels and badges for tasks: the status, the priority and the deadline.
+// Labels and badges for tasks: the status, the priority, the deadline and the stage meter.
 import { AlarmClockIcon, CalendarXIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { formatDate } from '@/lib/format'
-import { TASK_PRIORITY_LABELS, TASK_STATUS_LABELS } from './taskLabels'
+import { cn } from '@/lib/utils'
+import { TASK_PRIORITY_LABELS, TASK_STAGES, TASK_STATUS_LABELS } from './taskLabels'
 
 // Colours: accent = work is going on, warning = someone has to act, success = done.
 const STATUS_VARIANTS = {
   assigned: 'neutral',
-  in_progress: 'accent',
-  submitted: 'warning',
+  pending: 'neutral',
+  ongoing: 'accent',
+  in_review: 'warning',
   completed: 'success',
-  returned: 'danger',
   cancelled: 'neutral',
 }
 
@@ -56,14 +57,31 @@ export function DueDateText({ task }) {
   return <span>Due {formatDate(task.dueDate)}</span>
 }
 
-// A thin progress bar with the percentage.
-export function ProgressBar({ value }) {
+// How far the task is: one segment per stage after Assigned (Pending, Ongoing,
+// In Review, Completed), filled up to the current stage, and "2/4" (the stage
+// name itself is in the status badge next to it). Green when completed, amber
+// while in review, empty when cancelled.
+//   bold   stronger numbers (in the task list)
+export function StageMeter({ task, bold = false }) {
+  const steps = TASK_STAGES.length - 1
+  const done = task.status === 'cancelled' ? 0 : Math.max(TASK_STAGES.indexOf(task.status), 0)
+  let color = 'bg-accent'
+  if (task.status === 'completed') {
+    color = 'bg-success'
+  } else if (task.status === 'in_review') {
+    color = 'bg-warning'
+  }
+  const label = TASK_STATUS_LABELS[task.status] || task.status
   return (
-    <div className="flex items-center gap-2">
-      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100} aria-label="Progress">
-        <div className="h-full rounded-full bg-accent" style={{ width: value + '%' }} />
-      </div>
-      <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">{value}%</span>
-    </div>
+    <span className="flex items-center gap-2.5">
+      <span className="flex min-w-16 flex-1 gap-0.5" role="meter" aria-label="Stage" aria-valuemin={0} aria-valuemax={steps} aria-valuenow={done} aria-valuetext={label}>
+        {Array.from({ length: steps }, (_, index) => (
+          <span key={index} className={cn('h-1.5 flex-1 rounded-full', index < done ? color : 'bg-muted')} />
+        ))}
+      </span>
+      <span className={cn('w-7 text-right text-xs tabular-nums', bold ? 'font-semibold text-foreground/80' : 'text-muted-foreground')} aria-hidden="true">
+        {done}/{steps}
+      </span>
+    </span>
   )
 }
