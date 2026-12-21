@@ -118,17 +118,21 @@ export function EventCard({ event, canManage, canRegister, isPast, onEdit, onDel
 
         {canManage ? (
           <div className="flex flex-wrap gap-1 border-t pt-3">
-            <Button variant="row" size="sm" onClick={() => onEdit(event)}>
+            <Button variant="row" size="icon-sm" className="px-0" onClick={() => onEdit(event)} aria-label={'Edit ' + event.title} title="Edit">
               <PencilIcon aria-hidden="true" />
-              Edit
             </Button>
-            <Button variant="row" size="sm" onClick={() => onShowRegistrations(event)}>
+            <Button
+              variant="row"
+              size="icon-sm"
+              className="px-0"
+              onClick={() => onShowRegistrations(event)}
+              aria-label={'Show registrations for ' + event.title}
+              title="Registrations"
+            >
               <UsersIcon aria-hidden="true" />
-              Registrations
             </Button>
-            <Button variant="row-danger" size="sm" onClick={() => onDelete(event)}>
+            <Button variant="row-danger" size="icon-sm" className="px-0" onClick={() => onDelete(event)} aria-label={'Delete ' + event.title} title="Delete">
               <Trash2Icon aria-hidden="true" />
-              Delete
             </Button>
           </div>
         ) : null}

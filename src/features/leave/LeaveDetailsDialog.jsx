@@ -115,18 +115,30 @@ function DocumentsSection({ leave, canChange }) {
               <span className="shrink-0 text-xs text-muted-foreground">{fileSizeText(attachment.size)}</span>
             </span>
             <span className="flex gap-1">
-              <Button variant="row" size="sm" onClick={() => view(attachment)}>
+              <Button variant="row" size="icon-sm" className="px-0" onClick={() => view(attachment)} aria-label={'View ' + attachment.fileName} title="View">
                 <EyeIcon aria-hidden="true" />
-                View
               </Button>
-              <Button variant="row" size="sm" onClick={() => download(attachment)}>
+              <Button
+                variant="row"
+                size="icon-sm"
+                className="px-0"
+                onClick={() => download(attachment)}
+                aria-label={'Download ' + attachment.fileName}
+                title="Download"
+              >
                 <DownloadIcon aria-hidden="true" />
-                Download
               </Button>
               {canChange ? (
-                <Button variant="row" size="sm" disabled={busy} onClick={() => openPicker(attachment.id)}>
+                <Button
+                  variant="row"
+                  size="icon-sm"
+                  className="px-0"
+                  disabled={busy}
+                  onClick={() => openPicker(attachment.id)}
+                  aria-label={'Replace ' + attachment.fileName}
+                  title="Replace"
+                >
                   <RefreshCwIcon aria-hidden="true" />
-                  Replace
                 </Button>
               ) : null}
             </span>

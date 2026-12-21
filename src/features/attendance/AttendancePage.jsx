@@ -358,11 +358,7 @@ export default function AttendancePage({ personal = false }) {
                     <TableHead className="hidden lg:table-cell">Worked</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="hidden lg:table-cell">Correction</TableHead>
-                    {canCorrect ? (
-                      <TableHead>
-                        <span className="sr-only">Actions</span>
-                      </TableHead>
-                    ) : null}
+                    {canCorrect ? <TableHead className="text-right">Action</TableHead> : null}
                   </TableRow>
                 </TableHeader>
                 <TableBody className={attendance.isFetching ? 'opacity-60' : undefined}>
@@ -409,9 +405,15 @@ export default function AttendancePage({ personal = false }) {
                       </TableCell>
                       {canCorrect ? (
                         <TableCell className="text-right">
-                          <Button variant="row" size="sm" onClick={() => setCorrecting(record)} aria-label={'Correct attendance of ' + fullName(record.employee) + ' on ' + formatDate(record.workDate)}>
+                          <Button
+                            variant="row"
+                            size="icon-sm"
+                            className="px-0"
+                            onClick={() => setCorrecting(record)}
+                            aria-label={'Correct attendance of ' + fullName(record.employee) + ' on ' + formatDate(record.workDate)}
+                            title="Correct"
+                          >
                             <PencilIcon aria-hidden="true" />
-                            <span className="sr-only lg:not-sr-only">Correct</span>
                           </Button>
                         </TableCell>
                       ) : null}

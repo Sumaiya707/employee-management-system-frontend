@@ -62,13 +62,11 @@ function HolidayRow({ holiday, isBusy, onEdit, onDelete }) {
         <p className="text-[13px] text-muted-foreground">{detailText}</p>
       </div>
       <div className="flex shrink-0 gap-1">
-        <Button variant="row" size="sm" onClick={onEdit} disabled={isBusy}>
+        <Button variant="row" size="icon-sm" className="px-0" onClick={onEdit} disabled={isBusy} aria-label={'Edit ' + holiday.name} title="Edit">
           <PencilIcon aria-hidden="true" />
-          <span className="sr-only lg:not-sr-only">Edit</span>
         </Button>
-        <Button variant="row-danger" size="sm" onClick={onDelete} disabled={isBusy}>
+        <Button variant="row-danger" size="icon-sm" className="px-0" onClick={onDelete} disabled={isBusy} aria-label={'Delete ' + holiday.name} title="Delete">
           <Trash2Icon aria-hidden="true" />
-          <span className="sr-only lg:not-sr-only">Delete</span>
         </Button>
       </div>
     </li>
@@ -328,17 +326,22 @@ export default function WorkCalendarPage() {
             {shownHolidays.length === 0 ? (
               <p className="border-t px-5 py-5 text-sm text-muted-foreground">{period === 'past' ? 'No past holidays.' : 'No upcoming holidays.'}</p>
             ) : (
-              <ul className="divide-y border-t">
-                {shownHolidays.map(({ holiday, index }) => (
-                  <HolidayRow
-                    key={holiday.date + holiday.appliesTo}
-                    holiday={holiday}
-                    isBusy={isBusy}
-                    onEdit={() => openForm(index)}
-                    onDelete={() => setDeleteIndex(index)}
-                  />
-                ))}
-              </ul>
+              <>
+                <div className="flex justify-end border-t border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+                  Action
+                </div>
+                <ul className="divide-y border-t">
+                  {shownHolidays.map(({ holiday, index }) => (
+                    <HolidayRow
+                      key={holiday.date + holiday.appliesTo}
+                      holiday={holiday}
+                      isBusy={isBusy}
+                      onEdit={() => openForm(index)}
+                      onDelete={() => setDeleteIndex(index)}
+                    />
+                  ))}
+                </ul>
+              </>
             )}
           </Card>
         ) : null}

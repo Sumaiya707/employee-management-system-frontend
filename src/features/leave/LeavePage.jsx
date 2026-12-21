@@ -119,17 +119,16 @@ function LeaveRow({ leave, canReview, isOwn, onOpen }) {
       <TableCell className="text-right">
         <Button
           variant="row"
-          size="sm"
-          className={needsReview ? 'font-semibold text-accent hover:text-accent' : 'group-hover:text-foreground'}
+          size="icon-sm"
+          className={needsReview ? 'px-0 font-semibold text-accent hover:text-accent' : 'px-0 group-hover:text-foreground'}
           onClick={(event) => {
             // Stop the click from also reaching the row (it would open the dialog twice).
             event.stopPropagation()
             onOpen()
           }}
           aria-label={'Open ' + leave.leaveTypeName + ' from ' + formatDate(leave.startDate)}
+          title={buttonText}
         >
-          {/* Icon only on phones and tablets; the aria-label names the request. */}
-          <span className="sr-only lg:not-sr-only">{buttonText}</span>
           <ChevronRightIcon className="transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </Button>
       </TableCell>
@@ -562,9 +561,7 @@ export default function LeavePage({ personal = false }) {
                       <TableHead className="hidden lg:table-cell">Days</TableHead>
                       <TableHead className="hidden lg:table-cell">Status</TableHead>
                       <TableHead className="hidden lg:table-cell">Submitted</TableHead>
-                      <TableHead>
-                        <span className="sr-only">Details</span>
-                      </TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className={leaves.isFetching ? 'opacity-60' : undefined}>

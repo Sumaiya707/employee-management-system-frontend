@@ -111,38 +111,54 @@ export function EmployeeDocumentsCard({ employeeId, canDelete = false }) {
     content = <p className="text-sm text-muted-foreground">No documents yet.</p>
   } else {
     content = (
-      <ul className="divide-y">
-        {documents.data.map((document) => (
-          <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-            <div className="flex min-w-0 items-start gap-2">
-              <FileTextIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{document.fileName}</p>
-                <p className="text-xs text-muted-foreground">
-                  {CATEGORY_LABELS[document.category]} · {fileSizeText(document.size)} · {formatDate(document.uploadedAt)}
-                  {document.uploadedBy ? ' by ' + fullName(document.uploadedBy) : ''}
-                </p>
+      <div>
+        <div className="-mx-5 flex justify-end border-y border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+          Action
+        </div>
+        <ul className="divide-y">
+          {documents.data.map((document) => (
+            <li key={document.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+              <div className="flex min-w-0 items-start gap-2">
+                <FileTextIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">{document.fileName}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {CATEGORY_LABELS[document.category]} · {fileSizeText(document.size)} · {formatDate(document.uploadedAt)}
+                    {document.uploadedBy ? ' by ' + fullName(document.uploadedBy) : ''}
+                  </p>
+                </div>
               </div>
-            </div>
-            <div className="flex gap-1">
-              <Button variant="row" size="sm" onClick={() => view(document)}>
-                <EyeIcon aria-hidden="true" />
-                View
-              </Button>
-              <Button variant="row" size="sm" onClick={() => download(document)}>
-                <DownloadIcon aria-hidden="true" />
-                Download
-              </Button>
-              {canDelete ? (
-                <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(document)}>
-                  <Trash2Icon aria-hidden="true" />
-                  Delete
+              <div className="flex gap-1">
+                <Button variant="row" size="icon-sm" className="px-0" onClick={() => view(document)} aria-label={'View ' + document.fileName} title="View">
+                  <EyeIcon aria-hidden="true" />
                 </Button>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+                <Button
+                  variant="row"
+                  size="icon-sm"
+                  className="px-0"
+                  onClick={() => download(document)}
+                  aria-label={'Download ' + document.fileName}
+                  title="Download"
+                >
+                  <DownloadIcon aria-hidden="true" />
+                </Button>
+                {canDelete ? (
+                  <Button
+                    variant="row-danger"
+                    size="icon-sm"
+                    className="px-0"
+                    onClick={() => setDeleteTarget(document)}
+                    aria-label={'Delete ' + document.fileName}
+                    title="Delete"
+                  >
+                    <Trash2Icon aria-hidden="true" />
+                  </Button>
+                ) : null}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
     )
   }
 

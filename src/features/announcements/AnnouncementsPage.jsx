@@ -158,6 +158,9 @@ function ManagerView() {
         ) : null}
         {announcements.data && announcements.data.items.length > 0 ? (
           <div aria-busy={announcements.isFetching}>
+            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              Action
+            </div>
             <ul className={announcements.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {announcements.data.items.map((announcement) => (
                 <AnnouncementRow
@@ -171,13 +174,25 @@ function ManagerView() {
                   }
                   actions={
                     <>
-                      <Button variant="row" size="sm" onClick={() => setFormState({ open: true, announcement: announcement })}>
+                      <Button
+                        variant="row"
+                        size="icon-sm"
+                        className="px-0"
+                        onClick={() => setFormState({ open: true, announcement: announcement })}
+                        aria-label={'Edit ' + announcement.title}
+                        title="Edit"
+                      >
                         <PencilIcon aria-hidden="true" />
-                        <span className="sr-only lg:not-sr-only">Edit</span>
                       </Button>
-                      <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(announcement)}>
+                      <Button
+                        variant="row-danger"
+                        size="icon-sm"
+                        className="px-0"
+                        onClick={() => setDeleteTarget(announcement)}
+                        aria-label={'Delete ' + announcement.title}
+                        title="Delete"
+                      >
                         <Trash2Icon aria-hidden="true" />
-                        <span className="sr-only lg:not-sr-only">Delete</span>
                       </Button>
                     </>
                   }

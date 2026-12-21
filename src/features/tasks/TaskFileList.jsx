@@ -30,15 +30,13 @@ export function TaskFileList({ taskId, files }) {
           <span className="min-w-0 flex-1 truncate text-[13px]">{file.fileName}</span>
           <span className="text-xs text-muted-foreground">{fileSizeText(file.size)}</span>
           {file.canView && file.size <= VIEW_MAX_BYTES ? (
-            <Button variant="row" size="sm" onClick={() => handleView(file)}>
+            <Button variant="row" size="icon-sm" className="px-0" onClick={() => handleView(file)} aria-label={'View ' + file.fileName} title="View">
               <EyeIcon aria-hidden="true" />
-              View
             </Button>
           ) : null}
-          <Button variant="row" size="sm" asChild>
+          <Button variant="row" size="icon-sm" className="px-0" asChild aria-label={'Download ' + file.fileName} title="Download">
             <a href={taskFileUrl(taskId, file.id, true)} download={file.fileName}>
               <DownloadIcon aria-hidden="true" />
-              Download
             </a>
           </Button>
         </li>

@@ -85,9 +85,8 @@ function PersonRow({ row, onAdd }) {
         {cameLate ? <Badge variant="warning">Late</Badge> : null}
         <DayStatusBadge status={row.status} />
         {onAdd ? (
-          <Button variant="row" size="sm" onClick={onAdd} aria-label={'Add attendance of ' + fullName(row.employee)}>
+          <Button variant="row" size="icon-sm" className="px-0" onClick={onAdd} aria-label={'Add attendance of ' + fullName(row.employee)} title="Add attendance">
             <PlusIcon aria-hidden="true" />
-            Add
           </Button>
         ) : null}
       </div>
@@ -174,22 +173,29 @@ export function DailyStatusBoard() {
           ))}
         </div>
         {shownGroups.length === 0 ? <EmptyState title="Nobody here" text="Choose another group, or press the same one again to see everyone." /> : null}
-        {shownGroups.map((group) => (
-          <section key={group.key}>
-            <h2 className="border-b bg-muted/40 px-4 py-2 text-[13px] font-medium sm:px-5">
-              {group.title} <span className="font-normal text-muted-foreground">({rowsOf(group).length})</span>
-            </h2>
-            <ul className="divide-y border-b">
-              {rowsOf(group).map((row) => {
-                let onAdd
-                if (canAdd && row.attendanceId === null) {
-                  onAdd = () => setAdding({ id: row.employee.id, name: fullName(row.employee) })
-                }
-                return <PersonRow key={row.employee.id} row={row} onAdd={onAdd} />
-              })}
-            </ul>
-          </section>
-        ))}
+        {shownGroups.map((group) => {
+          const rows = rowsOf(group)
+          const hasAdd = canAdd && rows.some((row) => row.attendanceId === null)
+          return (
+            <section key={group.key}>
+              <h2 className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b bg-muted/40 px-4 py-2 text-[13px] font-medium sm:px-5">
+                <span>
+                  {group.title} <span className="font-normal text-muted-foreground">({rows.length})</span>
+                </span>
+                {hasAdd ? <span className="text-xs font-bold tracking-[0.06em] text-foreground uppercase">Action</span> : null}
+              </h2>
+              <ul className="divide-y border-b">
+                {rows.map((row) => {
+                  let onAdd
+                  if (canAdd && row.attendanceId === null) {
+                    onAdd = () => setAdding({ id: row.employee.id, name: fullName(row.employee) })
+                  }
+                  return <PersonRow key={row.employee.id} row={row} onAdd={onAdd} />
+                })}
+              </ul>
+            </section>
+          )
+        })}
         {/* More than 100 people: the numbers above are for this page of people. */}
         {daily.data.meta.totalPages > 1 ? <Pagination meta={daily.data.meta} onPageChange={setPage} isFetching={daily.isFetching} /> : null}
       </div>

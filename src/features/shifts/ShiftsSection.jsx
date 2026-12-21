@@ -109,6 +109,11 @@ export function ShiftsSection({ canManage }) {
       ) : null}
       {shifts.data && shifts.data.items.length > 0 ? (
         <div aria-busy={shifts.isFetching}>
+          {canManage ? (
+            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              Action
+            </div>
+          ) : null}
           <ul className={shifts.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
             {shifts.data.items.map((shift) => (
               <li key={shift.id} className="grid gap-x-8 gap-y-3 px-4 py-4 sm:px-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_auto_13rem] xl:items-center">
@@ -125,13 +130,18 @@ export function ShiftsSection({ canManage }) {
                 <WorkingDays days={shift.workingDays} />
                 {canManage ? (
                   <div className="-ml-2 flex gap-1 xl:ml-0 xl:justify-end">
-                    <Button variant="row" size="sm" onClick={() => setFormState({ open: true, shift: shift })}>
+                    <Button variant="row" size="icon-sm" className="px-0" onClick={() => setFormState({ open: true, shift: shift })} aria-label={'Edit ' + shift.name} title="Edit">
                       <PencilIcon aria-hidden="true" />
-                      Edit
                     </Button>
-                    <Button variant="row" size="sm" onClick={() => setStatusTarget(shift)}>
+                    <Button
+                      variant="row"
+                      size="icon-sm"
+                      className="px-0"
+                      onClick={() => setStatusTarget(shift)}
+                      aria-label={(shift.isActive ? 'Deactivate ' : 'Activate ') + shift.name}
+                      title={shift.isActive ? 'Deactivate' : 'Activate'}
+                    >
                       <PowerIcon aria-hidden="true" />
-                      {shift.isActive ? 'Deactivate' : 'Activate'}
                     </Button>
                   </div>
                 ) : null}

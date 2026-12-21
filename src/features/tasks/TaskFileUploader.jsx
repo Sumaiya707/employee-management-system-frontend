@@ -249,12 +249,19 @@ export function TaskFileUploader({ taskId, onChange }) {
                   </p>
                 </div>
                 {item.state === 'paused' ? (
-                  <Button type="button" variant="row" size="sm" onClick={() => handleResume(item)}>
+                  <Button
+                    type="button"
+                    variant="row"
+                    size="icon-sm"
+                    className="px-0"
+                    onClick={() => handleResume(item)}
+                    aria-label={'Resume upload of ' + item.name}
+                    title="Resume"
+                  >
                     <PlayIcon aria-hidden="true" />
-                    Resume
                   </Button>
                 ) : null}
-                <Button type="button" variant="row-danger" size="icon-sm" onClick={() => handleRemove(item)} aria-label={'Remove ' + item.name}>
+                <Button type="button" variant="row-danger" size="icon-sm" className="px-0" onClick={() => handleRemove(item)} aria-label={'Remove ' + item.name} title="Remove">
                   <XIcon aria-hidden="true" />
                 </Button>
               </div>

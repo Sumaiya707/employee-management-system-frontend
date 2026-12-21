@@ -56,10 +56,15 @@ function RoleRow({ role, onStatus }) {
         </span>
       </Link>
       {onStatus ? (
-        <Button variant="ghost" size="sm" onClick={onStatus}>
+        <Button
+          variant="row"
+          size="icon-sm"
+          className="px-0"
+          onClick={onStatus}
+          aria-label={(role.isActive ? 'Deactivate ' : 'Activate ') + role.name}
+          title={role.isActive ? 'Deactivate' : 'Activate'}
+        >
           <PowerIcon aria-hidden="true" />
-          {/* Icon only below 1024px; the text stays for screen readers. */}
-          <span className="sr-only lg:not-sr-only">{role.isActive ? 'Deactivate' : 'Activate'}</span>
         </Button>
       ) : null}
       <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -138,6 +143,11 @@ export default function RolesPage() {
         {roles.data && roles.data.items.length === 0 ? <EmptyState filtered={filtered} title="No matching roles" /> : null}
         {roles.data && roles.data.items.length > 0 ? (
           <div aria-busy={roles.isFetching}>
+            {can('roles:manage') ? (
+              <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+                <span className="pr-6">Action</span>
+              </div>
+            ) : null}
             <ul className={roles.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {roles.data.items.map((role) => (
                 <RoleRow key={role.id} role={role} onStatus={can('roles:manage') && !role.isSystem ? () => setStatusTarget(role) : undefined} />

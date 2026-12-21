@@ -129,6 +129,11 @@ export function RosterEntries({ organisation, canManage, onlyEmployeeId }) {
       {roster.data && roster.data.items.length === 0 ? <EmptyState filtered={filtered} title={emptyTitle} text={emptyText} /> : null}
       {roster.data && roster.data.items.length > 0 ? (
         <div aria-busy={roster.isFetching}>
+          {canManage ? (
+            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              Action
+            </div>
+          ) : null}
           <ul className={roster.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
             {roster.data.items.map((entry) => (
               <li key={entry.id} className="grid gap-x-6 gap-y-2 px-4 py-3 sm:px-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
@@ -147,15 +152,27 @@ export function RosterEntries({ organisation, canManage, onlyEmployeeId }) {
                     {PERIOD_TEXT[entry.period]}
                   </Badge>
                   {canManage && entry.period !== 'ended' ? (
-                    <Button variant="row" size="sm" onClick={() => setFormState({ open: true, entry: entry })}>
+                    <Button
+                      variant="row"
+                      size="icon-sm"
+                      className="px-0"
+                      onClick={() => setFormState({ open: true, entry: entry })}
+                      aria-label={'Edit roster entry for ' + (organisation ? fullName(entry.employee) : entry.shift.name)}
+                      title="Edit"
+                    >
                       <PencilIcon aria-hidden="true" />
-                      Edit
                     </Button>
                   ) : null}
                   {canManage && entry.period === 'future' ? (
-                    <Button variant="row-danger" size="sm" onClick={() => setDeleteTarget(entry)}>
+                    <Button
+                      variant="row-danger"
+                      size="icon-sm"
+                      className="px-0"
+                      onClick={() => setDeleteTarget(entry)}
+                      aria-label={'Delete roster entry for ' + (organisation ? fullName(entry.employee) : entry.shift.name)}
+                      title="Delete"
+                    >
                       <Trash2Icon aria-hidden="true" />
-                      Delete
                     </Button>
                   ) : null}
                 </div>

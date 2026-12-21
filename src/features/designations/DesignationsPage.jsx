@@ -433,11 +433,7 @@ export default function DesignationsPage() {
                   <TableHead>Designation</TableHead>
                   <TableHead>Employees assigned</TableHead>
                   <TableHead>Status</TableHead>
-                  {canManage ? (
-                    <TableHead className="text-right">
-                      <span className="sr-only">Actions</span>
-                    </TableHead>
-                  ) : null}
+                  {canManage ? <TableHead className="text-right">Action</TableHead> : null}
                 </TableRow>
               </TableHeader>
               <TableBody className={designations.isFetching ? 'opacity-60' : undefined}>

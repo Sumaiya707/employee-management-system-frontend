@@ -44,18 +44,16 @@ function LeaveItem({ leave, onOpen }) {
         </div>
         <Button
           variant="row"
-          size="sm"
+          size="icon-sm"
+          className="px-0"
           onClick={(event) => {
             // Stop the click from also reaching the row.
             event.stopPropagation()
             onOpen()
           }}
+          aria-label={'View details of ' + leave.leaveTypeName + ', ' + dates}
+          title="View details"
         >
-          View details
-          <span className="sr-only">
-            {' '}
-            of {leave.leaveTypeName}, {dates}
-          </span>
           <ChevronRightIcon aria-hidden="true" />
         </Button>
       </div>
@@ -65,10 +63,15 @@ function LeaveItem({ leave, onOpen }) {
 
 export function MyLeaveList({ leaves, onOpen }) {
   return (
-    <ul className="divide-y">
-      {leaves.map((leave) => (
-        <LeaveItem key={leave.id} leave={leave} onOpen={() => onOpen(leave.id)} />
-      ))}
-    </ul>
+    <div>
+      <div className="flex justify-end border-b border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+        Action
+      </div>
+      <ul className="divide-y">
+        {leaves.map((leave) => (
+          <LeaveItem key={leave.id} leave={leave} onOpen={() => onOpen(leave.id)} />
+        ))}
+      </ul>
+    </div>
   )
 }

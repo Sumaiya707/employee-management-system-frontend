@@ -39,17 +39,21 @@ function LeaveTypeRow({ leaveType, onEdit, onStatus, onDelete }) {
         <p className="text-[13px] text-muted-foreground">{leaveType.requestCount + (leaveType.requestCount === 1 ? ' request' : ' requests') + ' so far'}</p>
       </div>
       <div className="flex justify-end gap-1 lg:w-72">
-        <Button variant="row" size="sm" onClick={onEdit}>
+        <Button variant="row" size="icon-sm" className="px-0" onClick={onEdit} aria-label={'Edit ' + leaveType.name} title="Edit">
           <PencilIcon aria-hidden="true" />
-          <span className="sr-only lg:not-sr-only">Edit</span>
         </Button>
-        <Button variant="row" size="sm" onClick={onStatus}>
+        <Button
+          variant="row"
+          size="icon-sm"
+          className="px-0"
+          onClick={onStatus}
+          aria-label={(leaveType.isActive ? 'Deactivate ' : 'Activate ') + leaveType.name}
+          title={leaveType.isActive ? 'Deactivate' : 'Activate'}
+        >
           <PowerIcon aria-hidden="true" />
-          <span className="sr-only lg:not-sr-only">{leaveType.isActive ? 'Deactivate' : 'Activate'}</span>
         </Button>
-        <Button variant="row-danger" size="sm" onClick={onDelete}>
+        <Button variant="row-danger" size="icon-sm" className="px-0" onClick={onDelete} aria-label={'Delete ' + leaveType.name} title="Delete">
           <Trash2Icon aria-hidden="true" />
-          <span className="sr-only lg:not-sr-only">Delete</span>
         </Button>
       </div>
     </li>
@@ -152,6 +156,9 @@ export default function LeaveTypesPage() {
         ) : null}
         {leaveTypes.data && leaveTypes.data.items.length > 0 ? (
           <div aria-busy={leaveTypes.isFetching}>
+            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              Action
+            </div>
             <ul className={leaveTypes.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {leaveTypes.data.items.map((leaveType) => (
                 <LeaveTypeRow
