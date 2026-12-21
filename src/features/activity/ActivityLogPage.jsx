@@ -71,7 +71,8 @@ const MODULES = [
   {
     value: 'tasks',
     label: 'Tasks',
-    actions: ['task.create', 'task.update', 'task.reassign', 'task.start', 'task.progress', 'task.submit', 'task.complete', 'task.return', 'task.cancel'],
+    // task.start and task.progress: older entries, from before the stages.
+    actions: ['task.create', 'task.update', 'task.reassign', 'task.status', 'task.submit', 'task.complete', 'task.return', 'task.reset', 'task.cancel', 'task.start', 'task.progress'],
   },
   {
     value: 'shifts',
