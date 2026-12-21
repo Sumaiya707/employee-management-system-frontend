@@ -26,7 +26,6 @@ import { LeaveRequestDialog } from './LeaveRequestDialog'
 import { MyLeaveList } from './MyLeaveList'
 import { MyLeaveSummary } from './MyLeaveSummary'
 import { useListLeavesQuery } from './leaveApi'
-import { INBOX_QUERY, leavesToDecide } from './leaveInboxList'
 
 const DEFAULTS = { status: '', search: '', from: '', to: '', employeeId: '', departmentId: '', leaveType: '', sort: '-createdAt' }
 
@@ -138,22 +137,6 @@ function LeaveRow({ leave, canReview, isOwn, onOpen }) {
   )
 }
 
-// The text of the "To decide" tab, with the number of waiting requests in a small
-// petrol pill. No pill while the number is loading or when nothing waits.
-function ToDecideLabel({ count }) {
-  return (
-    <>
-      To decide
-      {count ? (
-        <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 align-middle text-xs font-semibold text-accent-foreground tabular-nums">
-          {count}
-          <span className="sr-only"> waiting</span>
-        </span>
-      ) : null}
-    </>
-  )
-}
-
 // What the Leave Balance Report contains: shown as a tooltip on the year and
 // export button, and read out by screen readers.
 const BALANCE_REPORT_TEXT = 'The leave balances of all currently employed employees for one year.'
@@ -206,7 +189,8 @@ export default function LeavePage({ personal = false }) {
   const requestOpen = canRequest && searchParams.get('new') === '1'
   const ownEmployeeId = own.employee ? own.employee.id : null
 
-  // The views, kept in the address bar (?view=history):
+  // The views, kept in the address bar (?view=history) and chosen from the
+  // sidebar dropdown:
   //   "inbox"   - HR, Super Admin and Department Heads: the requests to decide
   //   "history" - every request (Employees: their own)
   //   "mine"    - only the own requests: the personal page, or HR / Super Admin
@@ -224,24 +208,6 @@ export default function LeavePage({ personal = false }) {
     view = 'mine'
   } else if (hasInbox && (viewInAddress === 'inbox' || (viewInAddress === null && isOnlyPending))) {
     view = 'inbox'
-  }
-
-  // The waiting requests, for the count on the "To decide" tab. The same request as
-  // the inbox itself sends, so the browser asks the server only once for both, and
-  // the same filter (own requests left out), so both show the same number.
-  const waiting = useListLeavesQuery(INBOX_QUERY, { skip: !hasInbox })
-  let waitingCount = null
-  if (hasInbox && waiting.data) {
-    waitingCount = leavesToDecide(waiting.data.items, ownEmployeeId).length
-  }
-
-  const viewTabs = []
-  if (hasInbox) {
-    viewTabs.push({ value: 'inbox', label: <ToDecideLabel count={waitingCount} /> })
-  }
-  viewTabs.push({ value: 'history', label: 'All requests' })
-  if (organisation && ownEmployeeId) {
-    viewTabs.push({ value: 'mine', label: 'My leave' })
   }
 
   // Search and Employee: HR / Super Admin and Department Heads, on All requests.
@@ -418,8 +384,6 @@ export default function LeavePage({ personal = false }) {
     )
   }
 
-  // The view tabs: only when there is more than one view to choose from.
-  const showTabs = seesOthers && viewTabs.length > 1
   // "Request leave": everyone with an employee record, except on the team's page
   // (a Department Head requests their own leave on My Leave).
   const showRequestButton = canRequest && !team
@@ -443,16 +407,12 @@ export default function LeavePage({ personal = false }) {
   return (
     <>
       <h1 className="sr-only">{pageHeading}</h1>
-      {/* One compact row: the view tabs (To decide / All requests / My leave) on the
-          left; on the right the Leave Balance Report (HR / Super Admin) and the
-          "Request leave" button. On a narrow screen the right part wraps under the tabs. */}
-      {/* Every control in this row is 36px high (the tabs get a thinner frame,
-          the export button is made as high as the year box and "Request leave"). */}
-      {showTabs || showBalanceReport || showRequestButton ? (
+      {/* The actions on the right: the Leave Balance Report (HR / Super Admin)
+          and the "Request leave" button. The views live in the sidebar dropdown. */}
+      {/* Every control in this row is 36px high (the export button is made as
+          high as the year box and "Request leave"). */}
+      {showBalanceReport || showRequestButton ? (
         <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-          {showTabs ? (
-            <SegmentedTabs label="Leave view" className="p-0.5" options={viewTabs} value={view} onChange={(value) => setSearchParams({ view: value }, { replace: true })} />
-          ) : null}
           <div className="flex flex-wrap items-center gap-2 sm:ml-auto [&_[data-slot=button]]:h-9">
             {showBalanceReport ? <AllBalancesExport /> : null}
             {showRequestButton ? (

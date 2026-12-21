@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableCellNote, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListDesignationsQuery } from '@/features/designations/designationsApi'
@@ -167,11 +166,6 @@ export default function AttendancePage({ personal = false }) {
   const canClock = can('attendance:clock') && Boolean(own.employee) && (!seesOthers || tab === 'mine')
   const filtered = Boolean(params.search || params.from || params.to || params.status || params.employeeId || params.departmentId || params.designationId)
 
-  // "Records and history" opens with the last filters gone, on page 1.
-  function chooseTab(value) {
-    setSearchParams({ view: value }, { replace: true })
-  }
-
   // Sets From and To together.
   function chooseDates(from, to) {
     setSearchParams(
@@ -219,16 +213,6 @@ export default function AttendancePage({ personal = false }) {
     setSearchResetCount((count) => count + 1)
   }
 
-  // Tab choices; "My attendance" only when the user has an employee record
-  // (a Department Head has a page of their own for it).
-  const tabOptions = [
-    { value: 'daily', label: 'Daily status' },
-    { value: 'records', label: 'Records and history' },
-  ]
-  if (organisation && ownEmployeeId) {
-    tabOptions.push({ value: 'mine', label: 'My attendance' })
-  }
-
   // "More filters" starts open when one of them is in use.
   const [showMore, setShowMore] = useState(Boolean(params.status || params.employeeId || params.departmentId || params.designationId))
 
@@ -263,9 +247,6 @@ export default function AttendancePage({ personal = false }) {
   return (
     <>
       <PageHeader title={pageHeading} description={pageDescription} />
-
-      {/* Tabs switch between the views (HR / Super Admin and Department Heads). */}
-      {seesOthers ? <SegmentedTabs label="Attendance view" options={tabOptions} value={tab} onChange={chooseTab} className="mb-4" /> : null}
 
       {canClock ? (
         <div className="mb-6">

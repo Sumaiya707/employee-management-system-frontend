@@ -1,14 +1,21 @@
-import { ChevronRightIcon } from 'lucide-react'
+import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
+import { useId, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { BrandMark } from '@/components/BrandMark'
 import { UserAvatar } from '@/components/UserAvatar'
-import { isItemActive, visibleNavigation } from '@/config/navigation'
+import { findActivePage, isItemActive, visibleNavigation } from '@/config/navigation'
 import { useSession } from '@/features/auth/useSession'
+import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-// One menu item. It opens its first page and stays highlighted on all its pages.
-// Active: a glacier-tinted panel with a warm amber rail on the dark navigation.
+const itemBase =
+  'group flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-sidebar-foreground/60 focus-visible:outline-none'
+
+const iconBase = 'size-4 shrink-0 transition-colors'
+
+// One menu item with a single page. It opens that page and stays highlighted on
+// its detail pages too.
 function SidebarLink({ item, isActive, onNavigate }) {
   return (
     <Link
@@ -16,33 +23,104 @@ function SidebarLink({ item, isActive, onNavigate }) {
       onClick={onNavigate}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'group flex h-10 items-center gap-3 rounded-lg px-3 text-sm transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-sidebar-foreground/60 focus-visible:outline-none',
+        itemBase,
         isActive
           ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground shadow-[inset_3px_0_0_var(--nav-marker)]'
           : 'font-medium text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground',
       )}
     >
-      <item.icon className={cn('size-4 shrink-0 transition-colors', isActive ? 'text-highlight' : 'text-sidebar-muted/90 group-hover:text-sidebar-foreground')} aria-hidden="true" />
+      <item.icon className={cn(iconBase, isActive ? 'text-highlight' : 'text-sidebar-muted/90 group-hover:text-sidebar-foreground')} aria-hidden="true" />
       <span className="truncate">{item.label}</span>
     </Link>
+  )
+}
+
+// One menu item with a dropdown of its pages (views / sub-pages). The dropdown
+// opens for the current feature and can be toggled by clicking the item. The
+// parent keys it by the active page, so navigating into the feature opens it.
+function SidebarGroup({ item, activePage, onNavigate }) {
+  const isActive = activePage !== null
+  const [open, setOpen] = useState(isActive)
+  const listId = useId()
+
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={() => setOpen(!open)}
+        className={cn(
+          itemBase,
+          isActive
+            ? 'bg-sidebar-hover font-semibold text-sidebar-foreground'
+            : 'font-medium text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground',
+        )}
+      >
+        <item.icon className={cn(iconBase, isActive ? 'text-highlight' : 'text-sidebar-muted/90 group-hover:text-sidebar-foreground')} aria-hidden="true" />
+        <span className="truncate">{item.label}</span>
+        <ChevronDownIcon className={cn('ml-auto size-4 shrink-0 text-sidebar-muted transition-transform', open && 'rotate-180')} aria-hidden="true" />
+      </button>
+      {open ? (
+        <ul id={listId} className="mt-1 mb-1 ml-6 flex flex-col gap-0.5 border-l border-sidebar-border/70 pl-2">
+          {item.pages.map((page) => {
+            const pageIsActive = page === activePage
+            return (
+              <li key={page.to}>
+                <Link
+                  to={page.to}
+                  onClick={onNavigate}
+                  aria-current={pageIsActive ? 'page' : undefined}
+                  className={cn(
+                    'flex h-8 items-center rounded-lg px-3 text-[13px] transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-sidebar-foreground/60 focus-visible:outline-none',
+                    pageIsActive
+                      ? 'bg-sidebar-active font-semibold text-sidebar-active-foreground shadow-[inset_3px_0_0_var(--nav-marker)]'
+                      : 'font-medium text-sidebar-muted hover:bg-sidebar-hover hover:text-sidebar-foreground',
+                  )}
+                >
+                  <span className="truncate">{page.label || item.label}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      ) : null}
+    </div>
   )
 }
 
 // Navigation built from the user's backend permissions (src/config/navigation.js).
 export function SidebarNav({ onNavigate }) {
   const { user } = useSession()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const own = useOwnEmployee()
+  // undefined while the profile is loading, so employee-only views do not flash.
+  const hasEmployee = own.known ? Boolean(own.employee) : undefined
+  const searchParams = new URLSearchParams(search)
+
   return (
     <nav aria-label="Main" className="flex flex-col gap-6">
-      {visibleNavigation(user).map((section) => (
+      {visibleNavigation(user, hasEmployee).map((section) => (
         <div key={section.title}>
           <p className="mb-2 px-3 text-[10px] font-bold tracking-[0.16em] text-sidebar-muted/80 uppercase">{section.title}</p>
           <ul className="flex flex-col gap-1">
-            {section.items.map((item) => (
-              <li key={item.label}>
-                <SidebarLink item={item} isActive={isItemActive(item, pathname)} onNavigate={onNavigate} />
-              </li>
-            ))}
+            {section.items.map((item) => {
+              const activePage = findActivePage(item, pathname, searchParams)
+              return (
+                <li key={item.label + ':' + item.pages[0].to}>
+                  {item.pages.length > 1 ? (
+                    <SidebarGroup
+                      key={activePage ? activePage.to : 'closed'}
+                      item={item}
+                      activePage={activePage}
+                      onNavigate={onNavigate}
+                    />
+                  ) : (
+                    <SidebarLink item={item} isActive={isItemActive(item, pathname)} onNavigate={onNavigate} />
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
       ))}

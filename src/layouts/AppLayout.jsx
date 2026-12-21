@@ -4,7 +4,6 @@ import { LoadingBlock } from '@/components/QueryState'
 import { LunchBreakModal } from '@/features/lunch/LunchBreakModal'
 import { cn } from '@/lib/utils'
 import { Header } from './Header'
-import { RelatedTabs } from './RelatedTabs'
 import { Sidebar } from './Sidebar'
 
 // The signed-in application: sidebar (desktop) or drawer (mobile), header, page.
@@ -29,7 +28,6 @@ export function AppLayout() {
           tabIndex={-1}
           className={cn('w-full flex-1 outline-none', isChat ? '' : 'mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8')}
         >
-          <RelatedTabs />
           <Suspense fallback={<LoadingBlock />}>
             <Outlet />
           </Suspense>

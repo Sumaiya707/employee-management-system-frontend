@@ -11,7 +11,7 @@
 // PeopleDesk checks permissions, scope and records. AI only explains a case or
 // drafts a correction/reminder when requested; a person confirms every action,
 // and the backend checks again at that moment.
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { ChevronRightIcon } from 'lucide-react'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
@@ -19,7 +19,6 @@ import { UserAvatar } from '@/components/UserAvatar'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { SegmentedTabs } from '@/components/ui/tabs'
 import { AiTaskSection } from '@/features/aiTasks/AiTaskSection'
 import { CorrectionReviewSection } from '@/features/aiTasks/CorrectionReviewSection'
 import { FixAttendanceSection } from '@/features/aiTasks/FixAttendanceSection'
@@ -316,7 +315,6 @@ function MyWorkView({ canFixOwn, canOwnLeave, canRequestLeave, ownEmployeeId, us
 
 export default function MonitorPage() {
   const { caseId } = useParams()
-  const navigate = useNavigate()
   const { user, can, isSuperAdmin } = useSession()
   const [searchParams] = useSearchParams()
   const scope = dataScope(user)
@@ -359,12 +357,8 @@ export default function MonitorPage() {
     shownTab = 'needs-attention'
   }
 
-  // The tab is in the address, so links, reloads and Back work. Choosing a
-  // different section closes an open case.
-  function changeTab(next) {
-    navigate(next === 'my-work' ? '/ai-work-coordinator?tab=my-work' : '/ai-work-coordinator?tab=needs-attention')
-  }
-
+  // The section is in the address, so links and reloads work. It is chosen from
+  // the sidebar dropdown; opening a case always shows Needs Attention.
   return (
     <div className="mx-auto w-full max-w-[1200px]">
       <PageHeader
@@ -389,8 +383,6 @@ export default function MonitorPage() {
 
       {!waitingForAccess && options.length > 0 ? (
         <>
-          <SegmentedTabs label="AI Work Coordinator sections" options={options} value={shownTab} onChange={changeTab} className="mb-6" />
-
           {shownTab === 'needs-attention' && canSeeNeedsAttention ? (
             <NeedsAttentionView
               caseId={caseId}

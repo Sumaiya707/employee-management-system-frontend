@@ -11,7 +11,6 @@
 import { useSearchParams } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { LoadingBlock } from '@/components/QueryState'
-import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { RosterEntries } from './RosterEntries'
@@ -21,7 +20,7 @@ import { WeekRoster } from './WeekRoster'
 export default function ShiftsPage() {
   const { can, scope } = useSession()
   const own = useOwnEmployee()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const canManage = can('shifts:manage')
 
   let ownEmployeeId = null
@@ -43,7 +42,8 @@ export default function ShiftsPage() {
     )
   }
 
-  // The view is in the address bar (?view=entries), so reloading keeps it.
+  // The view is in the address bar (?view=entries) and chosen from the sidebar
+  // dropdown, so reloading keeps it.
   const tabOptions = [
     { value: 'week', label: 'Week roster' },
     { value: 'entries', label: 'Roster entries' },
@@ -62,7 +62,6 @@ export default function ShiftsPage() {
   return (
     <>
       <PageHeader title="Shifts" description="Who works when, and the shifts they can be given." />
-      <SegmentedTabs label="Shifts view" options={tabOptions} value={tab} onChange={(value) => setSearchParams({ view: value }, { replace: true })} className="mb-4" />
       {tab === 'week' ? <WeekRoster canManage={canManage} /> : null}
       {tab === 'entries' ? <RosterEntries organisation={true} canManage={canManage} /> : null}
       {tab === 'types' ? <ShiftsSection canManage={canManage} /> : null}

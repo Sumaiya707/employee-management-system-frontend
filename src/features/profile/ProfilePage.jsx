@@ -12,7 +12,6 @@ import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { SegmentedTabs } from '@/components/ui/tabs'
 import { ChangePasswordForm } from '@/features/auth/ChangePasswordForm'
 import { useSession } from '@/features/auth/useSession'
 import { DepartmentHeadBadge, DepartmentHeadName } from '@/features/departments/DepartmentHeadName'
@@ -123,17 +122,10 @@ function PhotoActions({ hasPhoto }) {
   )
 }
 
-// The tabs of the page. The chosen one is in the address (?view=documents).
-const TABS = [
-  { value: 'details', label: 'My details' },
-  { value: 'documents', label: 'Documents' },
-  { value: 'account', label: 'Account & password' },
-]
-
 export default function ProfilePage() {
   const { can, scope } = useSession()
   const profile = useGetProfileQuery()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
 
   // While loading, or if loading failed, show the page title and, below it,
   // the loading placeholder or the error message.
@@ -157,6 +149,8 @@ export default function ProfilePage() {
   const contact = employee ? employee.emergencyContact || {} : {}
 
   // Without an employee record there is only the account to show.
+  // Otherwise the view is in the address (?view=documents) and chosen from the
+  // sidebar dropdown.
   let view = 'account'
   if (employee) {
     view = 'details'
@@ -186,19 +180,11 @@ export default function ProfilePage() {
         {can('profile:update') ? <PhotoActions hasPhoto={Boolean(account.photoUpdatedAt)} /> : null}
       </div>
 
-      {employee ? (
-        <SegmentedTabs
-          label="Parts of my information"
-          className="mb-6"
-          options={TABS}
-          value={view}
-          onChange={(value) => setSearchParams(value === 'details' ? {} : { view: value }, { replace: true })}
-        />
-      ) : (
+      {!employee ? (
         <Alert variant="neutral" className="mb-6">
           Your account is not linked to an employee record, so there are no employment or contact details to show.
         </Alert>
-      )}
+      ) : null}
 
       {/* Only hidden, not removed, so unsaved changes stay when you look at another tab. */}
       {employee ? (
