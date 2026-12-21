@@ -1,7 +1,9 @@
 // Task Management (backend: routes/task.routes.js).
-// Flow: Assigned → In Progress → Submitted → Completed
-//       Submitted → Returned → In Progress → Submitted   (the manager asks for changes)
-//       any open status → Cancelled                       (the manager, with a reason)
+// Stages: Assigned → Pending → Ongoing → In Review → Completed
+//   the assigned employee moves it forward (Pending may be skipped)
+//   a manager: Completed (from In Review) or back to Assigned (with a reason)
+//   In Review → Ongoing                 (a manager returns it for changes)
+//   any open stage → Cancelled          (a manager, with a reason)
 // The backend decides who may do what; it also sends allowedActions with each
 // task, so the page only shows the buttons the user may really use.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
@@ -9,6 +11,7 @@ import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // GET /api/tasks?view&status&priority&deadline&employeeId&departmentId&search&page&limit
+    // status: a stage, "cancelled", "open", or "returned" (Ongoing tasks sent back for changes)
     listTasks: build.query({
       query: (params) => '/tasks' + toQueryString(params),
       transformResponse: listResult,
@@ -49,20 +52,19 @@ export const tasksApi = baseApi.injectEndpoints({
       invalidatesTags: ['Task'],
     }),
 
-    // PATCH /api/tasks/:id/<action>, action = start | submit | complete | return | cancel
-    // body: { note } for start and complete (optional); submit: { note (required), fileIds };
-    // { reason } for return and cancel.
-    changeTaskStatus: build.mutation({
-      query: ({ id, action, body }) => ({ url: '/tasks/' + id + '/' + action, method: 'PATCH', body: body }),
+    // PATCH /api/tasks/:id/status { status, note, fileIds }: the stage dropdown.
+    // status = a stage from allowedActions.stages; the note is required except for
+    // Completed; fileIds (the employee's uploaded files to attach) only for the employee.
+    // The files themselves are uploaded in pieces by taskFileUpload.js.
+    setTaskStatus: build.mutation({
+      query: ({ id, body }) => ({ url: '/tasks/' + id + '/status', method: 'PATCH', body: body }),
       transformResponse: (response) => response.data.task,
       invalidatesTags: ['Task'],
     }),
 
-    // PATCH /api/tasks/:id/progress { progress (0–100, steps of 10), note (required),
-    //   confirmLower (true when the progress goes down), fileIds (uploaded files to attach) }
-    // The files themselves are uploaded in pieces by taskFileUpload.js.
-    updateTaskProgress: build.mutation({
-      query: ({ id, body }) => ({ url: '/tasks/' + id + '/progress', method: 'PATCH', body: body }),
+    // PATCH /api/tasks/:id/<action>, action = return | cancel, body { reason }
+    changeTaskStatus: build.mutation({
+      query: ({ id, action, body }) => ({ url: '/tasks/' + id + '/' + action, method: 'PATCH', body: body }),
       transformResponse: (response) => response.data.task,
       invalidatesTags: ['Task'],
     }),
@@ -90,8 +92,8 @@ export const {
   useGetTaskQuery,
   useCreateTaskMutation,
   useUpdateTaskMutation,
+  useSetTaskStatusMutation,
   useChangeTaskStatusMutation,
-  useUpdateTaskProgressMutation,
   useAddTaskCommentMutation,
   useGetTaskStorageUsageQuery,
 } = tasksApi
