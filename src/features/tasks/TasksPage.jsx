@@ -13,8 +13,12 @@
 //   header         title and short description; storage status (Super Admin, HR)
 //                  and Create task (managers) on the right
 //   summary        overview (open tasks, completion, status bar) + "needs attention"
-//   list card      status tabs with Filters / Clear in the same row → filter panel
-//                  (collapsible) → column titles → task rows → pages
+//   list card      status tabs with Clear / List-Cards switch / Filters in the same
+//                  row → filter panel (collapsible) → column titles and task rows,
+//                  or a grid of task cards → pages
+//
+// The page always opens in the card view; the List / Cards switch changes it
+// until the page is left.
 import { InboxIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
@@ -27,7 +31,7 @@ import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { TASK_PRIORITY_LABELS } from './taskLabels'
-import { TaskCard, TaskListHeader } from './TaskCard'
+import { TaskCard, TaskGridCard, TaskListHeader } from './TaskCard'
 import { TaskDetailsDialog } from './TaskDetailsDialog'
 import { TaskFilterBar, TaskFilterPanel } from './TaskFilters'
 import { TaskFormDialog } from './TaskFormDialog'
@@ -54,6 +58,7 @@ export default function TasksPage({ personal = false }) {
   const [searchParams, setSearchParams] = useSearchParams()
   const [isCreating, setIsCreating] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
+  const [layout, setLayout] = useState('cards')
 
   const roleKey = user.role.key
   const isCompanyManager = isSuperAdmin || roleKey === 'hr'
@@ -208,6 +213,14 @@ export default function TasksPage({ personal = false }) {
       emptyText = 'No tasks match these filters.'
     }
     listContent = <EmptyState title="No tasks" text={emptyText} filtered={hasFilters} />
+  } else if (layout === 'cards') {
+    listContent = (
+      <ul className={cn('grid gap-4 bg-muted/30 p-4 transition-opacity sm:grid-cols-2 sm:p-5 lg:grid-cols-3 xl:grid-cols-4', tasks.isFetching && 'opacity-60')}>
+        {tasks.data.items.map((task) => (
+          <TaskGridCard key={task.id} task={task} showEmployee={!isMine} onOpen={() => openTask(task.id)} />
+        ))}
+      </ul>
+    )
   } else {
     listContent = (
       <div className={cn('transition-opacity', tasks.isFetching && 'opacity-60')}>
@@ -249,6 +262,8 @@ export default function TasksPage({ personal = false }) {
             activeCount={panelFilterCount}
             showClear={hasFilters}
             onClear={clearFilters}
+            layout={layout}
+            onLayoutChange={setLayout}
           />
         </div>
         <TaskFilterPanel filters={panelFilters} isOpen={isFilterPanelOpen} />
