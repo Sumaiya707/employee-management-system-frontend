@@ -214,3 +214,46 @@ export function TaskCard({ task, showEmployee, onOpen }) {
     </li>
   )
 }
+
+// One task in the card view: a tile in a grid with the same facts as a row,
+// plus the start of the description.
+//   Top     status and priority
+//   Middle  title, description (two lines), the person
+//   Bottom  progress, due date and comments
+// Overdue tasks have a red edge on top and a red due date.
+export function TaskGridCard({ task, showEmployee, onOpen }) {
+  return (
+    <li className="min-w-0">
+      <button
+        type="button"
+        onClick={onOpen}
+        className={cn(
+          'group flex h-full w-full flex-col gap-3 rounded-xl border border-t-[3px] border-border/90 bg-card p-4 text-left shadow-[var(--shadow-card)] transition-[border-color,box-shadow] hover:border-foreground/25 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          task.isOverdue ? 'border-t-danger' : 'border-t-border',
+        )}
+      >
+        <span className="flex items-center justify-between gap-3">
+          <TaskStatusBadge status={task.status} />
+          <Priority priority={task.priority} />
+        </span>
+
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="line-clamp-2 text-[15px] leading-snug font-semibold text-foreground" title={task.title}>
+            {task.title}
+          </span>
+          {task.description ? <span className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{task.description}</span> : null}
+        </span>
+
+        <Person task={task} showEmployee={showEmployee} stacked />
+
+        <span className="flex flex-col gap-2.5 border-t pt-3">
+          <Progress task={task} />
+          <span className="flex items-center justify-between gap-3">
+            <DueDate task={task} stacked />
+            <CommentCount count={task.commentCount} />
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+}
