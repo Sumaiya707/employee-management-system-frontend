@@ -6,8 +6,8 @@ export function DetailList({ items, className }) {
     <dl className={cn('grid gap-x-6 gap-y-5 sm:grid-cols-2', className)}>
       {items.map((item) => (
         <div key={item.label} className={cn('min-w-0', item.wide && 'sm:col-span-2')}>
-          <dt className="text-xs text-muted-foreground">{item.label}</dt>
-          <dd className="mt-1 text-sm break-words text-foreground">{item.value === null || item.value === undefined || item.value === '' ? '—' : item.value}</dd>
+          <dt className="text-[11px] font-semibold tracking-[0.07em] text-muted-foreground uppercase">{item.label}</dt>
+          <dd className="mt-1.5 text-sm leading-relaxed font-medium break-words text-foreground">{item.value === null || item.value === undefined || item.value === '' ? '—' : item.value}</dd>
         </div>
       ))}
     </dl>

@@ -1,6 +1,8 @@
 // A list of announcements as cards: title, "Important" badge, date and a short
 // preview. "Read" opens a dialog with the full text. Used on the Announcements page
-// (Employees) and on the Employee Dashboard ("Latest announcements").
+// (Employees) and on the other dashboards ("Latest announcements").
+// AnnouncementRows is the compact divided-list variant for the Employee Dashboard.
+import { ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
@@ -22,7 +24,9 @@ function dateLine(announcement) {
 }
 
 // The full announcement in a dialog. whitespace-pre-line keeps the typed line breaks.
-export function AnnouncementDialog({ announcement, onOpenChange }) {
+//   importantVariant  optional: badge variant for "Important" (default danger;
+//                     the Employee Dashboard opts into warning/amber)
+export function AnnouncementDialog({ announcement, onOpenChange, importantVariant = 'danger' }) {
   return (
     <Dialog open={Boolean(announcement)} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -34,7 +38,7 @@ export function AnnouncementDialog({ announcement, onOpenChange }) {
             </DialogHeader>
             <DialogBody className="flex flex-col gap-3">
               {announcement.isImportant ? (
-                <Badge variant="danger" className="self-start">
+                <Badge variant={importantVariant} className="self-start">
                   Important
                 </Badge>
               ) : null}
@@ -86,6 +90,58 @@ export function AnnouncementCards({ announcements, emptyText = 'There are no ann
             setReading(null)
           }
         }}
+      />
+    </>
+  )
+}
+
+// Compact divided rows for the Employee Dashboard: the whole row opens the same
+// reading dialog. Important announcements use the restrained amber highlight;
+// there is no unread state in the backend.
+//   announcements  the announcements to show (already loaded)
+//   emptyText      shown when there are none
+export function AnnouncementRows({ announcements, emptyText = 'There are no announcements right now.' }) {
+  const [reading, setReading] = useState(null)
+
+  if (announcements.length === 0) {
+    return <EmptyState title="No announcements" text={emptyText} className="py-8" />
+  }
+
+  return (
+    <>
+      <ul className="-my-2 divide-y divide-border/70">
+        {announcements.map((announcement) => (
+          <li key={announcement.id}>
+            <button
+              type="button"
+              onClick={() => setReading(announcement)}
+              className="group flex w-full items-start justify-between gap-3 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+            >
+              <span className="min-w-0">
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="line-clamp-1 text-sm font-medium text-foreground">{announcement.title}</span>
+                  {announcement.isImportant ? <Badge variant="warning">Important</Badge> : null}
+                </span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{dateLine(announcement)}</span>
+                {/* line-clamp-2: only the first two lines here; the dialog shows everything. */}
+                <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground whitespace-pre-line">{announcement.description}</span>
+              </span>
+              <span className="mt-0.5 flex shrink-0 items-center gap-1 text-xs font-medium text-accent">
+                Read
+                <ChevronRightIcon className="size-3.5" aria-hidden="true" />
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <AnnouncementDialog
+        announcement={reading}
+        onOpenChange={(open) => {
+          if (!open) {
+            setReading(null)
+          }
+        }}
+        importantVariant="warning"
       />
     </>
   )

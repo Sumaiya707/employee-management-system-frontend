@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
-const alertVariants = cva('flex gap-3 rounded-md border px-3.5 py-3 text-sm [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0', {
+const alertVariants = cva('flex gap-3 rounded-lg border px-4 py-3.5 text-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] dark:shadow-none [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0', {
   variants: {
     variant: {
       info: 'border-accent/25 bg-accent-soft text-accent-soft-foreground',

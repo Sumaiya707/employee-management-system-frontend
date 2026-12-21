@@ -113,7 +113,7 @@ function OtherVerifiedProblems({ caseId, pendingCorrectionIds, pendingLeaveIds, 
       <Card>
         <EmptyState
           title="No other verified problems"
-          text="PeopleDesk checks attendance, leave requests, profiles and payroll. Problems not already listed above appear here with the next step."
+          text="PeopleDesk checks attendance, leave requests and profiles. Problems not already listed above appear here with the next step."
         />
       </Card>
     )

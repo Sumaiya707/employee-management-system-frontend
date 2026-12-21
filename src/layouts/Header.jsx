@@ -60,7 +60,7 @@ function UserMenu() {
   )
 }
 
-// Where the user is, e.g. "Company / Payroll" (wide screens only).
+// Where the user is, e.g. "Company / Employees" (wide screens only).
 function CurrentPlace() {
   const { user } = useSession()
   const { pathname } = useLocation()
@@ -71,10 +71,10 @@ function CurrentPlace() {
   return (
     <p className="hidden items-center gap-2 text-sm leading-none lg:flex">
       <span className="text-muted-foreground">{current.sectionTitle}</span>
-      <span className="text-muted-foreground" aria-hidden="true">
+      <span className="text-muted-foreground/55" aria-hidden="true">
         /
       </span>
-      <span className="font-medium">{current.item.label}</span>
+      <span className="font-semibold text-foreground">{current.item.label}</span>
     </p>
   )
 }
@@ -83,19 +83,19 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b border-border/75 bg-background/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
       <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation menu">
           <MenuIcon aria-hidden="true" />
         </Button>
-        <SheetContent title="Navigation">
-          <div className="flex h-15 shrink-0 items-center border-b px-5">
-            <BrandMark showDescription />
+        <SheetContent title="Navigation" className="sidebar-surface">
+          <div className="flex h-15 shrink-0 items-center border-b border-sidebar-border px-5">
+            <BrandMark inverted showDescription />
           </div>
           <div className="flex-1 overflow-y-auto px-3 py-5">
             <SidebarNav onNavigate={() => setMenuOpen(false)} />
           </div>
-          <div className="border-t p-3">
+          <div className="border-t border-sidebar-border p-3">
             <SidebarAccount onNavigate={() => setMenuOpen(false)} />
           </div>
         </SheetContent>

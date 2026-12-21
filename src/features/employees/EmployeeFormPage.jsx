@@ -196,8 +196,9 @@ const RELIGION_HINT = 'Used only for religion-specific holidays. Shown only on t
 // The hint under the Employee ID box of the new-employee form.
 const AUTOMATIC_ID_HINT = 'Employee ID will be assigned automatically when you save.'
 
+// The hint under the last working day field.
+const LAST_DAY_HINT = 'The last day this person worked.'
 // The hint under the job status dropdown.
-const LAST_DAY_HINT = 'Payroll pays the final month up to this day.'
 const STATUS_HINT = 'Resigned or Terminated blocks login. On leave is shown automatically from approved leave.'
 
 function OptionList({ labels, placeholder }) {
@@ -393,7 +394,7 @@ function EmployeeForm({ employee }) {
   // The Save button.
   async function onSubmit(values) {
     setFormError(null)
-    // Someone who leaves now needs a last working day: payroll pays up to that day.
+    // Someone who leaves now needs a last working day.
     if (hasLeft && values.lastWorkingDay === '' && (!isEdit || dirtyFields.employmentStatus)) {
       setError('lastWorkingDay', { message: 'Enter the last working day' })
       return

@@ -10,8 +10,8 @@
 //   "personal"     → Employee    → EmployeeDashboard
 //   "personal" with data.team → Department Head → DepartmentHeadDashboard
 //
-// Above every dashboard: the welcome band (WelcomeBanner) with the greeting, the
-// date and role, one sentence about what the page is for, and the quick actions.
+// Above every dashboard: the compact welcome header (WelcomeBanner) with the
+// greeting, the date and role/designation, and the quick actions.
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { useSession } from '@/features/auth/useSession'
 import { todayInBangladesh } from '@/lib/calendarDates'
@@ -20,7 +20,6 @@ import { AdminDashboard } from './AdminDashboard'
 import { useGetDashboardQuery } from './dashboardApi'
 import { DepartmentHeadDashboard } from './DepartmentHeadDashboard'
 import { EmployeeDashboard } from './EmployeeDashboard'
-import { EmploymentLine } from './EmploymentLine'
 import { HrDashboard } from './HrDashboard'
 import { QuickActions } from './QuickActions'
 import { WelcomeBanner } from './WelcomeBanner'
@@ -43,23 +42,6 @@ function getGreeting() {
 // Today's date in Bangladesh, in the same style as the dates on the cards, e.g. "Dec 14, 2026".
 function getTodayText() {
   return formatDate(todayInBangladesh())
-}
-
-// What this dashboard is for, shown under the greeting.
-function getPurpose(data) {
-  if (!data) {
-    return 'Your overview'
-  }
-  if (data.layout === 'admin') {
-    return 'What needs your decision, and the company today.'
-  }
-  if (data.layout === 'organisation') {
-    return 'What needs HR, and the company today.'
-  }
-  if (data.team !== undefined) {
-    return 'Your team today, and your own day.'
-  }
-  return 'Your day, your attendance and your leave.'
 }
 
 // Picks the dashboard for the layout the backend sent.
@@ -86,16 +68,14 @@ export default function DashboardPage() {
   // refetchOnFocus: load fresh numbers when the user comes back to this browser tab.
   const dashboard = useGetDashboardQuery(undefined, { refetchOnFocus: true })
 
-  // Employees and Department Heads ("personal" layout) see their job details
-  // under the greeting.
-  let jobLine = null
-  if (dashboard.data && dashboard.data.layout === 'personal') {
-    jobLine = <EmploymentLine employee={dashboard.data.me.employee} />
-  }
-
-  // "Dec 16, 2026 · HR": today's date and the user's role.
+  // Header line: today's date and the role, or the employee's designation.
+  // e.g. "Dec 16, 2026 · HR" / "Dec 16, 2026 · Software Engineer".
   let meta = getTodayText()
-  if (user.role) {
+  const isEmployee = dashboard.data?.layout === 'personal' && dashboard.data.team === undefined
+  const designation = isEmployee ? dashboard.data?.me?.employee?.designation?.name : null
+  if (designation) {
+    meta = meta + ' · ' + designation
+  } else if (user.role) {
     meta = meta + ' · ' + user.role.name
   }
 
@@ -113,8 +93,6 @@ export default function DashboardPage() {
         title={getGreeting() + ', ' + user.firstName}
         documentTitle="Dashboard"
         meta={meta}
-        summary={getPurpose(dashboard.data)}
-        details={jobLine}
         actions={actions}
       />
       {dashboard.isLoading ? <LoadingBlock /> : null}

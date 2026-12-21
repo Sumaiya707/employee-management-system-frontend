@@ -1,6 +1,5 @@
 // Plain-language labels for AI Monitor. The backend sends short codes
 // (rule, status, outcome, action); these turn them into words for the page.
-import { formatMonth } from '@/lib/format'
 
 // The status of a whole case, with its badge colour.
 export const CASE_STATUS = {
@@ -37,10 +36,6 @@ export const OUTCOME_LABELS = {
   employee_left: 'The employee has left',
   details_added: 'The details were added',
   no_longer_required: 'No longer required',
-  payroll_approved: 'Payroll was approved',
-  payroll_returned: 'Payroll was returned for changes',
-  payroll_back_in_draft: 'Payroll went back to draft',
-  payroll_missing: 'The payroll no longer exists',
   roster_updated: 'The roster was updated',
   check_switched_off: 'This check is switched off',
 }
@@ -56,7 +51,6 @@ export const ACTION_LABELS = {
   review_leave: 'Decide the leave request',
   open_employee_record: 'Open the employee record',
   open_roster: 'Open the roster',
-  open_payroll: 'Open the payroll',
 }
 
 // Actions that are about ONE day (the user picks which open day).
@@ -125,9 +119,6 @@ export function caseSubject(item) {
   }
   if (item.employee) {
     return item.employee.name
-  }
-  if (item.details && item.details.month) {
-    return 'Payroll ' + formatMonth(item.details.month)
   }
   return 'PeopleDesk'
 }

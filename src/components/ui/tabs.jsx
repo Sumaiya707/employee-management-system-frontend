@@ -4,7 +4,11 @@ import { cn } from '@/lib/utils'
 // options: [{ value, label }], value: the active option, onChange(value).
 export function SegmentedTabs({ options, value, onChange, label, size = 'default', className }) {
   return (
-    <div role="group" aria-label={label} className={cn('inline-flex max-w-full flex-wrap gap-1 rounded-md bg-muted p-1', className)}>
+    <div
+      role="group"
+      aria-label={label}
+      className={cn('inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-muted/70 p-1 shadow-[inset_0_1px_2px_rgb(7_38_42/0.05)] dark:bg-muted/60', className)}
+    >
       {options.map((option) => {
         const isActive = option.value === value
         return (
@@ -14,14 +18,13 @@ export function SegmentedTabs({ options, value, onChange, label, size = 'default
             aria-pressed={isActive}
             onClick={() => onChange(option.value)}
             className={cn(
-              'shrink-0 whitespace-nowrap rounded-sm px-3 font-medium transition-[color,background-color,box-shadow] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              'shrink-0 rounded-lg px-3 font-semibold whitespace-nowrap transition-[color,background-color,box-shadow] duration-150 ease-out focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               size === 'sm' ? 'h-7 text-small' : 'h-8 text-sm',
-              // The selected tab: petrol text on a raised background; its colours fade in softly (150ms).
-              // Dark mode: the background is a soft petrol tint (a card colour would look sunken there).
-              // The other tabs: grey text; on hover a faint background and darker text.
+              // The selected tab: a raised warm card with deep teal ink.
+              // Dark mode: a soft glacier tint against the deeper tab rail.
               isActive
-                ? 'bg-card text-accent shadow-sm dark:bg-accent-soft dark:text-accent dark:shadow-none'
-                : 'text-muted-foreground hover:bg-card/70 hover:text-foreground',
+                ? 'bg-card text-primary shadow-[0_1px_2px_rgb(7_38_42/0.1)] dark:bg-accent-soft dark:text-accent dark:shadow-none'
+                : 'text-muted-foreground hover:bg-card/65 hover:text-foreground',
             )}
           >
             {option.label}

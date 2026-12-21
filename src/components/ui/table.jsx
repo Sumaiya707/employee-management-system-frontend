@@ -9,10 +9,9 @@ export function Table({ className, ...props }) {
   )
 }
 
-// Dark mode: the header and the row hover use stronger fills, because the
-// light-mode half-transparent grey almost disappears on a dark card.
+// A subtle stone header and glacier row hover keep dense tables readable.
 export function TableHeader({ className, ...props }) {
-  return <thead data-slot="table-header" className={cn('bg-muted/50 dark:bg-muted [&_tr]:border-b', className)} {...props} />
+  return <thead data-slot="table-header" className={cn('bg-muted/65 dark:bg-muted/75 [&_tr]:border-b [&_tr]:border-border/90', className)} {...props} />
 }
 
 export function TableBody({ className, ...props }) {
@@ -20,7 +19,13 @@ export function TableBody({ className, ...props }) {
 }
 
 export function TableRow({ className, ...props }) {
-  return <tr data-slot="table-row" className={cn('border-b transition-colors hover:bg-muted/40 dark:hover:bg-muted/60', className)} {...props} />
+  return (
+    <tr
+      data-slot="table-row"
+      className={cn('border-b border-border/75 transition-colors hover:bg-accent-soft/30 dark:hover:bg-muted/55', className)}
+      {...props}
+    />
+  )
 }
 
 export function TableHead({ className, ...props }) {
@@ -28,11 +33,9 @@ export function TableHead({ className, ...props }) {
     <th
       data-slot="table-head"
       scope="col"
-      // Header labels: small, semibold, with a little letter-spacing. Light mode uses a
-      // slightly darker grey than muted text, so the labels are easy to read on the
-      // header background; dark mode keeps the muted colour on its stronger header.
+      // Compact uppercase labels give a clear hierarchy over the data below.
       className={cn(
-        'h-10 whitespace-nowrap px-3 text-left sm:px-4 align-middle text-xs font-semibold tracking-wide text-foreground/70 dark:text-muted-foreground',
+        'h-11 px-3 text-left align-middle text-[11px] font-semibold tracking-[0.085em] whitespace-nowrap text-muted-foreground uppercase sm:px-4',
         className,
       )}
       {...props}
@@ -42,7 +45,7 @@ export function TableHead({ className, ...props }) {
 
 export function TableCell({ className, ...props }) {
   // Phones: px-3 (12px) side padding, from 640px: px-4 as before.
-  return <td data-slot="table-cell" className={cn('whitespace-nowrap px-3 py-3 align-middle sm:px-4', className)} {...props} />
+  return <td data-slot="table-cell" className={cn('px-3 py-3.5 align-middle whitespace-nowrap sm:px-4', className)} {...props} />
 }
 
 // Small grey line under a cell's main text, shown only below 1024px.

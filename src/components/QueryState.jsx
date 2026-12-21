@@ -32,12 +32,12 @@ export function LoadingBlock({ className }) {
 function StateBox({ icon: Icon, title, text, action, className }) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
-      <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+      <div className="mb-4 flex size-12 items-center justify-center rounded-2xl border border-border/80 bg-card text-accent shadow-[var(--shadow-card)]">
         <Icon className="size-5" aria-hidden="true" />
       </div>
-      <p className="text-sm font-medium text-foreground">{title}</p>
-      {text ? <p className="mt-1 max-w-sm text-[13px] text-muted-foreground">{text}</p> : null}
-      {action ? <div className="mt-4">{action}</div> : null}
+      <p className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground">{title}</p>
+      {text ? <p className="mt-1.5 max-w-sm text-small leading-relaxed text-muted-foreground">{text}</p> : null}
+      {action ? <div className="mt-5">{action}</div> : null}
     </div>
   )
 }

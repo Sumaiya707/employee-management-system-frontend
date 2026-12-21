@@ -50,7 +50,8 @@ function BalanceRow({ row }) {
   )
 }
 
-export function LeaveBalanceBars({ employeeId }) {
+//   compact  optional: true for the Employee Dashboard card (slightly tighter rows)
+export function LeaveBalanceBars({ employeeId, compact = false }) {
   const balances = useGetLeaveBalancesQuery({ employeeId: employeeId, year: new Date().getFullYear() })
 
   if (balances.isLoading) {
@@ -66,7 +67,7 @@ export function LeaveBalanceBars({ employeeId }) {
     return <p className="text-sm text-muted-foreground">No leave types are available yet.</p>
   }
   return (
-    <ul className="flex flex-col gap-4">
+    <ul className={compact ? 'flex flex-col gap-3' : 'flex flex-col gap-4'}>
       {balances.data.balances.map((row) => (
         <BalanceRow key={row.code} row={row} />
       ))}

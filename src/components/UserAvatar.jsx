@@ -25,7 +25,7 @@ export function UserAvatar({ person, className, photoPath, photoVersion }) {
         alt=""
         aria-hidden="true"
         onError={() => setFailedSrc(src)}
-        className={cn('size-8 shrink-0 rounded-full bg-accent-soft object-cover', className)}
+        className={cn('size-8 shrink-0 rounded-full bg-accent-soft object-cover ring-2 ring-accent/15', className)}
       />
     )
   }
@@ -33,7 +33,7 @@ export function UserAvatar({ person, className, photoPath, photoVersion }) {
   return (
     <span
       aria-hidden="true"
-      className={cn('flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-accent-soft-foreground', className)}
+      className={cn('flex size-8 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent-soft-foreground ring-2 ring-accent/15', className)}
     >
       {initials(person)}
     </span>

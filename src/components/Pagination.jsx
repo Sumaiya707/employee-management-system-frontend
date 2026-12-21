@@ -9,7 +9,7 @@ export function Pagination({ meta, onPageChange, isFetching = false }) {
   const first = (meta.page - 1) * meta.limit + 1
   const last = Math.min(meta.page * meta.limit, meta.total)
   return (
-    <nav aria-label="Pagination" className="flex flex-col gap-3 border-t px-4 py-3 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+    <nav aria-label="Pagination" className="flex flex-col gap-3 border-t border-border/80 px-4 py-3 text-[13px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
       <p aria-live="polite">
         Showing <span className="font-medium text-foreground">{first}</span>–<span className="font-medium text-foreground">{last}</span> of{' '}
         <span className="font-medium text-foreground">{meta.total}</span>

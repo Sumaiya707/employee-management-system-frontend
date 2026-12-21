@@ -1,24 +1,26 @@
 import { BRAND } from '@/config/brand'
 import { cn } from '@/lib/utils'
 
-// Text-based brand: a small "P" monogram and the product name.
+// Text-based brand: a warm monogram and deep teal wordmark.
 export function BrandMark({ className, inverted = false, showDescription = false }) {
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
       <span
         aria-hidden="true"
         className={cn(
-          'relative flex size-8 items-center justify-center rounded-md text-[15px] font-bold',
-          inverted ? 'bg-white text-[#1f2328]' : 'bg-primary text-primary-foreground',
+          'relative flex size-8.5 items-center justify-center rounded-[10px] font-display text-[16px] font-bold shadow-[0_1px_2px_rgb(4_25_28/0.18),inset_0_1px_0_rgb(255_255_255/0.14)]',
+          inverted ? 'bg-[#f5eddc] text-[#0a3f43]' : 'bg-primary text-primary-foreground',
         )}
       >
         P
-        <span className={cn('absolute right-1.5 bottom-1.5 size-1.5 rounded-[1px]', inverted ? 'bg-[#2f6470]' : 'bg-accent')} />
+        <span className="absolute right-1.5 bottom-1.5 size-1.5 rounded-[2px] bg-highlight" />
       </span>
       <span className="flex flex-col leading-tight">
-        <span className={cn('text-[15px] font-semibold tracking-tight', inverted ? 'text-white' : 'text-foreground')}>{BRAND.name}</span>
+        <span className={cn('font-display text-[18px] leading-none font-semibold tracking-[-0.035em]', inverted ? 'text-sidebar-foreground' : 'text-foreground')}>
+          {BRAND.name}
+        </span>
         {showDescription ? (
-          <span className={cn('text-[11px]', inverted ? 'text-white/70' : 'text-muted-foreground')}>{BRAND.description}</span>
+          <span className={cn('mt-1 text-[10px] tracking-[0.04em]', inverted ? 'text-sidebar-muted' : 'text-muted-foreground')}>{BRAND.description}</span>
         ) : null}
       </span>
     </div>

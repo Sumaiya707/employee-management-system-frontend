@@ -16,7 +16,7 @@ import { NativeSelect } from '@/components/ui/input'
 import { useGetFollowUpsQuery } from '@/features/aiTasks/aiTasksApi'
 import { useSession } from '@/features/auth/useSession'
 import { normalizeError } from '@/lib/apiError'
-import { formatDate, formatDateTime, formatMonth } from '@/lib/format'
+import { formatDate, formatDateTime } from '@/lib/format'
 import { dataScope, hasPermission } from '@/lib/permissions'
 import { CaseActionForm } from './CaseActionForm'
 import { monitorApi, useExplainMonitorCaseMutation, useGetMonitorCaseQuery, useLazyPrepareMonitorActionQuery } from './monitorApi'
@@ -31,7 +31,6 @@ const WHO_ACTS = {
   leave_review_overdue: 'the leave reviewer',
   missing_date_of_birth: 'HR',
   no_roster: 'HR',
-  payroll_waiting: 'the Super Admin',
 }
 
 const CONTACT_FIELD_LABELS = { address: 'Present address', emergencyContact: 'Emergency contact' }
@@ -65,9 +64,6 @@ function detailRows(item) {
   }
   if (Array.isArray(details.fields) && details.fields.length > 0) {
     rows.push({ label: 'Missing', text: details.fields.map((field) => CONTACT_FIELD_LABELS[field] || readable(field)).join(', ') })
-  }
-  if (details.month) {
-    rows.push({ label: 'Payroll', text: formatMonth(details.month) + (details.group ? ' · ' + readable(details.group) : '') })
   }
   return rows
 }

@@ -1,7 +1,7 @@
 // The sidebar menu: which items exist and who may see them.
 //
 // Every item has a label, an icon and one or more pages. An item with more than
-// one page (for example "My Pay") shows its pages as tabs at the top of the page
+// one page (for example "My Calendar") shows its pages as tabs at the top of the page
 // (src/layouts/RelatedTabs.jsx). Every page keeps its own address.
 //
 // Each page names the backend permission it needs. The route itself is guarded
@@ -22,7 +22,6 @@ import {
   ClipboardCheckIcon,
   ClipboardListIcon,
   Clock3Icon,
-  HandCoinsIcon,
   HistoryIcon,
   InboxIcon,
   LayoutDashboardIcon,
@@ -33,7 +32,6 @@ import {
   ShieldCheckIcon,
   SparklesIcon,
   UsersIcon,
-  WalletIcon,
 } from 'lucide-react'
 import { dataScope } from '@/lib/permissions'
 
@@ -67,16 +65,6 @@ const MY_WORK_ITEMS = [
   // The Super Admin normally has no work schedule, so the holidays come first.
   { label: 'Calendar', icon: CalendarRangeIcon, superAdminOnly: true, pages: [HOLIDAYS_PAGE, SCHEDULE_PAGE] },
   {
-    label: 'My Pay',
-    icon: WalletIcon,
-    // Everyone with an employee record (the Super Admin has none).
-    roleKeys: ['employee', 'department_head', 'hr'],
-    pages: [
-      { to: '/my-payslips', label: 'Payslips', permission: 'profile:view' },
-      { to: '/my-salary', label: 'My Salary', permission: 'profile:view' },
-    ],
-  },
-  {
     label: 'News & Events',
     icon: MegaphoneIcon,
     pages: [
@@ -104,15 +92,6 @@ const COMPANY_ITEMS = [
   { label: 'Leave', icon: CalendarDaysIcon, scopes: ['all'], pages: [{ to: '/leave', permission: 'leave:view' }] },
   { label: 'Shifts', icon: Clock3Icon, scopes: ['all'], pages: [{ to: '/shifts', permission: 'roster:view' }] },
   { label: 'Task Management', icon: ClipboardListIcon, roleKeys: ['super_admin', 'hr'], pages: [{ to: '/tasks', permission: 'dashboard:view' }] },
-  {
-    label: 'Payroll',
-    icon: HandCoinsIcon,
-    roleKeys: ['super_admin', 'hr'],
-    pages: [
-      { to: '/payroll', label: 'Monthly payroll', permission: 'payroll:view' },
-      { to: '/salaries', label: 'Salaries', permission: 'payroll:view' },
-    ],
-  },
   {
     label: 'Organisation',
     icon: Building2Icon,
@@ -184,7 +163,7 @@ export function visibleNavigation(user) {
 }
 
 // true on the page itself and on its detail pages:
-// "/payroll" is also active on "/payroll/123".
+// "/tasks" is also active on any nested path under it.
 export function isItemActive(item, pathname) {
   return item.pages.some((page) => pathname === page.to || pathname.startsWith(page.to + '/'))
 }

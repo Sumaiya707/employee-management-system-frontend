@@ -18,7 +18,7 @@ function CountBadge({ count }) {
     return null
   }
   return (
-    <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground tabular-nums">{count}</span>
+    <span className="rounded-full bg-highlight-soft px-2.5 py-0.5 text-xs font-bold text-highlight-foreground tabular-nums ring-1 ring-highlight/35 ring-inset">{count}</span>
   )
 }
 
@@ -60,8 +60,8 @@ export function Section({ title, headingLevel = 'h3', inset = false, sideTitle =
   }
 
   return (
-    <section aria-labelledby={titleId} className={cn('border-t first:border-t-0', spacing, sideTitle && 'grid gap-4 md:grid-cols-[150px_1fr]')}>
-      <Heading id={titleId} className={cn('text-sm font-semibold text-foreground', !sideTitle && 'mb-3')}>
+    <section aria-labelledby={titleId} className={cn('border-t border-border/80 first:border-t-0', spacing, sideTitle && 'grid gap-4 md:grid-cols-[150px_1fr]')}>
+      <Heading id={titleId} className={cn('font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground', !sideTitle && 'mb-3')}>
         {title}
       </Heading>
       {children}

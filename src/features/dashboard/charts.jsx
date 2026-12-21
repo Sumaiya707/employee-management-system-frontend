@@ -1,9 +1,11 @@
 // Dashboard charts:
-//   SegmentBar     one divided bar with a legend of numbers (attendance today, my month)
-//   CountBarChart  one series of counts as horizontal bars (Recharts)
-//   TodayRing      a ring (donut) with one big number in the middle (Recharts)
-import { Bar, BarChart, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+//   SegmentBar       one divided bar with a legend of numbers (attendance today, my month)
+//   CountBarChart    one series of counts as horizontal bars (Recharts)
+//   TodayRing        a ring (donut) with one big number in the middle (Recharts)
+//   WorkedHoursChart slim 7-day vertical bars of worked hours (Recharts, Employee dashboard)
+import { Bar, BarChart, CartesianGrid, Cell, LabelList, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { EmptyState } from '@/components/QueryState'
+import { formatDate, formatMinutes } from '@/lib/format'
 
 // One bar split into coloured parts, with every number listed under it.
 // parts: [{ label, hint, value, color }], color is a Tailwind class such as 'bg-chart-1'.
@@ -140,5 +142,97 @@ export function TodayRing({ parts, centerValue, centerLabel, size = 148 }) {
         <span className="mt-0.5 text-xs text-muted-foreground">{centerLabel}</span>
       </div>
     </div>
+  )
+}
+
+function WorkedHoursTooltip({ active, payload }) {
+  if (!active || !payload || payload.length === 0) return null
+  const row = payload[0].payload
+  if (row.minutes === null || row.minutes === undefined) return null
+  return (
+    <div className="rounded-md border bg-popover px-3 py-2 text-xs shadow-md">
+      <p className="font-medium text-foreground">{formatDate(row.date)}</p>
+      <p className="mt-0.5 text-muted-foreground">
+        <span className="font-semibold text-foreground tabular-nums">{formatMinutes(row.minutes)}</span>
+        {row.isOpen ? ' so far' : ' worked'}
+      </p>
+    </div>
+  )
+}
+
+// Seven slim, elongated vertical bars: actual worked hours per day.
+// rows: [{ date, label, hours, minutes, isToday, isOpen }]
+//   hours / minutes are null for a day without a record (no bar is drawn).
+//   Today's bar uses the amber accent; the other days use petrol.
+// The chart is decorative for screen readers; the sr-only table carries the values.
+export function WorkedHoursChart({ rows }) {
+  const hasData = rows.some((row) => row.hours !== null && row.hours !== undefined)
+  if (!hasData) {
+    return <EmptyState title="No hours recorded" text="Worked hours from the last 7 days appear here." className="py-6" />
+  }
+
+  return (
+    <figure>
+      <div className="h-48 w-full" aria-hidden="true">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={rows} margin={{ top: 8, right: 4, bottom: 0, left: -16 }}>
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" strokeDasharray="3 5" />
+            <XAxis
+              dataKey="label"
+              interval={0}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
+              tickMargin={8}
+            />
+            <YAxis
+              width={36}
+              allowDecimals={false}
+              tickCount={4}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: 'var(--chart-axis)', fontSize: 11 }}
+              tickFormatter={(value) => value + 'h'}
+            />
+            <Tooltip cursor={{ fill: 'var(--muted)', opacity: 0.55 }} content={<WorkedHoursTooltip />} />
+            <Bar
+              dataKey="hours"
+              maxBarSize={10}
+              radius={[4, 4, 0, 0]}
+              isAnimationActive={!prefersReducedMotion()}
+              animationDuration={500}
+            >
+              {rows.map((row) => (
+                <Cell key={row.date} fill={row.isToday ? 'var(--chart-3)' : 'var(--chart-1)'} />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <table className="sr-only">
+        <caption>Hours worked in the last 7 days</caption>
+        <thead>
+          <tr>
+            <th scope="col">Day</th>
+            <th scope="col">Worked</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.date}>
+              <th scope="row">
+                {formatDate(row.date)}
+                {row.isToday ? ' (today)' : ''}
+              </th>
+              <td>
+                {row.minutes === null || row.minutes === undefined
+                  ? 'Not recorded'
+                  : formatMinutes(row.minutes) + (row.isOpen ? ' so far' : '')}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </figure>
   )
 }

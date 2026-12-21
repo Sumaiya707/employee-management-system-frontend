@@ -17,16 +17,14 @@ export function EmploymentStatusBadge({ status }) {
 
 const LEAVE_VARIANTS = { pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'neutral' }
 
-// Leave status badges are a little deeper than the other badges: a stronger tint
-// of the status colour and a thin outline in the same colour. The colours come
-// from the theme (amber, green, red, grey), so light and dark mode both work.
-// Dark mode: a stronger outline instead of a stronger fill (a stronger fill would
-// make the light text harder to read), and a brighter grey text for Cancelled.
+// Leave statuses use the same restrained pill language as other badges:
+// warm amber for pending, sage green for approved, muted rust for rejected
+// and stone for cancelled. Colours come from the theme tokens.
 const LEAVE_COLOURS = {
-  pending: 'bg-warning/12 ring-1 ring-warning/30 ring-inset dark:bg-warning/18 dark:ring-warning/50',
-  approved: 'bg-success/12 ring-1 ring-success/30 ring-inset dark:bg-success/18 dark:ring-success/50',
-  rejected: 'bg-danger/12 ring-1 ring-danger/30 ring-inset dark:bg-danger/18 dark:ring-danger/50',
-  cancelled: 'bg-foreground/7 ring-1 ring-border ring-inset dark:bg-foreground/10 dark:text-foreground/80 dark:ring-foreground/25',
+  pending: 'bg-warning-soft/85 ring-warning/25',
+  approved: 'bg-success-soft/85 ring-success/25',
+  rejected: 'bg-danger-soft/85 ring-danger/25',
+  cancelled: 'bg-muted ring-border',
 }
 
 export function LeaveStatusBadge({ status }) {

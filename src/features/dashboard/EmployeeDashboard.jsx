@@ -1,31 +1,47 @@
-// Employee dashboard (the backend sends layout "personal"): my day, my month, my leave.
-// (The job details line is in the page header, see DashboardPage.)
-//   Main column:  "My day" (clock in / out and lunch), my attendance this month
-//   Side column:  my leave balance with "Request leave", my pending requests
-//   Below:        the latest announcements
-import { DashboardColumns } from './cards'
-import { MyTodaySection } from './MyTodaySection'
-import { AnnouncementsSection, MyLeaveBalanceSection, MyMonthSection, MyPendingLeaveSection } from './SharedSections'
+// Employee dashboard (the backend sends layout "personal"): my day, my month,
+// my leave, my tasks and what is coming up.
+// (The compact greeting header is in DashboardPage.)
+//   12 columns from xl:
+//     KPI row        Today · This month · Pending leave · Open tasks
+//     Row 2          My workday (8) + My leave (4)
+//     Row 3          My attendance (8) + Upcoming schedule (4)
+//     Row 4          My tasks (6) + Announcements (6)
+//   Below xl everything stacks in one column.
+import {
+  EmployeeAnnouncementsSection,
+  EmployeeKpiRow,
+  MyAttendanceSection,
+  MyLeaveSection,
+  MyTasksSection,
+  MyWorkdaySection,
+  UpcomingScheduleSection,
+} from './EmployeeSections'
 
 // data = the "data" part of the GET /api/dashboard answer.
 export function EmployeeDashboard({ data }) {
   return (
     <div className="flex flex-col gap-5">
-      <DashboardColumns
-        main={
-          <>
-            <MyTodaySection data={data} />
-            <MyMonthSection data={data} />
-          </>
-        }
-        side={
-          <>
-            <MyLeaveBalanceSection data={data} />
-            <MyPendingLeaveSection data={data} />
-          </>
-        }
-      />
-      <AnnouncementsSection />
+      <EmployeeKpiRow data={data} />
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div className="flex min-w-0 flex-col xl:col-span-8">
+          <MyWorkdaySection data={data} />
+        </div>
+        <div className="flex min-w-0 flex-col xl:col-span-4">
+          <MyLeaveSection />
+        </div>
+        <div className="flex min-w-0 flex-col xl:col-span-8">
+          <MyAttendanceSection data={data} />
+        </div>
+        <div className="flex min-w-0 flex-col xl:col-span-4">
+          <UpcomingScheduleSection />
+        </div>
+        <div className="flex min-w-0 flex-col xl:col-span-6">
+          <MyTasksSection />
+        </div>
+        <div className="flex min-w-0 flex-col xl:col-span-6">
+          <EmployeeAnnouncementsSection />
+        </div>
+      </div>
     </div>
   )
 }

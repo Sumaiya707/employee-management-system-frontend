@@ -47,7 +47,6 @@ const MODULE_LABELS = {
   designations: 'Designations',
   employees: 'Employees',
   leave: 'Leave',
-  payroll: 'Payroll & salaries',
   profile: 'My profile',
   reports: 'Reports',
   roles: 'Roles & permissions',

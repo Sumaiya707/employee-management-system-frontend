@@ -1,6 +1,6 @@
-// What waits for HR or the Super Admin: payroll that needs work, and pending
-// leave requests. Nothing is decided here: every row opens the page where the
-// work is done. Under the list: the AI Work Coordinator counts (MonitorSummary).
+// What waits for HR or the Super Admin: pending leave requests. Nothing is
+// decided here: every row opens the page where the work is done. Under the
+// list: the AI Work Coordinator counts (MonitorSummary).
 // Shown as the FocusCard: the section that stands out, first in the main column.
 import { ChevronRightIcon, SparklesIcon } from 'lucide-react'
 import { Link } from 'react-router'
@@ -10,27 +10,9 @@ import { useSession } from '@/features/auth/useSession'
 import { useListLeavesQuery } from '@/features/leave/leaveApi'
 import { useListMonitorCasesQuery } from '@/features/monitor/monitorApi'
 import { groupCases } from '@/features/monitor/monitorLabels'
-import { GROUP_LABELS } from '@/features/payroll/payrollLabels'
-import { useListPayrollRunsQuery } from '@/features/payroll/payrollApi'
-import { RunStatusBadge } from '@/features/payroll/RunStatusBadge'
-import { formatDate, formatMonth, fullName } from '@/lib/format'
+import { formatDate, fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { FocusCard, ViewAllLink } from './cards'
-
-// What this user should do with a payroll, or null when there is nothing to do.
-function payrollTask(run, canManage, isSuperAdmin) {
-  if (run.status === 'draft' && canManage) {
-    return 'Finish and submit'
-  }
-  if (run.status === 'returned' && canManage) {
-    return 'Correct and submit again'
-  }
-  // Only the Super Admin approves.
-  if (run.status === 'submitted' && isSuperAdmin) {
-    return 'Check and approve'
-  }
-  return null
-}
 
 // One thing to do: a link with a title, a small text and a status badge.
 function TodoRow({ to, title, text, badge }) {
@@ -145,29 +127,16 @@ function leaveText(leave) {
 }
 
 export function TodoSection({ title }) {
-  const { user, can, isSuperAdmin } = useSession()
+  const { can } = useSession()
   const seesLeave = can('leave:view')
-  const seesPayroll = can('payroll:view') && ['super_admin', 'hr'].includes(user.role.key)
   const leaves = useListLeavesQuery({ status: 'pending', limit: 5 }, { skip: !seesLeave })
-  const runs = useListPayrollRunsQuery(undefined, { skip: !seesPayroll })
 
-  if (leaves.isLoading || runs.isLoading) {
+  if (leaves.isLoading) {
     return (
       <FocusCard title={title}>
         <LoadingRows rows={3} className="p-0" />
       </FocusCard>
     )
-  }
-
-  // The payrolls this user must work on.
-  const payrollTodos = []
-  if (runs.data) {
-    for (const run of runs.data) {
-      const task = payrollTask(run, can('payroll:manage'), isSuperAdmin)
-      if (task) {
-        payrollTodos.push({ run: run, task: task })
-      }
-    }
   }
 
   // The first pending leave requests, and how many there are in total.
@@ -178,8 +147,8 @@ export function TodoSection({ title }) {
     pendingCount = leaves.data.meta.total
   }
 
-  const hasRows = payrollTodos.length > 0 || leaveItems.length > 0
-  const hasError = leaves.isError || runs.isError
+  const hasRows = leaveItems.length > 0
+  const hasError = leaves.isError
 
   let leaveLink = null
   if (pendingCount > 0) {
@@ -187,22 +156,12 @@ export function TodoSection({ title }) {
   }
 
   return (
-    // The badge counts every waiting item: payrolls plus ALL pending leave requests.
-    <FocusCard title={title} action={leaveLink} count={payrollTodos.length + pendingCount}>
+    // The badge counts every waiting item: all pending leave requests.
+    <FocusCard title={title} action={leaveLink} count={pendingCount}>
       {leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} className="py-6" /> : null}
-      {runs.isError ? <ErrorState error={runs.error} onRetry={runs.refetch} className="py-6" /> : null}
-      {!hasRows && !hasError ? <p className="text-sm text-muted-foreground">No leave requests or payroll work are waiting for you.</p> : null}
+      {!hasRows && !hasError ? <p className="text-sm text-muted-foreground">No leave requests are waiting for you.</p> : null}
       {hasRows ? (
         <ul className="-my-3 divide-y">
-          {payrollTodos.map(({ run, task }) => (
-            <TodoRow
-              key={run.id}
-              to={'/payroll/' + run.id}
-              title={'Payroll · ' + formatMonth(run.month)}
-              text={task + ' · ' + GROUP_LABELS[run.group]}
-              badge={<RunStatusBadge status={run.status} />}
-            />
-          ))}
           {leaveItems.map((leave) => (
             <TodoRow
               key={leave.id}

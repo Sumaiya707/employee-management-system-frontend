@@ -11,7 +11,7 @@ export function AppToaster() {
       closeButton
       toastOptions={{
         classNames: {
-          toast: '!rounded-md !border !border-border !bg-popover !text-popover-foreground !shadow-lg',
+          toast: '!rounded-xl !border !border-border !bg-popover !text-popover-foreground !font-sans !shadow-[var(--shadow-raised)]',
           description: '!text-muted-foreground',
           error: '[&_[data-icon]]:!text-danger',
           success: '[&_[data-icon]]:!text-success',

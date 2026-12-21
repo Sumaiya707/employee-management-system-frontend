@@ -86,7 +86,7 @@ export function FilterSelect({ id, label, value, onChange, options, className })
 // right, so it never pushes the page's own right-hand controls (e.g. Sort) around.
 export function ListToolbar({ children, onClear, showClear }) {
   return (
-    <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-b p-4 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:px-5 [&_[data-slot=button]]:h-9 [&>*:last-child:nth-child(odd)]:col-span-2">
+    <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-b border-border/80 bg-muted/15 p-4 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:px-5 [&_[data-slot=button]]:h-9 [&>*:last-child:nth-child(odd)]:col-span-2">
       {children}
       {showClear ? (
         <div className="col-span-2 flex justify-end sm:basis-full">

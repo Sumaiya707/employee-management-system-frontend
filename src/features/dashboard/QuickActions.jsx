@@ -4,17 +4,16 @@
 // Each action appears only when the user may open that page: it checks the same
 // permission as the sidebar and the route (src/config/navigation.js, routes/router.jsx).
 // The first action is the main one (petrol); the others are outline buttons.
-// Phones: two buttons per row. From 640px: one row.
+// Compact smaller buttons that wrap in one row, right-aligned from 768px.
 import {
   CalendarRangeIcon,
   ClipboardCheckIcon,
   InboxIcon,
+  ListTodoIcon,
   MegaphoneIcon,
   PlusIcon,
-  ReceiptTextIcon,
   SparklesIcon,
   UserPlusIcon,
-  WalletIcon,
 } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -38,7 +37,6 @@ function buildActions(data, user, can) {
   if (data.layout === 'admin') {
     // Super Admin
     add(can('leave:view'), '/leave?status=pending', 'Review leave', InboxIcon)
-    add(can('payroll:view'), '/payroll', 'Payroll', WalletIcon)
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)
     add(can('dashboard:view'), '/ai-work-coordinator?tab=needs-attention', 'AI Work Coordinator', SparklesIcon)
   } else if (data.layout === 'organisation') {
@@ -56,9 +54,8 @@ function buildActions(data, user, can) {
   } else {
     // Employee
     add(canRequestLeave, myLeavePath(user) + '?new=1', 'Request leave', PlusIcon)
+    add(can('dashboard:view'), '/tasks', 'My tasks', ListTodoIcon)
     add(can('roster:view'), '/schedule', 'My schedule', CalendarRangeIcon)
-    // The payslips page is for these roles only (routes/router.jsx), so the role is checked too.
-    add(can('profile:view') && user.role.key === 'employee', '/my-payslips', 'Payslips', ReceiptTextIcon)
   }
   return actions
 }
@@ -71,9 +68,9 @@ export function QuickActions({ data }) {
   }
 
   return (
-    <nav aria-label="Quick actions" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:justify-end">
+    <nav aria-label="Quick actions" className="flex flex-wrap items-center gap-2 md:justify-end">
       {actions.map((action, index) => (
-        <Button key={action.to} asChild variant={index === 0 ? 'accent' : 'outline'}>
+        <Button key={action.to} asChild variant={index === 0 ? 'accent' : 'outline'} size="sm">
           <Link to={action.to}>
             <action.icon aria-hidden="true" />
             {action.label}

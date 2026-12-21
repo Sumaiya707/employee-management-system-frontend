@@ -17,7 +17,6 @@ import { DepartmentHeadBadge, DepartmentHeadName } from '@/features/departments/
 import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, assignmentName, designationLabel, formatDate, formatDateTime, fullName, labelFor } from '@/lib/format'
 import { EmployeeDocumentsCard } from './EmployeeDocumentsCard'
-import { PersonTabs } from './PersonTabs'
 import { useGetEmployeeQuery, useResetEmployeePasswordMutation } from './employeesApi'
 
 function BackLink() {
@@ -105,11 +104,6 @@ export default function EmployeeDetailPage() {
     mayManage = false
   }
 
-  // Salary and payroll history: the Super Admin for everyone; HR only for Employees
-  // and Department Heads (the same rule as the backend, services/salary.service.js).
-  const isManagedByHr = Boolean(account && account.role && ['employee', 'department_head'].includes(account.role.key))
-  const maySeePay = isSuperAdmin || isManagedByHr
-
   // The department's name. HR and the Super Admin can open the department.
   const mayOpenDepartment = can('departments:view') && (isSuperAdmin || user.role.key === 'hr')
   let departmentValue = assignmentName(employee.department)
@@ -180,7 +174,6 @@ export default function EmployeeDetailPage() {
       >
         <BackLink />
       </PageHeader>
-      {maySeePay ? <PersonTabs employeeId={employee.id} current="details" /> : null}
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="flex flex-col gap-6 xl:col-span-2">
