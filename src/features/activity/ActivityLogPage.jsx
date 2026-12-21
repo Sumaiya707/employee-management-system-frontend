@@ -121,23 +121,25 @@ function groupByDay(logs) {
   return groups
 }
 
-// The icon shown on the timeline for each module.
-const MODULE_ICONS = {
-  announcements: Megaphone,
-  attendance: Clock,
-  auth: KeyRound,
-  departments: Building2,
-  designations: Briefcase,
-  employees: Users,
-  events: CalendarDays,
-  leave: CalendarOff,
-  profile: UserRound,
-  reports: FileText,
-  roles: ShieldCheck,
-  tasks: ListChecks,
-  shifts: CalendarClock,
-  users: UserCog,
+// The icon and its circle colour on the timeline, one per module, so each module
+// is told apart at a glance. (Class names written out in full so Tailwind finds them.)
+const MODULE_STYLES = {
+  announcements: { icon: Megaphone, color: 'bg-orange-500 dark:bg-orange-600' },
+  attendance: { icon: Clock, color: 'bg-sky-600 dark:bg-sky-500' },
+  auth: { icon: KeyRound, color: 'bg-blue-600 dark:bg-blue-500' },
+  departments: { icon: Building2, color: 'bg-slate-600 dark:bg-slate-500' },
+  designations: { icon: Briefcase, color: 'bg-stone-600 dark:bg-stone-500' },
+  employees: { icon: Users, color: 'bg-teal-600 dark:bg-teal-500' },
+  events: { icon: CalendarDays, color: 'bg-pink-600 dark:bg-pink-500' },
+  leave: { icon: CalendarOff, color: 'bg-amber-600 dark:bg-amber-500' },
+  profile: { icon: UserRound, color: 'bg-cyan-700 dark:bg-cyan-600' },
+  reports: { icon: FileText, color: 'bg-lime-700 dark:bg-lime-600' },
+  roles: { icon: ShieldCheck, color: 'bg-violet-600 dark:bg-violet-500' },
+  tasks: { icon: ListChecks, color: 'bg-emerald-600 dark:bg-emerald-500' },
+  shifts: { icon: CalendarClock, color: 'bg-indigo-600 dark:bg-indigo-500' },
+  users: { icon: UserCog, color: 'bg-fuchsia-600 dark:bg-fuchsia-500' },
 }
+const DEFAULT_MODULE_STYLE = { icon: Activity, color: 'bg-primary' }
 
 // How an action reads: 'danger' (failed, refused or removed something),
 // 'success' (created, approved or finished something) or 'info' (a change).
@@ -185,8 +187,8 @@ function Spine({ children, className }) {
 // One node: the module, who did it and when, with its entries branching off below.
 // No person = done by the system (for example a failed login with an unknown email).
 function ActivityRun({ run }) {
-  const Icon = MODULE_ICONS[run.module] || Activity
-  const hasDanger = run.logs.some((log) => toneOf(log.action) === 'danger')
+  const style = MODULE_STYLES[run.module] || DEFAULT_MODULE_STYLE
+  const Icon = style.icon
   const first = run.logs[0]
 
   return (
@@ -197,10 +199,7 @@ function ActivityRun({ run }) {
         </time>
         <Spine className="py-3">
           <span
-            className={
-              'relative flex size-8 items-center justify-center rounded-full ring-4 ring-card ' +
-              (hasDanger ? 'bg-danger text-white' : 'bg-primary text-primary-foreground')
-            }
+            className={'relative flex size-8 items-center justify-center rounded-full text-white shadow-sm ring-4 ring-card ' + style.color}
           >
             <Icon className="size-4" aria-hidden="true" />
           </span>
