@@ -18,7 +18,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useSession } from '@/features/auth/useSession'
 import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
-import { addDays, longDateText } from '@/lib/calendarDates'
+import { addDays, getToday, longDateText } from '@/lib/calendarDates'
 import { formatTime, fullName, shiftTimeText } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { AddAttendanceDialog } from './AddAttendanceDialog'
@@ -118,8 +118,8 @@ export function DailyStatusBoard() {
     }
   }
 
-  // en-CA writes the date as "2026-12-31", like the dates of the backend.
-  const today = new Date().toLocaleDateString('en-CA')
+  // "2026-12-31", like the dates of the backend.
+  const today = getToday().text
   let shownDate = today
   if (date) {
     shownDate = date

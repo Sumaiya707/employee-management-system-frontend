@@ -30,10 +30,25 @@ export function getToday() {
   return { year: year, month: month, text: year + '-' + twoDigits(month + 1) + '-' + twoDigits(now.getDate()) }
 }
 
+// A moment as "YYYY-MM-DD" in a time zone (left out: the computer's own).
+// The parts are read one by one, not from a formatted string, because browsers
+// do not agree on how a locale writes a date: en-CA is "2026-12-21" in some and
+// "12/21/2026" in others, which made the dates NaN on those devices.
+export function dateTextOf(date, timeZone) {
+  const options = { year: 'numeric', month: '2-digit', day: '2-digit' }
+  if (timeZone) {
+    options.timeZone = timeZone
+  }
+  const parts = {}
+  new Intl.DateTimeFormat('en-US', options).formatToParts(date).forEach((part) => {
+    parts[part.type] = part.value
+  })
+  return parts.year + '-' + parts.month + '-' + parts.day
+}
+
 // Today's date in Bangladesh as "YYYY-MM-DD", whatever the computer's own time zone.
-// (en-CA writes dates as YYYY-MM-DD.)
 export function todayInBangladesh() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: COMPANY_TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+  return dateTextOf(new Date(), COMPANY_TIME_ZONE)
 }
 
 // "2026-12-16" -> "Wednesday, 16 December 2026"

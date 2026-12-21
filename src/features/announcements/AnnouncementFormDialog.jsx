@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
 import { applyFieldErrors, normalizeError } from '@/lib/apiError'
+import { getToday } from '@/lib/calendarDates'
 import { fieldA11y } from '@/lib/form'
 import { useCreateAnnouncementMutation, useUpdateAnnouncementMutation } from './announcementsApi'
 
@@ -34,9 +35,9 @@ const schema = z
     path: ['expiryDate'],
   })
 
-// Today as "YYYY-MM-DD" on this computer (en-CA writes dates that way).
+// Today as "YYYY-MM-DD" on this computer.
 function todayText() {
-  return new Date().toLocaleDateString('en-CA')
+  return getToday().text
 }
 
 function AnnouncementForm({ announcement, onDone, onCancel }) {

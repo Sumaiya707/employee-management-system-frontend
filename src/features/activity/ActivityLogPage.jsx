@@ -28,7 +28,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useSession } from '@/features/auth/useSession'
 import { useListParams } from '@/hooks/useListParams'
-import { addDays, getToday, longDateText } from '@/lib/calendarDates'
+import { addDays, dateTextOf, getToday, longDateText } from '@/lib/calendarDates'
 import { activityLabel, formatTime, fullName } from '@/lib/format'
 import { useListActivityLogsQuery } from './activityApi'
 
@@ -89,9 +89,9 @@ function moduleLabel(value) {
 }
 
 // The day an entry was written: "YYYY-MM-DD" in the viewer's time zone, the same as
-// the time shown beside it. (en-CA writes dates as YYYY-MM-DD.)
+// the time shown beside it.
 function dayOf(log) {
-  return new Date(log.createdAt).toLocaleDateString('en-CA')
+  return dateTextOf(new Date(log.createdAt))
 }
 
 // "Today", "Yesterday" or "Wednesday, 16 December 2026".

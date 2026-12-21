@@ -7,6 +7,7 @@
 //                 false on "My Tasks" (who gave the task instead)
 import { CalendarXIcon, ChevronRightIcon, FlagIcon, MessageSquareIcon } from 'lucide-react'
 import { UserAvatar } from '@/components/UserAvatar'
+import { todayInBangladesh } from '@/lib/calendarDates'
 import { formatDate, fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { TASK_PRIORITY_LABELS } from './taskLabels'
@@ -23,14 +24,10 @@ const PRIORITY_TONES = {
   urgent: 'text-danger',
 }
 
-// Today in the company's time zone, "YYYY-MM-DD" (due dates are company days).
-function todayText() {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dhaka' }).format(new Date())
-}
-
 // Whole days from today to the due date (negative = in the past).
+// Today is a Bangladesh date, because due dates are company days.
 function daysUntil(dateText) {
-  const ms = Date.parse(dateText + 'T00:00:00Z') - Date.parse(todayText() + 'T00:00:00Z')
+  const ms = Date.parse(dateText + 'T00:00:00Z') - Date.parse(todayInBangladesh() + 'T00:00:00Z')
   return Math.round(ms / (24 * 60 * 60 * 1000))
 }
 
