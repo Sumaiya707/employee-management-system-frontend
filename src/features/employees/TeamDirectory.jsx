@@ -10,7 +10,7 @@ import { useState } from 'react'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
-import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
+import { EmptyState, ErrorState, LoadingCards } from '@/components/QueryState'
 import { DayStatusBadge } from '@/components/StatusBadges'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Alert } from '@/components/ui/alert'
@@ -21,6 +21,7 @@ import { useGetDepartmentQuery } from '@/features/departments/departmentsApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { fullName } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { useListEmployeesQuery } from './employeesApi'
 import { TeamMemberDialog } from './TeamMemberDialog'
 
@@ -34,26 +35,30 @@ const SORT_OPTIONS = [
 ]
 
 //   day  the member's attendance today, or undefined while it is not known
-function MemberRow({ member, day, onOpen }) {
+function MemberCard({ member, day, onOpen }) {
   return (
-    <li>
+    <li className="min-w-0">
       <button
         type="button"
         onClick={onOpen}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5"
+        className="group flex h-full w-full flex-col rounded-xl border border-border/90 bg-card text-left shadow-(--shadow-card) transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        {/* Initials only: team members' photos are private. */}
-        <UserAvatar person={member} className="size-9" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-medium">{fullName(member)}</span>
-          <span className="block truncate text-[13px] text-muted-foreground">
-            {(member.designation ? member.designation.name : 'No designation') + ' · #' + member.employeeCode}
+        <span className="flex w-full items-start gap-3 p-4 pb-3">
+          {/* Initials only: team members' photos are private. */}
+          <UserAvatar person={member} className="size-12 text-sm" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{fullName(member)}</span>
+            <span className="block truncate text-[13px] text-muted-foreground">{'#' + member.employeeCode}</span>
           </span>
+          <span className="shrink-0">{day ? <DayStatusBadge status={day.status} /> : null}</span>
         </span>
-        <span className="hidden w-64 truncate text-[13px] text-muted-foreground lg:block">{member.email}</span>
-        <span className="flex shrink-0 justify-end sm:w-40">{day ? <DayStatusBadge status={day.status} /> : null}</span>
-        <span className="flex w-12 shrink-0 justify-end">
-          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="block w-full min-w-0 flex-1 space-y-0.5 px-4 pb-3 text-sm">
+          <span className="block truncate font-medium">{member.designation ? member.designation.name : 'No designation'}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">{member.email}</span>
+        </span>
+        <span className="flex w-full items-center gap-2 border-t border-border/80 px-4 py-2.5 text-[13px] text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate">View details</span>
+          <ChevronRightIcon className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
       </button>
     </li>
@@ -68,7 +73,7 @@ export function TeamDirectory() {
   const [searchResetCount, setSearchResetCount] = useState(0)
   const [openMember, setOpenMember] = useState(null)
 
-  const team = useListEmployeesQuery({ search: params.search, sort: params.sort, page: params.page, limit: 15 })
+  const team = useListEmployeesQuery({ search: params.search, sort: params.sort, page: params.page, limit: 12 })
   // Today's attendance of the team (up to 100 people).
   const daily = useGetDailyStatusQuery({ limit: 100 }, { skip: !can('attendance:view') })
   const filtered = Boolean(params.search)
@@ -127,7 +132,7 @@ export function TeamDirectory() {
           <FilterSelect id="team-sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="sm:ml-auto" />
         </ListToolbar>
 
-        {team.isLoading ? <LoadingRows /> : null}
+        {team.isLoading ? <LoadingCards /> : null}
         {team.isError ? <ErrorState error={team.error} onRetry={team.refetch} /> : null}
         {team.data && team.data.items.length === 0 && filtered ? (
           <EmptyState filtered title="No matching team members" text="Try a different search or clear it." />
@@ -137,16 +142,9 @@ export function TeamDirectory() {
         ) : null}
         {team.data && team.data.items.length > 0 ? (
           <div aria-busy={team.isFetching}>
-            <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-              <span className="size-9 shrink-0" aria-hidden="true" />
-              <span className="min-w-0 flex-1">Member</span>
-              <span className="hidden w-64 lg:block">Email</span>
-              <span className="flex shrink-0 justify-end sm:w-40">Today</span>
-              <span className="w-12 shrink-0 text-right">Action</span>
-            </div>
-            <ul className={team.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+            <ul className={cn('grid grid-cols-1 gap-4 border-t border-border/80 bg-muted/50 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4', team.isFetching && 'opacity-60')}>
               {team.data.items.map((member) => (
-                <MemberRow key={member.id} member={member} day={findDay(member)} onOpen={() => setOpenMember(member)} />
+                <MemberCard key={member.id} member={member} day={findDay(member)} onOpen={() => setOpenMember(member)} />
               ))}
             </ul>
             <Pagination meta={team.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={team.isFetching} />

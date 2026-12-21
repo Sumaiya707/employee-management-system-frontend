@@ -5,7 +5,7 @@ import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
-import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
+import { EmptyState, ErrorState, LoadingCards } from '@/components/QueryState'
 import { EmploymentStatusBadge } from '@/components/StatusBadges'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Badge } from '@/components/ui/badge'
@@ -30,11 +30,11 @@ const SORT_OPTIONS = [
   { value: 'joiningDate', label: 'Sort: Earliest joiners' },
 ]
 
-// The columns of one row on large screens; the headings above the list use them too.
-const ROW_COLUMNS = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)_7rem_4rem] lg:gap-6'
+// The card grid: one column on phones, up to four on wide screens.
+const CARD_GRID = 'grid grid-cols-1 gap-4 bg-muted/50 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4'
 
-// One employee; the whole row opens their record.
-function EmployeeRow({ employee }) {
+// One employee as a card; the whole card opens their record.
+function EmployeeCard({ employee }) {
   const account = employee.account
   let department = 'No department'
   if (employee.department) {
@@ -51,44 +51,43 @@ function EmployeeRow({ employee }) {
   }
 
   return (
-    <li>
+    <li className="min-w-0">
       <Link
         to={'/employees/' + employee.id}
-        className={cn(
-          ROW_COLUMNS,
-          'flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset sm:px-5 lg:grid',
-        )}
+        className="group flex h-full flex-col rounded-xl border border-border/90 bg-card shadow-(--shadow-card) transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
-        <span className="flex min-w-0 flex-1 items-center gap-3">
+        <span className="flex items-start gap-3 p-4 pb-3">
           <UserAvatar
             person={employee}
             photoPath={'/employees/' + employee.id + '/photo'}
             photoVersion={account ? account.photoUpdatedAt : null}
-            className="size-9"
+            className="size-12 text-sm"
           />
-          <span className="min-w-0">
-            <span className="flex flex-wrap items-center gap-x-2 text-sm font-medium">
-              {fullName(employee)}
-              {roleName ? <Badge variant="outline">{roleName}</Badge> : null}
-            </span>
-            <span className="block truncate text-[13px] text-muted-foreground">{'#' + employee.employeeCode + ' · ' + employee.email}</span>
-            {/* Phones and tablets: the position, under the name. */}
-            <span className="block truncate text-[13px] text-muted-foreground lg:hidden">{designation + ' · ' + department}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold">{fullName(employee)}</span>
+            <span className="block truncate text-[13px] text-muted-foreground">{'#' + employee.employeeCode}</span>
+            {roleName ? (
+              <Badge variant="outline" className="mt-1.5">
+                {roleName}
+              </Badge>
+            ) : null}
+          </span>
+          {/* currentStatus shows "On leave" automatically during approved leave. */}
+          <span className="shrink-0">
+            <EmploymentStatusBadge status={employee.currentStatus} />
           </span>
         </span>
-        <span className="hidden min-w-0 text-sm lg:block">
-          <span className="block truncate">{designation}</span>
+        <span className="block min-w-0 flex-1 space-y-0.5 px-4 pb-3 text-sm">
+          <span className="block truncate font-medium">{designation}</span>
           <span className="block truncate text-[13px] text-muted-foreground">{department}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">{employee.email}</span>
         </span>
-        <span className="hidden min-w-0 text-sm lg:block">
-          <span className="block">{labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType)}</span>
-          <span className="block text-[13px] text-muted-foreground">Joined {formatDate(employee.joiningDate)}</span>
+        <span className="flex items-center gap-2 border-t border-border/80 px-4 py-2.5 text-[13px] text-muted-foreground">
+          <span className="min-w-0 flex-1 truncate">
+            {labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType) + ' · Joined ' + formatDate(employee.joiningDate)}
+          </span>
+          <ChevronRightIcon className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
         </span>
-        {/* currentStatus shows "On leave" automatically during approved leave. */}
-        <span className="shrink-0">
-          <EmploymentStatusBadge status={employee.currentStatus} />
-        </span>
-        <ChevronRightIcon className="size-4 shrink-0 justify-self-end text-muted-foreground" aria-hidden="true" />
       </Link>
     </li>
   )
@@ -112,7 +111,7 @@ function EmployeeRecords() {
   const [searchResetCount, setSearchResetCount] = useState(0)
   // The employment type and designation filters are behind "More filters".
   const [showMore, setShowMore] = useState(params.employmentType !== '' || params.designationId !== '')
-  const employees = useListEmployeesQuery({ ...params, limit: 10 })
+  const employees = useListEmployeesQuery({ ...params, limit: 12 })
   // The Department filter is shown only to users who may see departments.
   const canViewDepartments = can('departments:view')
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !canViewDepartments })
@@ -223,7 +222,7 @@ function EmployeeRecords() {
           <FilterSelect id="sort" label="Sort order" value={params.sort} onChange={(value) => setParam('sort', value)} options={SORT_OPTIONS} className="sm:ml-auto" />
         </ListToolbar>
 
-        {employees.isLoading ? <LoadingRows /> : null}
+        {employees.isLoading ? <LoadingCards /> : null}
         {employees.isError ? <ErrorState error={employees.error} onRetry={employees.refetch} /> : null}
         {employees.data && employees.data.items.length === 0 ? (
           filtered ? (
@@ -244,16 +243,9 @@ function EmployeeRecords() {
         ) : null}
         {employees.data && employees.data.items.length > 0 ? (
           <div aria-busy={employees.isFetching}>
-            <div className={cn(ROW_COLUMNS, 'hidden border-b bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase lg:grid')} aria-hidden="true">
-              <span>Employee</span>
-              <span>Position</span>
-              <span>Employment</span>
-              <span>Job status</span>
-              <span className="text-right">Action</span>
-            </div>
-            <ul className={employees.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+            <ul className={cn(CARD_GRID, 'border-t border-border/80', employees.isFetching && 'opacity-60')}>
               {employees.data.items.map((employee) => (
-                <EmployeeRow key={employee.id} employee={employee} />
+                <EmployeeCard key={employee.id} employee={employee} />
               ))}
             </ul>
             <Pagination meta={employees.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={employees.isFetching} />
