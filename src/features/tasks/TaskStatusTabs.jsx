@@ -3,23 +3,25 @@
 // On small screens the row scrolls sideways (the page itself never does).
 //   value     the status filter now in use ('open', 'all' or a status)
 //   summary   the numbers from GET /api/tasks/summary (null while loading)
-//   isMine    true on "My Tasks" (then "Submitted" instead of "To Review")
+//   isMine    true on "My Tasks" (then "In Review" instead of "To Review")
 //   onChange  called with the new status
 import { cn } from '@/lib/utils'
 
 // The tabs in the order of the work: new → working → review → done.
+// "Returned" = Ongoing tasks a manager sent back for changes (also under Ongoing).
 function buildTabs(summary, isMine) {
   let open = null
   if (summary) {
-    open = summary.assigned + summary.in_progress + summary.submitted + summary.returned
+    open = summary.assigned + summary.pending + summary.ongoing + summary.in_review
   }
   const count = (key) => (summary ? summary[key] : null)
   return [
     { value: 'open', label: 'Open', count: open },
     { value: 'all', label: 'All', count: count('total') },
     { value: 'assigned', label: 'Assigned', count: count('assigned') },
-    { value: 'in_progress', label: 'In Progress', count: count('in_progress') },
-    { value: 'submitted', label: isMine ? 'Submitted' : 'To Review', count: count('submitted') },
+    { value: 'pending', label: 'Pending', count: count('pending') },
+    { value: 'ongoing', label: 'Ongoing', count: count('ongoing') },
+    { value: 'in_review', label: isMine ? 'In Review' : 'To Review', count: count('in_review') },
     { value: 'returned', label: 'Returned', count: count('returned') },
     { value: 'completed', label: 'Completed', count: count('completed') },
     { value: 'cancelled', label: 'Cancelled', count: count('cancelled') },

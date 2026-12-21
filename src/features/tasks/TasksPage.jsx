@@ -163,13 +163,13 @@ export default function TasksPage({ personal = false }) {
 
   // The page title and description for each view.
   let title = 'My Tasks'
-  let description = 'Work assigned to you. Open a task to start it, update your progress and submit it for review.'
+  let description = 'Work assigned to you. Open a task to move it through its stages and submit it for review.'
   if (!isMine && isHead) {
     title = 'Team Tasks'
-    description = 'Give work to your team, follow the progress and review what they submit.'
+    description = 'Give work to your team, follow each stage and review what they submit.'
   } else if (!isMine) {
     title = 'Task Management'
-    description = 'Assign work to employees, follow the progress and review submitted tasks.'
+    description = 'Assign work to employees, follow each stage and review the tasks in review.'
   }
 
   // The choices for the employee and department filters.

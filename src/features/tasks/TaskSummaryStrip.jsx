@@ -2,6 +2,7 @@
 //   Overview         how many tasks are open, how much is completed, and one bar
 //                    that shows how the tasks are spread over the statuses
 //   Needs attention  three tiles (overdue, due soon, to review / returned);
+//                    "returned" = Ongoing tasks a manager sent back for changes;
 //                    clicking one shows those tasks, clicking it again goes back
 //
 //   summary   the numbers from GET /api/tasks/summary (null while loading)
@@ -24,10 +25,10 @@ const TONES = {
 function buildSegments(summary, isMine) {
   return [
     { key: 'completed', label: 'Completed', value: summary.completed, color: 'bg-success' },
-    { key: 'submitted', label: isMine ? 'Submitted' : 'To review', value: summary.submitted, color: 'bg-warning' },
-    { key: 'in_progress', label: 'In progress', value: summary.in_progress, color: 'bg-accent' },
-    { key: 'returned', label: 'Returned', value: summary.returned, color: 'bg-danger' },
-    { key: 'assigned', label: 'Not started', value: summary.assigned, color: 'bg-muted-foreground/40' },
+    { key: 'in_review', label: isMine ? 'In review' : 'To review', value: summary.in_review, color: 'bg-warning' },
+    { key: 'ongoing', label: 'Ongoing', value: summary.ongoing, color: 'bg-accent' },
+    { key: 'pending', label: 'Pending', value: summary.pending, color: 'bg-accent/45' },
+    { key: 'assigned', label: 'Assigned', value: summary.assigned, color: 'bg-muted-foreground/40' },
   ]
 }
 
@@ -63,13 +64,13 @@ export function TaskSummaryStrip({ summary, isMine, filters, onPick }) {
     return <Skeleton className="mb-6 h-[180px] rounded-lg lg:h-[132px]" />
   }
 
-  const open = summary.assigned + summary.in_progress + summary.submitted + summary.returned
+  const open = summary.assigned + summary.pending + summary.ongoing + summary.in_review
   // Completed out of all tasks that were not cancelled.
   const counted = summary.total - summary.cancelled
   const completedPercent = counted > 0 ? Math.round((summary.completed / counted) * 100) : 0
   const segments = buildSegments(summary, isMine)
 
-  // The third tile: managers review submitted work; employees fix returned work.
+  // The third tile: managers review work in review; employees fix returned work.
   const tiles = [
     { key: 'overdue', icon: CalendarXIcon, label: 'Overdue', value: summary.overdue, tone: 'danger', deadline: 'overdue' },
     { key: 'due_soon', icon: AlarmClockIcon, label: 'Due soon', value: summary.dueSoon, tone: 'warning', deadline: 'due_soon' },
@@ -77,7 +78,7 @@ export function TaskSummaryStrip({ summary, isMine, filters, onPick }) {
   if (isMine) {
     tiles.push({ key: 'returned', icon: RotateCcwIcon, label: 'Returned', value: summary.returned, tone: 'danger', status: 'returned' })
   } else {
-    tiles.push({ key: 'submitted', icon: SendIcon, label: 'To review', value: summary.submitted, tone: 'accent', status: 'submitted' })
+    tiles.push({ key: 'in_review', icon: SendIcon, label: 'To review', value: summary.in_review, tone: 'accent', status: 'in_review' })
   }
 
   function handlePick(tile, isActive) {

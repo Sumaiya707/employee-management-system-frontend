@@ -144,7 +144,7 @@ export function EmployeeKpiRow({ data }) {
     taskHint = 'Could not load'
   } else if (taskSummary.data) {
     const summary = taskSummary.data
-    const open = (summary.assigned || 0) + (summary.in_progress || 0) + (summary.submitted || 0) + (summary.returned || 0)
+    const open = (summary.assigned || 0) + (summary.pending || 0) + (summary.ongoing || 0) + (summary.in_review || 0)
     taskValue = String(open)
     if (summary.overdue > 0) {
       taskHint = summary.overdue + ' overdue'
@@ -491,7 +491,7 @@ export function MyTasksSection() {
 
   const taskSummary = summary.data
   const openCount = taskSummary
-    ? (taskSummary.assigned || 0) + (taskSummary.in_progress || 0) + (taskSummary.submitted || 0) + (taskSummary.returned || 0)
+    ? (taskSummary.assigned || 0) + (taskSummary.pending || 0) + (taskSummary.ongoing || 0) + (taskSummary.in_review || 0)
     : null
 
   const attention = []
