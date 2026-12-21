@@ -33,10 +33,26 @@ export function CorrectionDialog({ problem, onClose }) {
   const [prepare, prepareState] = usePrepareCorrectionMutation()
   const [submit, submitState] = useSubmitCorrectionMutation()
   const needsClockIn = problem.kind === 'no_attendance'
+  // An earlier clock-out means the next morning, which only an overnight shift allows.
+  const overnight = Boolean(problem.shift) && problem.shift.endTime < problem.shift.startTime
+
+  // Times are "HH:MM" (24 h), so plain string comparison orders them.
+  function clockOutProblem() {
+    const start = needsClockIn ? clockInTime : problem.clockInTime
+    if (!start || !clockOutTime) return null
+    if (clockOutTime === start) return 'Clock-out must be after clock-in.'
+    if (clockOutTime < start && !overnight) return 'Clock-out must be after clock-in (' + start + ').'
+    return null
+  }
 
   async function handlePrepare(event) {
     event.preventDefault()
     setError('')
+    const timeProblem = clockOutProblem()
+    if (timeProblem) {
+      setError(timeProblem)
+      return
+    }
     const body = { workDate: problem.date, clockOutTime: clockOutTime }
     if (needsClockIn) body.clockInTime = clockInTime
     if (note.trim()) body.note = note.trim()
