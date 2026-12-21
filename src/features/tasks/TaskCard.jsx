@@ -39,7 +39,7 @@ export function TaskListHeader({ showEmployee }) {
   return (
     <div
       className={cn(
-        'hidden gap-4 border-b bg-muted/40 py-2.5 pr-4 pl-[21px] text-[11px] font-semibold tracking-wider text-muted-foreground uppercase xl:grid',
+        'hidden gap-4 border-b bg-muted py-3 pr-4 pl-[21px] text-xs font-bold tracking-[0.06em] text-foreground uppercase xl:grid',
         COLUMNS,
       )}
     >

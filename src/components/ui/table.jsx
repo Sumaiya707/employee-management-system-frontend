@@ -9,9 +9,9 @@ export function Table({ className, ...props }) {
   )
 }
 
-// A subtle stone header and glacier row hover keep dense tables readable.
+// A solid stone header and glacier row hover keep dense tables readable.
 export function TableHeader({ className, ...props }) {
-  return <thead data-slot="table-header" className={cn('bg-muted/65 dark:bg-muted/75 [&_tr]:border-b [&_tr]:border-border/90', className)} {...props} />
+  return <thead data-slot="table-header" className={cn('bg-muted dark:bg-muted/90 [&_tr]:border-b [&_tr]:border-border', className)} {...props} />
 }
 
 export function TableBody({ className, ...props }) {
@@ -33,9 +33,9 @@ export function TableHead({ className, ...props }) {
     <th
       data-slot="table-head"
       scope="col"
-      // Compact uppercase labels give a clear hierarchy over the data below.
+      // Strong, dark uppercase labels give a clear hierarchy over the data below.
       className={cn(
-        'h-11 px-3 text-left align-middle text-[11px] font-semibold tracking-[0.085em] whitespace-nowrap text-muted-foreground uppercase sm:px-4',
+        'h-12 px-3 text-left align-middle text-xs font-bold tracking-[0.06em] whitespace-nowrap text-foreground uppercase sm:px-4',
         className,
       )}
       {...props}

@@ -171,12 +171,12 @@ export function WeekRoster({ canManage }) {
       <>
         {/* Wide screens: the whole week. */}
         <table className="hidden w-full table-fixed border-collapse xl:table">
-          <thead>
-            <tr className="border-b">
-              <th className="w-48 px-5 py-3 text-left text-xs font-medium text-muted-foreground">Employee</th>
+          <thead className="bg-muted">
+            <tr className="border-b border-border">
+              <th className="w-48 px-5 py-3 text-left text-xs font-bold tracking-[0.06em] text-foreground uppercase">Employee</th>
               {cells.map((cell, index) => (
-                <th key={cell.dateText} scope="col" className="px-1 py-2 text-center text-xs font-medium">
-                  <span className="block text-muted-foreground">{COLUMN_HEADINGS[index]}</span>
+                <th key={cell.dateText} scope="col" className="px-1 py-2 text-center text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+                  <span className="block text-foreground/80">{COLUMN_HEADINGS[index]}</span>
                   <span
                     className={cn(
                       'mt-0.5 inline-flex size-7 items-center justify-center rounded-full text-sm tabular-nums',

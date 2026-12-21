@@ -244,7 +244,7 @@ function EmployeeRecords() {
         ) : null}
         {employees.data && employees.data.items.length > 0 ? (
           <div aria-busy={employees.isFetching}>
-            <div className={cn(ROW_COLUMNS, 'hidden border-b bg-muted/40 px-5 py-2 text-xs text-muted-foreground lg:grid')} aria-hidden="true">
+            <div className={cn(ROW_COLUMNS, 'hidden border-b bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase lg:grid')} aria-hidden="true">
               <span>Employee</span>
               <span>Position</span>
               <span>Employment</span>
