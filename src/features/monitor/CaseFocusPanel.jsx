@@ -6,7 +6,7 @@
 import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { Link, useNavigate } from 'react-router'
-import { ArrowLeftIcon, BellRingIcon, CircleCheckIcon, InfoIcon, Loader2Icon, SparklesIcon } from 'lucide-react'
+import { ArrowLeftIcon, BellRingIcon, CalendarPlusIcon, CircleCheckIcon, InfoIcon, Loader2Icon, SparklesIcon } from 'lucide-react'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { Section } from '@/components/Section'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +15,8 @@ import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/input'
 import { useGetFollowUpsQuery } from '@/features/aiTasks/aiTasksApi'
 import { useSession } from '@/features/auth/useSession'
+import { useGetLeaveBalancesQuery } from '@/features/leave/leaveApi'
+import { suggestLeaveType } from '@/features/leave/leaveSuggestion'
 import { normalizeError } from '@/lib/apiError'
 import { formatDate, formatDateTime } from '@/lib/format'
 import { dataScope, hasPermission } from '@/lib/permissions'
@@ -215,6 +217,65 @@ function ReminderHint({ item }) {
   )
 }
 
+// The year of the open days, when they are all in one year (balances are per
+// year). Otherwise undefined: the backend then uses this year.
+function balanceYear(dates) {
+  const years = [...new Set(dates.map((date) => date.slice(0, 4)))]
+  return years.length === 1 ? Number(years[0]) : undefined
+}
+
+// "No attendance" (E2), for HR and Department Heads: if the employee was away,
+// which leave type fits, from their own balances. Only a suggestion: PeopleDesk
+// cannot know whether they worked, and only the employee can send the request.
+function LeaveSuggestion({ item }) {
+  const { user } = useSession()
+  const scope = dataScope(user)
+  // The same scope as GET /api/leaves/balances; the backend checks again.
+  const canSeeBalances = (scope === 'all' || scope === 'department') && hasPermission(user, 'leave:view')
+  const openDays = item.items.filter((entry) => entry.state === 'open' && entry.date).map((entry) => entry.date)
+  const skip = !canSeeBalances || !item.employee || openDays.length === 0
+  const balances = useGetLeaveBalancesQuery(
+    { employeeId: item.employee ? item.employee.id : undefined, year: balanceYear(openDays) },
+    { skip: skip },
+  )
+
+  // Nothing to suggest, or the balances cannot be read: the rest of the panel still works.
+  if (skip || balances.isError) {
+    return null
+  }
+  if (balances.isLoading) {
+    return <LoadingRows rows={1} className="mt-3" />
+  }
+
+  const days = openDays.length
+  const suggestion = suggestLeaveType(balances.data ? balances.data.balances : [], days)
+  const dayText = days === 1 ? '1 open day' : days + ' open days'
+
+  return (
+    <div className="mt-3 rounded-md border bg-muted/30 p-3 text-sm">
+      <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <CalendarPlusIcon className="size-3.5" aria-hidden="true" />
+        If they were away: suggest applying for leave
+      </p>
+      {suggestion ? (
+        <>
+          <p className="mt-1.5 flex flex-wrap items-center gap-2">
+            <span className="font-medium text-foreground">{suggestion.balance.name}</span>
+            <Badge variant={suggestion.balance.isPaid ? 'success' : 'neutral'}>{suggestion.balance.isPaid ? 'Paid' : 'Unpaid'}</Badge>
+            <span className="text-[13px] text-muted-foreground">for {dayText}</span>
+          </p>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">{suggestion.reason}</p>
+        </>
+      ) : (
+        <p className="mt-1.5 text-[13px] text-muted-foreground">No active leave type has enough days left for {dayText}. Talk to them about it.</p>
+      )}
+      <p className="mt-2 text-xs text-muted-foreground">
+        From PeopleDesk balances. The employee chooses the leave type and sends the request from My Work; the balance is checked again then.
+      </p>
+    </div>
+  )
+}
+
 // Who acts next and what they do, for people who follow the problem but cannot fix it.
 function EmployeeNextStep({ item }) {
   let who = 'the employee'
@@ -229,6 +290,7 @@ function EmployeeNextStep({ item }) {
           You can follow this problem here. The next step is for <span className="font-medium text-foreground">{who}</span>: {EMPLOYEE_NEXT_STEP[item.rule]}
         </span>
       </p>
+      {item.rule === 'no_attendance' ? <LeaveSuggestion item={item} /> : null}
       <ReminderHint item={item} />
     </div>
   )
