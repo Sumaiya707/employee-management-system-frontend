@@ -41,7 +41,7 @@ function MemberCard({ member, day, onOpen }) {
       <button
         type="button"
         onClick={onOpen}
-        className="group flex h-full w-full flex-col rounded-xl border border-border/90 bg-card text-left shadow-(--shadow-card) transition-colors hover:border-accent/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group flex h-full w-full flex-col rounded-xl border border-border/90 bg-card text-left shadow-(--shadow-card) transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <span className="flex w-full items-start gap-3 p-4 pb-3">
           {/* Initials only: team members' photos are private. */}
@@ -142,7 +142,7 @@ export function TeamDirectory() {
         ) : null}
         {team.data && team.data.items.length > 0 ? (
           <div aria-busy={team.isFetching}>
-            <ul className={cn('grid grid-cols-1 gap-4 border-t border-border/80 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4', team.isFetching && 'opacity-60')}>
+            <ul className={cn('grid grid-cols-1 gap-4 border-t border-border/80 bg-muted/50 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4', team.isFetching && 'opacity-60')}>
               {team.data.items.map((member) => (
                 <MemberCard key={member.id} member={member} day={findDay(member)} onOpen={() => setOpenMember(member)} />
               ))}

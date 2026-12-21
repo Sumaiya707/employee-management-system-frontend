@@ -31,7 +31,7 @@ const SORT_OPTIONS = [
 ]
 
 // The card grid: one column on phones, up to four on wide screens.
-const CARD_GRID = 'grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4'
+const CARD_GRID = 'grid grid-cols-1 gap-4 bg-muted/50 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4'
 
 // One employee as a card; the whole card opens their record.
 function EmployeeCard({ employee }) {
@@ -54,7 +54,7 @@ function EmployeeCard({ employee }) {
     <li className="min-w-0">
       <Link
         to={'/employees/' + employee.id}
-        className="group flex h-full flex-col rounded-xl border border-border/90 bg-card shadow-(--shadow-card) transition-colors hover:border-accent/40 hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group flex h-full flex-col rounded-xl border border-border/90 bg-card shadow-(--shadow-card) transition-all hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
       >
         <span className="flex items-start gap-3 p-4 pb-3">
           <UserAvatar

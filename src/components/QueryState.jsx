@@ -18,7 +18,7 @@ export function LoadingRows({ rows = 5, className }) {
 // Placeholder for a grid of cards (e.g. the employee cards).
 export function LoadingCards({ cards = 8, className }) {
   return (
-    <div className={cn('grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4', className)} role="status" aria-live="polite">
+    <div className={cn('grid grid-cols-1 gap-4 bg-muted/50 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3 2xl:grid-cols-4', className)} role="status" aria-live="polite">
       <span className="sr-only">Loading…</span>
       {Array.from({ length: cards }).map((_, index) => (
         <Skeleton key={index} className="h-44" />
