@@ -327,10 +327,12 @@ export default function WorkCalendarPage() {
               <p className="border-t px-5 py-5 text-sm text-muted-foreground">{period === 'past' ? 'No past holidays.' : 'No upcoming holidays.'}</p>
             ) : (
               <>
-                <div className="flex justify-end border-t border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-                  Action
+                <div className="flex items-center gap-4 border-y border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+                  <span className="w-12 shrink-0 text-center">Date</span>
+                  <span className="min-w-0 flex-1">Holiday</span>
+                  <span className="shrink-0">Action</span>
                 </div>
-                <ul className="divide-y border-t">
+                <ul className="divide-y">
                   {shownHolidays.map(({ holiday, index }) => (
                     <HolidayRow
                       key={holiday.date + holiday.appliesTo}

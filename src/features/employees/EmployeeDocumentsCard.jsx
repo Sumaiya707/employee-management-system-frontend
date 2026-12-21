@@ -112,8 +112,12 @@ export function EmployeeDocumentsCard({ employeeId, canDelete = false }) {
   } else {
     content = (
       <div>
-        <div className="-mx-5 flex justify-end border-y border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
-          Action
+        <div className="-mx-5 flex items-center justify-between gap-2 border-y border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+          <span className="flex items-center gap-2">
+            <span className="size-4 shrink-0" aria-hidden="true" />
+            <span>Document</span>
+          </span>
+          <span>Action</span>
         </div>
         <ul className="divide-y">
           {documents.data.map((document) => (

@@ -31,7 +31,7 @@ const SORT_OPTIONS = [
 ]
 
 // The columns of one row on large screens; the headings above the list use them too.
-const ROW_COLUMNS = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)_7rem_1rem] lg:gap-6'
+const ROW_COLUMNS = 'lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)_minmax(0,3fr)_7rem_4rem] lg:gap-6'
 
 // One employee; the whole row opens their record.
 function EmployeeRow({ employee }) {
@@ -88,7 +88,7 @@ function EmployeeRow({ employee }) {
         <span className="shrink-0">
           <EmploymentStatusBadge status={employee.currentStatus} />
         </span>
-        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <ChevronRightIcon className="size-4 shrink-0 justify-self-end text-muted-foreground" aria-hidden="true" />
       </Link>
     </li>
   )
@@ -249,6 +249,7 @@ function EmployeeRecords() {
               <span>Position</span>
               <span>Employment</span>
               <span>Job status</span>
+              <span className="text-right">Action</span>
             </div>
             <ul className={employees.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {employees.data.items.map((employee) => (

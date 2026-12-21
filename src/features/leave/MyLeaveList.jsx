@@ -64,8 +64,15 @@ function LeaveItem({ leave, onOpen }) {
 export function MyLeaveList({ leaves, onOpen }) {
   return (
     <div>
-      <div className="flex justify-end border-b border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
-        Action
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <span className="w-9 shrink-0" aria-hidden="true" />
+          <span>Leave</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-4">
+          <span className="sm:w-48">Status</span>
+          <span className="text-right">Action</span>
+        </div>
       </div>
       <ul className="divide-y">
         {leaves.map((leave) => (

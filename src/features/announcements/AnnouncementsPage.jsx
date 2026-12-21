@@ -92,11 +92,14 @@ function EmployeeView() {
         {announcements.isError ? <ErrorState error={announcements.error} onRetry={announcements.refetch} /> : null}
         {announcements.data && announcements.data.items.length === 0 ? <EmptyState title="No announcements" text="There are no announcements right now." /> : null}
         {announcements.data ? (
-          <ul className="divide-y">
-            {announcements.data.items.map((announcement) => (
-              <AnnouncementRow key={announcement.id} announcement={announcement} onRead={() => setReading(announcement)} />
-            ))}
-          </ul>
+          <>
+            <div className="border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">Announcement</div>
+            <ul className="divide-y">
+              {announcements.data.items.map((announcement) => (
+                <AnnouncementRow key={announcement.id} announcement={announcement} onRead={() => setReading(announcement)} />
+              ))}
+            </ul>
+          </>
         ) : null}
         {announcements.data && announcements.data.items.length > 0 ? (
           <Pagination meta={announcements.data.meta} onPageChange={(page) => setParam('page', page)} isFetching={announcements.isFetching} />
@@ -158,8 +161,9 @@ function ManagerView() {
         ) : null}
         {announcements.data && announcements.data.items.length > 0 ? (
           <div aria-busy={announcements.isFetching}>
-            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-              Action
+            <div className="flex items-center justify-between gap-x-6 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              <span className="min-w-0 flex-1 basis-72">Announcement</span>
+              <span className="w-[4.25rem] text-right">Action</span>
             </div>
             <ul className={announcements.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {announcements.data.items.map((announcement) => (

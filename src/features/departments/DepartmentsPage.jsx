@@ -45,8 +45,10 @@ function DepartmentRow({ department, isSelected, onSelect }) {
             {department.head ? 'Head: ' + fullName(department.head) : 'No Department Head assigned'}
           </span>
         </span>
-        {department.isActive ? null : <ActiveBadge isActive={false} />}
-        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="flex w-16 shrink-0 justify-end">{department.isActive ? null : <ActiveBadge isActive={false} />}</span>
+        <span className="flex w-12 shrink-0 justify-end">
+          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </span>
       </button>
     </li>
   )
@@ -203,6 +205,11 @@ export default function DepartmentsPage() {
         ) : null}
         {departments.data && departments.data.items.length > 0 ? (
           <div aria-busy={departments.isFetching}>
+            <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+              <span className="min-w-0 flex-1">Department</span>
+              <span className="w-16 shrink-0 text-right">Status</span>
+              <span className="w-12 shrink-0 text-right">Action</span>
+            </div>
             <ul className={departments.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {departments.data.items.map((department) => (
                 <DepartmentRow

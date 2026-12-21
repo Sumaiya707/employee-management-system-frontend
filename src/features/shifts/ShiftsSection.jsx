@@ -109,11 +109,18 @@ export function ShiftsSection({ canManage }) {
       ) : null}
       {shifts.data && shifts.data.items.length > 0 ? (
         <div aria-busy={shifts.isFetching}>
-          {canManage ? (
-            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-              Action
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5 xl:hidden">
+            <span>Shift</span>
+            <span>Hours</span>
+            <span>Working days</span>
+            {canManage ? <span>Action</span> : null}
+          </div>
+          <div className="hidden gap-x-8 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem_auto_13rem] xl:items-center">
+            <span>Shift</span>
+            <span>Hours</span>
+            <span>Working days</span>
+            {canManage ? <span className="text-right">Action</span> : <span />}
+          </div>
           <ul className={shifts.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
             {shifts.data.items.map((shift) => (
               <li key={shift.id} className="grid gap-x-8 gap-y-3 px-4 py-4 sm:px-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_14rem_auto_13rem] xl:items-center">

@@ -118,17 +118,27 @@ export default function WorkplaceReportsPage() {
         ) : null}
 
         {items.length > 0 ? (
-          <ul className={reports.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
-            {items.map((report) => (
-              <ReportListItem
-                key={report.id}
-                report={report}
-                to={'/workplace-reports/' + report.id}
-                priority={report.priority}
-                extra={<ReporterText reporter={report.reporter} />}
-              />
-            ))}
-          </ul>
+          <>
+            <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:gap-4 sm:px-5">
+              <span className="size-9 shrink-0" aria-hidden="true" />
+              <div className="flex min-w-0 flex-1 items-center justify-between gap-6">
+                <span className="min-w-0 flex-1">Report</span>
+                <span className="shrink-0 text-right">Status</span>
+              </div>
+              <span className="w-12 shrink-0 text-right">Action</span>
+            </div>
+            <ul className={reports.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
+              {items.map((report) => (
+                <ReportListItem
+                  key={report.id}
+                  report={report}
+                  to={'/workplace-reports/' + report.id}
+                  priority={report.priority}
+                  extra={<ReporterText reporter={report.reporter} />}
+                />
+              ))}
+            </ul>
+          </>
         ) : null}
 
         <Pagination meta={reports.data && !rangeInvalid ? reports.data.meta : null} onPageChange={(page) => setParam('page', page)} isFetching={reports.isFetching} />

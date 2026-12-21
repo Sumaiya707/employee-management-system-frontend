@@ -13,7 +13,7 @@ import { TASK_PRIORITY_LABELS } from './taskLabels'
 import { TaskStatusBadge } from './TaskBadges'
 
 // The column widths, shared by the header (TaskListHeader) and every row.
-const COLUMNS = 'xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1.2fr)_8rem_5.5rem_8rem_7.5rem_1rem]'
+const COLUMNS = 'xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1.2fr)_8rem_5.5rem_8rem_7.5rem_4rem]'
 
 // The colour of the priority flag.
 const PRIORITY_TONES = {
@@ -49,7 +49,7 @@ export function TaskListHeader({ showEmployee }) {
       <span>Priority</span>
       <span>Progress</span>
       <span>Due</span>
-      <span />
+      <span className="text-right">Action</span>
     </div>
   )
 }
@@ -208,7 +208,7 @@ export function TaskCard({ task, showEmployee, onOpen }) {
           <Priority priority={task.priority} />
           <Progress task={task} />
           <DueDate task={task} />
-          <ChevronRightIcon className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
+          <ChevronRightIcon className="size-4 justify-self-end text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true" />
         </span>
       </button>
     </li>

@@ -52,7 +52,9 @@ function MemberRow({ member, day, onOpen }) {
         </span>
         <span className="hidden w-64 truncate text-[13px] text-muted-foreground lg:block">{member.email}</span>
         <span className="flex shrink-0 justify-end sm:w-40">{day ? <DayStatusBadge status={day.status} /> : null}</span>
-        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="flex w-12 shrink-0 justify-end">
+          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </span>
       </button>
     </li>
   )
@@ -135,6 +137,13 @@ export function TeamDirectory() {
         ) : null}
         {team.data && team.data.items.length > 0 ? (
           <div aria-busy={team.isFetching}>
+            <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              <span className="size-9 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 flex-1">Member</span>
+              <span className="hidden w-64 lg:block">Email</span>
+              <span className="flex shrink-0 justify-end sm:w-40">Today</span>
+              <span className="w-12 shrink-0 text-right">Action</span>
+            </div>
             <ul className={team.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {team.data.items.map((member) => (
                 <MemberRow key={member.id} member={member} day={findDay(member)} onOpen={() => setOpenMember(member)} />

@@ -129,11 +129,20 @@ export function RosterEntries({ organisation, canManage, onlyEmployeeId }) {
       {roster.data && roster.data.items.length === 0 ? <EmptyState filtered={filtered} title={emptyTitle} text={emptyText} /> : null}
       {roster.data && roster.data.items.length > 0 ? (
         <div aria-busy={roster.isFetching}>
-          {canManage ? (
-            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-              Action
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5 md:hidden">
+            <span>{organisation ? 'Employee' : 'Shift'}</span>
+            <span>Dates</span>
+            <span>Period</span>
+            {canManage ? <span>Action</span> : null}
+          </div>
+          <div className="hidden gap-x-6 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">
+            <span>{organisation ? 'Employee' : 'Shift'}</span>
+            <span>Dates</span>
+            <div className="flex w-64 items-center justify-between">
+              <span>Period</span>
+              {canManage ? <span>Action</span> : null}
             </div>
-          ) : null}
+          </div>
           <ul className={roster.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
             {roster.data.items.map((entry) => (
               <li key={entry.id} className="grid gap-x-6 gap-y-2 px-4 py-3 sm:px-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-center">

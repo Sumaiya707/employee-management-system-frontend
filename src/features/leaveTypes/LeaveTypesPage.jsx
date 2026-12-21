@@ -156,8 +156,10 @@ export default function LeaveTypesPage() {
         ) : null}
         {leaveTypes.data && leaveTypes.data.items.length > 0 ? (
           <div aria-busy={leaveTypes.isFetching}>
-            <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-              Action
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+              <span className="min-w-0 flex-1 basis-56">Leave type</span>
+              <span className="w-48">Allowance</span>
+              <span className="flex justify-end lg:w-72">Action</span>
             </div>
             <ul className={leaveTypes.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {leaveTypes.data.items.map((leaveType) => (

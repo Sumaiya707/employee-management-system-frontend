@@ -78,7 +78,9 @@ function EmployeeRow({ employee, isHead }) {
           </span>
         </span>
         <EmploymentStatusBadge status={employee.currentStatus} />
-        <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <span className="flex w-12 shrink-0 justify-end">
+          <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+        </span>
       </Link>
     </li>
   )
@@ -116,6 +118,12 @@ function EmployeesSection({ department }) {
       ) : null}
       {employees.data && employees.data.items.length > 0 ? (
         <div aria-busy={employees.isFetching}>
+          <div className="flex items-center gap-3 border-b border-border bg-muted px-5 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase">
+            <span className="size-8 shrink-0" aria-hidden="true" />
+            <span className="min-w-0 flex-1">Employee</span>
+            <span>Status</span>
+            <span className="w-12 shrink-0 text-right">Action</span>
+          </div>
           <ul className="divide-y">
             {employees.data.items.map((employee) => (
               <EmployeeRow key={employee.id} employee={employee} isHead={employee.id === headId} />

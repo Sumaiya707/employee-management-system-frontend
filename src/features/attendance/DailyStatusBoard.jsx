@@ -182,8 +182,16 @@ export function DailyStatusBoard() {
                 <span>
                   {group.title} <span className="font-normal text-muted-foreground">({rows.length})</span>
                 </span>
-                {hasAdd ? <span className="text-xs font-bold tracking-[0.06em] text-foreground uppercase">Action</span> : null}
               </h2>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border bg-muted/60 px-4 py-2 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+                <span className="size-8 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">Employee</span>
+                <span className="hidden w-48 lg:block">Time</span>
+                <div className="flex items-center justify-end gap-1.5 sm:min-w-44">
+                  <span>Status</span>
+                  {hasAdd ? <span>Action</span> : null}
+                </div>
+              </div>
               <ul className="divide-y border-b">
                 {rows.map((row) => {
                   let onAdd

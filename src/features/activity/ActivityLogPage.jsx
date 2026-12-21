@@ -225,6 +225,11 @@ export default function ActivityLogPage() {
         {!rangeInvalid && logs.data && logs.data.items.length > 0 ? (
           <div aria-busy={logs.isFetching}>
             <div className={logs.isFetching ? 'opacity-60' : undefined}>
+              <div className="flex items-center gap-3 border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
+                <span className="size-8 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">Activity</span>
+                <span className="shrink-0 text-right">Time &amp; module</span>
+              </div>
               {groupByDay(logs.data.items).map((group) => (
                 <section key={group.day} className="border-b last:border-b-0">
                   <h2 className="bg-muted/40 px-4 py-2 text-[13px] font-medium sm:px-5">{dayHeading(group.day)}</h2>

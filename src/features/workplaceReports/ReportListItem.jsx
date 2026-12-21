@@ -54,7 +54,9 @@ export function ReportListItem({ report, to, priority, extra }) {
           </span>
         </span>
 
-        <ChevronRightIcon className="mt-2.5 size-4 shrink-0 text-muted-foreground sm:mt-0" aria-hidden="true" />
+        <span className="flex w-12 shrink-0 justify-end">
+          <ChevronRightIcon className="mt-2.5 size-4 shrink-0 text-muted-foreground sm:mt-0" aria-hidden="true" />
+        </span>
       </Link>
     </li>
   )

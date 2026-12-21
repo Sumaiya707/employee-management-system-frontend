@@ -143,11 +143,13 @@ export default function RolesPage() {
         {roles.data && roles.data.items.length === 0 ? <EmptyState filtered={filtered} title="No matching roles" /> : null}
         {roles.data && roles.data.items.length > 0 ? (
           <div aria-busy={roles.isFetching}>
-            {can('roles:manage') ? (
-              <div className="flex justify-end border-b border-border bg-muted px-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:px-5">
-                <span className="pr-6">Action</span>
+            <div className="flex items-center gap-2 border-b border-border bg-muted pr-4 pl-4 py-2.5 text-xs font-bold tracking-[0.06em] text-foreground uppercase sm:pr-5 sm:pl-5">
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2">
+                <span className="min-w-0 flex-1 basis-64">Role</span>
+                <span className="w-52">Scope &amp; users</span>
               </div>
-            ) : null}
+              <span className={can('roles:manage') ? 'pr-6' : undefined}>Action</span>
+            </div>
             <ul className={roles.isFetching ? 'divide-y opacity-60' : 'divide-y'}>
               {roles.data.items.map((role) => (
                 <RoleRow key={role.id} role={role} onStatus={can('roles:manage') && !role.isSystem ? () => setStatusTarget(role) : undefined} />
