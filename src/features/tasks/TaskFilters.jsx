@@ -1,23 +1,57 @@
 // The filter controls of the task list.
-//   TaskFilterBar    Clear filters and the Filters button (with the number of
-//                    filters in use); sits next to the status tabs
+//   TaskFilterBar    Clear filters, the List / Cards switch and the Filters
+//                    button (with the number of filters in use); sits next to
+//                    the status tabs
 //   TaskFilterPanel  the collapsible panel: priority, deadline, employee and
 //                    department, with visible labels
 // The filters themselves live in the address bar (TasksPage).
-import { ChevronDownIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
+import { ChevronDownIcon, LayoutGridIcon, ListIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 
-export function TaskFilterBar({ isOpen, onToggle, activeCount, showClear, onClear }) {
+const LAYOUTS = [
+  { value: 'list', label: 'List view', Icon: ListIcon },
+  { value: 'cards', label: 'Card view', Icon: LayoutGridIcon },
+]
+
+// The two-button switch between the list (rows) and the card grid.
+function LayoutSwitch({ value, onChange }) {
   return (
-    <div className="flex shrink-0 items-center justify-end gap-1 border-t px-3 py-2 sm:border-t-0 sm:py-0 sm:pl-2">
+    <div role="group" aria-label="Layout" className="inline-flex items-center rounded-lg border bg-muted/40 p-0.5">
+      {LAYOUTS.map((layout) => {
+        const isActive = value === layout.value
+        return (
+          <button
+            key={layout.value}
+            type="button"
+            onClick={() => onChange(layout.value)}
+            aria-pressed={isActive}
+            aria-label={layout.label}
+            title={layout.label}
+            className={cn(
+              'inline-flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+              isActive && 'bg-card text-foreground shadow-xs',
+            )}
+          >
+            <layout.Icon className="size-4" aria-hidden="true" />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function TaskFilterBar({ isOpen, onToggle, activeCount, showClear, onClear, layout, onLayoutChange }) {
+  return (
+    <div className="flex shrink-0 items-center justify-end gap-1.5 border-t px-3 py-2 sm:border-t-0 sm:py-0 sm:pl-2">
       {showClear ? (
         <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground">
           <XIcon aria-hidden="true" />
           Clear
         </Button>
       ) : null}
+      <LayoutSwitch value={layout} onChange={onLayoutChange} />
       <Button variant={isOpen ? 'secondary' : 'outline'} size="sm" onClick={onToggle} aria-expanded={isOpen} aria-controls="taskFilterPanel">
         <SlidersHorizontalIcon aria-hidden="true" />
         Filters
