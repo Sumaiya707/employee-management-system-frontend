@@ -25,23 +25,9 @@ import { WEEKDAY_SHORT, formatDate, formatMinutes, formatTime, shiftTimeText } f
 import { cn } from '@/lib/utils'
 import { ViewAllLink } from './cards'
 import { SegmentBar, WorkedHoursChart } from './charts'
+import { KpiCard } from './KpiCard'
 
 // ---- Top row: four equal KPI cards ----
-
-function KpiCard({ title, value, hint, icon: Icon, tone = 'bg-accent-soft text-accent-soft-foreground' }) {
-  return (
-    <Card className="flex h-full min-w-0 flex-col p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-small font-medium text-muted-foreground">{title}</p>
-        <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', tone)} aria-hidden="true">
-          <Icon className="size-4" />
-        </span>
-      </div>
-      <p className="mt-3 font-display text-2xl leading-none font-semibold tracking-[-0.02em] text-foreground tabular-nums">{value}</p>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{hint}</p>
-    </Card>
-  )
-}
 
 export function EmployeeKpiRow({ data }) {
   const { can } = useSession()
@@ -157,18 +143,22 @@ export function EmployeeKpiRow({ data }) {
     }
   }
 
+  const hasOverdueTasks = Boolean(taskSummary.data && taskSummary.data.overdue > 0)
+  const todayTone = todayValue === 'Incomplete' ? 'earth' : 'glacier'
+
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard title="Today" value={todayValue} hint={todayHint} icon={Clock3Icon} />
-      <KpiCard title="This month" value={monthValue} hint={monthHint} icon={CalendarCheckIcon} />
+      <KpiCard title="Today" value={todayValue} hint={todayHint} icon={Clock3Icon} surface={todayTone} />
+      <KpiCard title="This month" value={monthValue} hint={monthHint} icon={CalendarCheckIcon} surface="sage" />
       <KpiCard
         title="Pending leave"
         value={leaveValue}
         hint={leaveHint}
         icon={CalendarDaysIcon}
-        tone="bg-warning-soft text-warning"
+        surface="amber"
+        warningIcon
       />
-      <KpiCard title="Open tasks" value={taskValue} hint={taskHint} icon={ListTodoIcon} />
+      <KpiCard title="Open tasks" value={taskValue} hint={taskHint} icon={ListTodoIcon} surface={hasOverdueTasks ? 'earth' : 'stone'} />
     </div>
   )
 }
@@ -210,7 +200,9 @@ export function MyWorkdaySection({ data }) {
             <CardDescription>Today's attendance and lunch break</CardDescription>
           </div>
         </CardHeader>
-        <CardContent className="flex flex-1 flex-col">{message}</CardContent>
+        <CardContent className="flex flex-1 flex-col rounded-b-xl bg-[#DDD3C2] shadow-[inset_0_1px_0_#C0B29E] dark:bg-transparent dark:shadow-none">
+          {message}
+        </CardContent>
       </Card>
     )
   }
@@ -218,7 +210,7 @@ export function MyWorkdaySection({ data }) {
   return (
     <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <TodayAttendanceCard title="My workday" shift={shift} variant="workday" />
-      <div className="mt-auto border-t border-border/80 bg-muted/20 px-5 py-3.5 sm:px-6">
+      <div className="mt-auto border-t border-[#C0B29E] bg-[#DDD3C2] px-5 py-3.5 sm:px-6 dark:border-border/80 dark:bg-muted/20">
         <LunchTimer embedded />
       </div>
     </Card>
@@ -244,9 +236,9 @@ export function MyLeaveSection() {
           <ViewAllLink to={myLeavePath(user)}>View leave</ViewAllLink>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-5">
+      <CardContent className="flex flex-1 flex-col gap-5 rounded-b-xl bg-[#C4D0BC] shadow-[inset_0_1px_0_#A1B39A] dark:bg-transparent dark:shadow-none">
         <LeaveBalanceBars compact />
-        <div className="border-t border-border/80 pt-4">
+        <div className="border-t border-[#A6B8A0] pt-4 dark:border-border/80">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">Pending requests</h3>
             <p className="text-xs text-muted-foreground">Waiting for a decision</p>
@@ -355,7 +347,7 @@ export function MyAttendanceSection({ data }) {
       }
       chart = (
         <>
-          <div className="border-t border-border/80" />
+          <div className="border-t border-[#A3B6B0] dark:border-border/80" />
           <div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">Last 7 days</h3>
@@ -394,7 +386,7 @@ export function MyAttendanceSection({ data }) {
           </div>
         ) : null}
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col">{content}</CardContent>
+      <CardContent className="flex flex-1 flex-col rounded-b-xl bg-[#C3D1CC] shadow-[inset_0_1px_0_#9CB0AA] dark:bg-transparent dark:shadow-none">{content}</CardContent>
     </Card>
   )
 }
@@ -435,10 +427,10 @@ export function UpcomingScheduleSection() {
                 </p>
                 <p className="text-[11px] text-muted-foreground">{dateLabel}</p>
               </div>
-              <div className={cn('relative border-l border-border/80 pl-4', isLast ? 'pb-0' : 'pb-3.5')}>
+              <div className={cn('relative border-l border-[#C0B29E] pl-4 dark:border-border/80', isLast ? 'pb-0' : 'pb-3.5')}>
                 <span
                   className={cn(
-                    'absolute top-1.5 -left-[4.5px] size-2 rounded-full ring-4 ring-card',
+                    'absolute top-1.5 -left-[4.5px] size-2 rounded-full ring-4 ring-[#DDD3C2] dark:ring-card',
                     isToday ? 'bg-accent' : 'bg-border',
                   )}
                   aria-hidden="true"
@@ -473,7 +465,7 @@ export function UpcomingScheduleSection() {
           </div>
         ) : null}
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col">{content}</CardContent>
+      <CardContent className="flex flex-1 flex-col rounded-b-xl bg-[#DDD3C2] shadow-[inset_0_1px_0_#C0B29E] dark:bg-transparent dark:shadow-none">{content}</CardContent>
     </Card>
   )
 }
@@ -516,12 +508,12 @@ export function MyTasksSection() {
     list = <EmptyState title="No open tasks" text="Tasks assigned to you appear here." className="py-8" />
   } else {
     list = (
-      <ul className="-my-1 divide-y divide-border/70">
+      <ul className="-my-1 divide-y divide-[#C6AC7C] dark:divide-border/70">
         {tasks.data.items.map((task) => (
           <li key={task.id}>
             <Link
               to={'/tasks?open=' + encodeURIComponent(task.id)}
-              className="group -mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+              className="group -mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-3 transition-colors hover:bg-[#D6BE8C]/75 focus-visible:bg-[#D6BE8C]/75 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-muted/50 dark:focus-visible:bg-muted/50"
             >
               <span className="min-w-0">
                 <span className="block truncate text-sm font-medium text-foreground">{task.title}</span>
@@ -554,7 +546,7 @@ export function MyTasksSection() {
                 className={cn(
                   'rounded-full px-2.5 py-0.5 text-xs font-bold tabular-nums ring-1 ring-inset',
                   openCount > 0
-                    ? 'bg-highlight-soft text-highlight-foreground ring-highlight/35'
+                    ? 'bg-[#D6BE8C] text-[#5B4114] ring-highlight/35 dark:bg-highlight-soft dark:text-highlight-foreground'
                     : 'bg-muted text-muted-foreground ring-border/80',
                 )}
               >
@@ -568,7 +560,7 @@ export function MyTasksSection() {
           <ViewAllLink to="/tasks">View tasks</ViewAllLink>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-3">
+      <CardContent className="flex flex-1 flex-col gap-3 rounded-b-xl bg-[#E0CEAC] shadow-[inset_0_1px_0_#C0A576] dark:bg-transparent dark:shadow-none">
         {attention.length > 0 ? (
           <ul className="flex flex-wrap gap-2" aria-label="Tasks needing attention">
             {attention.map((chip) => (
@@ -607,7 +599,7 @@ export function EmployeeAnnouncementsSection() {
           <ViewAllLink to="/announcements" />
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col">{content}</CardContent>
+      <CardContent className="flex flex-1 flex-col rounded-b-xl bg-[#DDD3C2] shadow-[inset_0_1px_0_#C0B29E] dark:bg-transparent dark:shadow-none">{content}</CardContent>
     </Card>
   )
 }

@@ -186,7 +186,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
             <ErrorState error={today.error} onRetry={today.refetch} className="py-4" />
           ) : (
             <>
-              <dl className="grid grid-cols-3 divide-x divide-border/70 rounded-lg bg-muted/45">
+              <dl className="grid grid-cols-3 divide-x divide-[#A3B6B0] rounded-lg bg-[#C3D1CC] dark:divide-border/70 dark:bg-muted/45">
                 {metrics.map((metric) => (
                   <div key={metric.label} className="min-w-0 px-3 py-3 first:pl-4 last:pr-4">
                     <dt className="text-[11px] font-medium text-muted-foreground">{metric.label}</dt>

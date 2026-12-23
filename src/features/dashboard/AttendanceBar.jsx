@@ -32,6 +32,7 @@ export function AttendanceBar({ attendance, title, note }) {
       title={title}
       description={description}
       action={can('attendance:view') ? <ViewAllLink to="/attendance?view=daily">See who</ViewAllLink> : null}
+      tone="glacier"
     >
       <SegmentBar parts={parts} />
     </SectionCard>

@@ -21,15 +21,15 @@ export { SectionCard }
 // Same props as SectionCard: title, description, count, action, children.
 export function FocusCard({ title, description, count, action, children }) {
   return (
-    <Card className="relative flex min-w-0 flex-col overflow-hidden border-warning/25 bg-warning-soft/40">
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-warning/70" />
+    <Card className="relative flex min-w-0 flex-col overflow-hidden border-[#C0A576] bg-[#E0CEAC] dark:border-warning/25 dark:bg-warning-soft/40">
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#A47C36] dark:bg-warning/70" />
       <CardHeader>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <CardTitle>{title}</CardTitle>
             {/* How many things wait, shown only when above 0. */}
             {count ? (
-              <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs font-semibold text-warning tabular-nums">{count}</span>
+              <span className="rounded-full bg-[#D6BE8C] px-2 py-0.5 text-xs font-semibold text-[#5B4114] tabular-nums dark:bg-warning/15 dark:text-warning">{count}</span>
             ) : null}
           </div>
           {description ? <p className="mt-1 text-small text-muted-foreground">{description}</p> : null}

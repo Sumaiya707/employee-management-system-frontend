@@ -2,12 +2,11 @@
 // They use the same KpiCard design as the Employee Dashboard: four equal cards
 // in one row, each with a small icon, a big value and a short hint.
 import { CalendarCheckIcon, CalendarDaysIcon, Clock3Icon, SparklesIcon, UsersIcon } from 'lucide-react'
-import { Card } from '@/components/ui/card'
 import { useSession } from '@/features/auth/useSession'
 import { useListLeavesQuery } from '@/features/leave/leaveApi'
 import { useListMonitorCasesQuery } from '@/features/monitor/monitorApi'
 import { groupCases } from '@/features/monitor/monitorLabels'
-import { cn } from '@/lib/utils'
+import { KpiCard } from './KpiCard'
 
 // All current employees: the sum of the per-department counts.
 function countEmployees(departments) {
@@ -16,21 +15,6 @@ function countEmployees(departments) {
     total = total + department.count
   }
   return total
-}
-
-function KpiCard({ title, value, hint, icon: Icon, tone = 'bg-accent-soft text-accent-soft-foreground' }) {
-  return (
-    <Card className="flex h-full min-w-0 flex-col p-5">
-      <div className="flex items-start justify-between gap-3">
-        <p className="text-small font-medium text-muted-foreground">{title}</p>
-        <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', tone)} aria-hidden="true">
-          <Icon className="size-4" />
-        </span>
-      </div>
-      <p className="mt-3 font-display text-2xl leading-none font-semibold tracking-[-0.02em] text-foreground tabular-nums">{value}</p>
-      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{hint}</p>
-    </Card>
-  )
 }
 
 // HR and Super Admin: pending leave, company attendance, workforce size and the
@@ -107,10 +91,10 @@ export function OrganisationKpiRow({ data }) {
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} tone="bg-warning-soft text-warning" />
-      <KpiCard title="Clocked in today" value={todayValue} hint={todayHint} icon={Clock3Icon} />
-      <KpiCard title="Current employees" value={employeesValue} hint={employeesHint} icon={UsersIcon} />
-      <KpiCard title="Needs attention" value={attentionValue} hint={attentionHint} icon={SparklesIcon} />
+      <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} surface="amber" warningIcon />
+      <KpiCard title="Clocked in today" value={todayValue} hint={todayHint} icon={Clock3Icon} surface="sage" />
+      <KpiCard title="Current employees" value={employeesValue} hint={employeesHint} icon={UsersIcon} surface="glacier" />
+      <KpiCard title="Needs attention" value={attentionValue} hint={attentionHint} icon={SparklesIcon} surface="amber" />
     </div>
   )
 }
@@ -162,10 +146,10 @@ export function TeamKpiRow({ data }) {
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard title="My team" value={teamValue} hint={teamHint} icon={UsersIcon} />
-      <KpiCard title="Clocked in today" value={clockedValue} hint={clockedHint} icon={Clock3Icon} />
-      <KpiCard title="On leave today" value={onLeaveValue} hint={onLeaveHint} icon={CalendarDaysIcon} />
-      <KpiCard title="Pending leave" value={pendingValue} hint={pendingHint} icon={CalendarCheckIcon} tone="bg-warning-soft text-warning" />
+      <KpiCard title="My team" value={teamValue} hint={teamHint} icon={UsersIcon} surface="glacier" />
+      <KpiCard title="Clocked in today" value={clockedValue} hint={clockedHint} icon={Clock3Icon} surface="sage" />
+      <KpiCard title="On leave today" value={onLeaveValue} hint={onLeaveHint} icon={CalendarDaysIcon} surface="stone" />
+      <KpiCard title="Pending leave" value={pendingValue} hint={pendingHint} icon={CalendarCheckIcon} surface="amber" warningIcon />
     </div>
   )
 }

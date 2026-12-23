@@ -22,11 +22,23 @@ function CountBadge({ count }) {
   )
 }
 
+// Tinted inner surfaces for the luxury light dashboard: deep muted sage,
+// antique parchment, celadon, warm stone and smoked clay. Every tone keeps
+// the existing card body in dark mode (transparent, no shadow).
+const BODY_TONES = {
+  sage: 'rounded-b-xl bg-[#C4D0BC] shadow-[inset_0_1px_0_#A1B39A] dark:bg-transparent dark:shadow-none',
+  amber: 'rounded-b-xl bg-[#E0CEAC] shadow-[inset_0_1px_0_#C0A576] dark:bg-transparent dark:shadow-none',
+  glacier: 'rounded-b-xl bg-[#C3D1CC] shadow-[inset_0_1px_0_#9CB0AA] dark:bg-transparent dark:shadow-none',
+  stone: 'rounded-b-xl bg-[#DDD3C2] shadow-[inset_0_1px_0_#C0B29E] dark:bg-transparent dark:shadow-none',
+  earth: 'rounded-b-xl bg-[#DCC7BA] shadow-[inset_0_1px_0_#C1A594] dark:bg-transparent dark:shadow-none',
+}
+
 //   title        the section title
 //   description  optional short line under the title
 //   count        optional number shown as a badge next to the title (sections that need action)
 //   action       optional button or link on the right of the title
-export function SectionCard({ title, description, action, count, children }) {
+//   tone         optional light-mode body tint: sage, amber, glacier, stone or earth
+export function SectionCard({ title, description, action, count, tone, children }) {
   return (
     <Card className="flex min-w-0 flex-1 flex-col">
       <CardHeader>
@@ -40,7 +52,7 @@ export function SectionCard({ title, description, action, count, children }) {
         {/* ml-auto keeps the action on the right, also when a long title pushes it onto its own line. */}
         {action ? <div className="ml-auto">{action}</div> : null}
       </CardHeader>
-      <CardContent className="flex-1">{children}</CardContent>
+      <CardContent className={cn('flex-1', tone && BODY_TONES[tone])}>{children}</CardContent>
     </Card>
   )
 }
