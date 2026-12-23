@@ -28,7 +28,7 @@ function CountBadge({ count }) {
 //   action       optional button or link on the right of the title
 export function SectionCard({ title, description, action, count, children }) {
   return (
-    <Card className="flex min-w-0 flex-col">
+    <Card className="flex min-w-0 flex-1 flex-col">
       <CardHeader>
         <div className="min-w-0">
           <div className="flex items-center gap-2">

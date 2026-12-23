@@ -11,6 +11,9 @@ export function AppLayout() {
   const { pathname } = useLocation()
   // The AI Assistant fills the whole page; every other page has margins and a maximum width.
   const isChat = pathname === '/assistant' || pathname.startsWith('/assistant/')
+  // Only the dashboard content column gets the dashboard palette. The sidebar sits
+  // outside this column, so its colours and states stay exactly the same.
+  const isDashboard = pathname === '/dashboard' || pathname.startsWith('/dashboard/')
 
   return (
     <div className="app-shell min-h-svh">
@@ -21,7 +24,7 @@ export function AppLayout() {
         Skip to content
       </a>
       <Sidebar />
-      <div className="flex min-h-svh flex-col lg:pl-64">
+      <div className={cn('flex min-h-svh flex-col lg:pl-64', isDashboard && 'dashboard-theme')}>
         <Header />
         <main
           id="main-content"

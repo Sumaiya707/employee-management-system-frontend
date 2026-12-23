@@ -1,14 +1,13 @@
-// "My day": the logged-in person's own clock in / clock out, today's shift and the
-// lunch timer, together in ONE card. Used on the HR, Department Head and Employee
-// dashboards. "@container" lets the parts sit side by side when the card is wide
-// (Employee: main column) and stack when it is narrow (HR, Department Head: side column).
+// "My workday": the logged-in person's own clock in / clock out, today's shift and
+// the lunch timer, in one card. Used on the HR and Department Head dashboards;
+// it follows the Employee Dashboard's "My workday" card: deep-teal status band
+// with the lunch line in the footer.
 import { Link } from 'react-router'
-import { Card } from '@/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { TodayAttendanceCard } from '@/features/attendance/TodayAttendanceCard'
 import { useSession } from '@/features/auth/useSession'
 import { LunchTimer } from '@/features/lunch/LunchTimer'
 import { shiftTimeText } from '@/lib/format'
-import { SectionCard } from './cards'
 
 export function MyTodaySection({ data }) {
   const { can } = useSession()
@@ -32,20 +31,30 @@ export function MyTodaySection({ data }) {
   // Clocking in needs an employee record.
   if (can('attendance:clock') && data.me.employee) {
     return (
-      <Card className="@container divide-y">
-        <div className="p-5">
-          <TodayAttendanceCard title="My attendance today" shift={shift} embedded />
-        </div>
-        <div className="px-5 py-3.5">
+      <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <TodayAttendanceCard title="My workday" shift={shift} variant="workday" />
+        <div className="mt-auto border-t border-border/80 bg-muted/20 px-5 py-3.5 sm:px-6">
           <LunchTimer embedded />
         </div>
       </Card>
     )
   }
 
-  let message = <p className="text-sm text-muted-foreground">Clocking in needs an employee record linked to your account. Please contact HR.</p>
+  let message = (
+    <p className="text-sm text-muted-foreground">Clocking in needs an employee record linked to your account. Please contact HR.</p>
+  )
   if (data.me.employee) {
     message = <div className="text-sm">Today's shift: {shift}</div>
   }
-  return <SectionCard title="My attendance today">{message}</SectionCard>
+  return (
+    <Card className="flex min-w-0 flex-1 flex-col">
+      <CardHeader>
+        <div className="min-w-0">
+          <CardTitle>My workday</CardTitle>
+          <CardDescription>Today's attendance and lunch break</CardDescription>
+        </div>
+      </CardHeader>
+      <CardContent className="flex flex-1 flex-col">{message}</CardContent>
+    </Card>
+  )
 }

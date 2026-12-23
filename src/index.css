@@ -428,6 +428,113 @@
     linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 28%);
 }
 
+/*
+ * Dashboard palette — scoped to the dashboard content column only.
+ * AppLayout adds .dashboard-theme on /dashboard, so these overrides never touch
+ * the sidebar or other pages. They reuse the existing semantic token names, so
+ * every dashboard component and role picks up the same palette automatically.
+ *
+ * Light: warm stone canvas, clean cream cards, subtle mint-teal panels, deep
+ * teal accents and restrained muted amber highlights.
+ * Dark: deep teal-black canvas, lighter teal cards, separated teal panels,
+ * soft glacier/mint text accents and restrained muted amber highlights.
+ */
+.dashboard-theme {
+  --background: #ece7dc;
+  --foreground: #0f2a2e;
+  --body: #2b4245;
+  --card: #fdfaf3;
+  --card-foreground: #0f2a2e;
+  --popover: #fffdf7;
+  --popover-foreground: #0f2a2e;
+  --muted: #e4ddd1;
+  --muted-foreground: #536866;
+  --border: #d1c7b7;
+  --input: #7d8e88;
+
+  --primary: var(--teal-800);
+  --primary-hover: var(--teal-950);
+  --primary-foreground: #fbf7ee;
+  --secondary: #dee9e4;
+  --secondary-foreground: #13383c;
+  --accent: var(--teal-600);
+  --accent-hover: var(--teal-800);
+  --accent-foreground: #faf7ef;
+  --accent-soft: #d5eae5;
+  --accent-soft-foreground: var(--teal-800);
+  --ring: #2c8081;
+
+  --highlight: #c39a47;
+  --highlight-soft: #f3e6c8;
+  --highlight-foreground: #5a400e;
+
+  --info: #2b6470;
+  --info-soft: #e1eff0;
+  --info-border: #b6d7d6;
+
+  --chart-1: var(--teal-600);
+  --chart-2: var(--teal-400);
+  --chart-3: #b08535;
+  --chart-4: #5f7c83;
+  --chart-grid: #ded6c7;
+  --chart-axis: #536866;
+  --chart-empty: #d1c7b6;
+
+  --page-glow: none;
+  --shadow-card: 0 1px 2px rgb(11 46 50 / 0.06), 0 16px 36px -28px rgb(11 46 50 / 0.36);
+  --shadow-raised: 0 24px 60px -22px rgb(4 30 34 / 0.42), 0 2px 8px rgb(4 30 34 / 0.08);
+
+  color: var(--body);
+  background-color: var(--background);
+  background-image: none;
+}
+
+.dark .dashboard-theme {
+  --background: #04151a;
+  --foreground: #eef2e9;
+  --body: #c9dcda;
+  --card: #0b242a;
+  --card-foreground: #eef2e9;
+  --popover: #0f2d34;
+  --popover-foreground: #eef2e9;
+  --muted: #14353c;
+  --muted-foreground: #a3bfbd;
+  --border: #234850;
+  --input: #6e9194;
+
+  --primary: #1b7375;
+  --primary-hover: #268688;
+  --primary-foreground: #f7f4e9;
+  --secondary: #14343b;
+  --secondary-foreground: #e0efeb;
+  --accent: #8fd6ce;
+  --accent-hover: #a8e3db;
+  --accent-foreground: #062327;
+  --accent-soft: #113840;
+  --accent-soft-foreground: #bfeae4;
+  --ring: #79cbc4;
+
+  --highlight: #d9b66a;
+  --highlight-soft: #302919;
+  --highlight-foreground: #ead095;
+
+  --info: #96c6cd;
+  --info-soft: #103038;
+  --info-border: #2b555c;
+
+  --chart-1: #79cdc5;
+  --chart-2: #a8e1da;
+  --chart-3: #d9b66a;
+  --chart-4: #92aeb3;
+  --chart-grid: #1a3b43;
+  --chart-axis: #a4bcbc;
+  --chart-empty: #22434b;
+
+  --page-glow: none;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 22px 46px -30px rgb(0 0 0 / 0.78);
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 60px -18px rgb(0 0 0 / 0.72);
+}
+
 /* Quiet skeleton sweep. */
 .skeleton {
   background: linear-gradient(100deg, var(--muted) 20%, var(--card) 46%, var(--muted) 72%);

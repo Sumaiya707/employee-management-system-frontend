@@ -1,7 +1,7 @@
 // What waits for HR or the Super Admin: pending leave requests. Nothing is
 // decided here: every row opens the page where the work is done. Under the
 // list: the AI Work Coordinator counts (MonitorSummary).
-// Shown as the FocusCard: the section that stands out, first in the main column.
+// Styled as the same dashboard card as the Employee Dashboard sections.
 import { ChevronRightIcon, SparklesIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
@@ -12,7 +12,7 @@ import { useListMonitorCasesQuery } from '@/features/monitor/monitorApi'
 import { groupCases } from '@/features/monitor/monitorLabels'
 import { formatDate, fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
-import { FocusCard, ViewAllLink } from './cards'
+import { SectionCard, ViewAllLink } from './cards'
 
 // One thing to do: a link with a title, a small text and a status badge.
 function TodoRow({ to, title, text, badge }) {
@@ -20,7 +20,7 @@ function TodoRow({ to, title, text, badge }) {
     <li>
       <Link
         to={to}
-        className="group flex items-center gap-3 rounded-sm py-3 transition-colors hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        className="group -mx-2 flex items-center gap-3 rounded-md px-2 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       >
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-medium">{title}</span>
@@ -34,29 +34,29 @@ function TodoRow({ to, title, text, badge }) {
   )
 }
 
-// The two AI Work Coordinator tile colours (soft tints, with a light and a dark version):
-//   petrol      "Needs your attention" (the theme's accent colours)
-//   muted blue  "Waiting on others". The theme has no blue, so Tailwind's "sky"
-//               colours are used here, very lightly, with their own dark-mode version.
+// The two AI Work Coordinator tile colours, using the dashboard theme tokens:
+//   petrol      "Needs your attention" (deep teal / mint accent panel)
+//   glacier     "Waiting on others" (cool glacier panel, distinct from the warm amber),
+//               so light and dark mode both stay in the same palette.
 const TILE_TONES = {
-  petrol: 'border-accent/25 bg-accent-soft hover:bg-accent-soft/70',
-  blue: 'border-sky-200 bg-sky-50 hover:bg-sky-100/70 dark:border-sky-400/20 dark:bg-sky-400/10 dark:hover:bg-sky-400/15',
+  petrol: 'border-accent/25 bg-accent-soft hover:bg-accent-soft/75',
+  glacier: 'border-verified-border bg-verified-surface hover:bg-verified-surface/75',
 }
 
 // One AI Work Coordinator number: a link with the number, a label and a short hint.
-// tone: "petrol" or "blue" (see TILE_TONES).
+// tone: "petrol" or "glacier" (see TILE_TONES).
 function MonitorTile({ to, value, label, hint, tone }) {
   return (
     <Link
       to={to}
       className={cn(
-        'block rounded-md border p-3 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'block rounded-lg border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         TILE_TONES[tone],
       )}
     >
-      <span className="block text-2xl font-semibold tracking-tight tabular-nums">{value}</span>
-      <span className="mt-0.5 block text-sm font-medium">{label}</span>
-      <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+      <span className="block font-display text-2xl leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</span>
+      <span className="mt-2 block text-sm font-medium">{label}</span>
+      <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{hint}</span>
     </Link>
   )
 }
@@ -101,13 +101,13 @@ function MonitorSummary() {
           hint="Open problems you can fix"
           tone="petrol"
         />
-        <MonitorTile to="/ai-work-coordinator?tab=needs-attention" value={groups.waiting.length} label="Waiting on others" hint="Someone else acts, or a request already waits" tone="blue" />
+        <MonitorTile to="/ai-work-coordinator?tab=needs-attention" value={groups.waiting.length} label="Waiting on others" hint="Someone else acts, or a request already waits" tone="glacier" />
       </div>
     )
   }
 
   return (
-    <div className="mt-6 border-t border-warning/20 pt-4">
+    <div className="mt-6 border-t border-border/80 pt-4">
       <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
         <SparklesIcon className="size-4 text-accent" aria-hidden="true" />
         AI Work Coordinator
@@ -133,9 +133,9 @@ export function TodoSection({ title }) {
 
   if (leaves.isLoading) {
     return (
-      <FocusCard title={title}>
+      <SectionCard title={title} description="Pending leave requests and AI Work Coordinator cases">
         <LoadingRows rows={3} className="p-0" />
-      </FocusCard>
+      </SectionCard>
     )
   }
 
@@ -152,16 +152,21 @@ export function TodoSection({ title }) {
 
   let leaveLink = null
   if (pendingCount > 0) {
-    leaveLink = <ViewAllLink to="/leave?status=pending">Pending leave ({pendingCount})</ViewAllLink>
+    leaveLink = <ViewAllLink to="/leave?status=pending">Review leave</ViewAllLink>
   }
 
   return (
     // The badge counts every waiting item: all pending leave requests.
-    <FocusCard title={title} action={leaveLink} count={pendingCount}>
+    <SectionCard
+      title={title}
+      description="Pending leave requests and AI Work Coordinator cases"
+      action={leaveLink}
+      count={pendingCount}
+    >
       {leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} className="py-6" /> : null}
       {!hasRows && !hasError ? <p className="text-sm text-muted-foreground">No leave requests are waiting for you.</p> : null}
       {hasRows ? (
-        <ul className="-my-3 divide-y">
+        <ul className="-my-1 divide-y divide-border/70">
           {leaveItems.map((leave) => (
             <TodoRow
               key={leave.id}
@@ -174,6 +179,6 @@ export function TodoSection({ title }) {
         </ul>
       ) : null}
       <MonitorSummary />
-    </FocusCard>
+    </SectionCard>
   )
 }

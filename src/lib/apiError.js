@@ -11,7 +11,8 @@ export const NETWORK_MESSAGE = 'Cannot reach the server. Check your connection a
 export const SERVER_DOWN_MESSAGE = 'The server is not responding right now. Please try again in a moment.'
 export const SERVER_ERROR_MESSAGE = 'Something went wrong on the server. Please try again.'
 
-export function normalizeError(error) {
+//The main function is normalizeError(). It converts API errors into safe, understandable messages.
+export function normalizeError(error) {  //normalizes on RTK Query error object to a standard format with status, message, and fieldErrors. 
   if (!error) {
     return { status: null, message: SERVER_ERROR_MESSAGE, fieldErrors: {} }
   }
@@ -56,7 +57,7 @@ function defaultMessageFor(status) {
 // Copies backend field errors ({ "emergencyContact.phone": "..." }) onto a
 // React Hook Form. Returns true if at least one field error was shown.
 // Errors for fields that are not on the form are left for the caller to show.
-export function applyFieldErrors(fieldErrors, setError, knownFields) {
+export function applyFieldErrors(fieldErrors, setError, knownFields) {   //The applyFieldErrors() function displays backend validation errors on the relevant form fields.
   let applied = false
   for (const [field, message] of Object.entries(fieldErrors || {})) {
     if (!knownFields || knownFields.includes(field) || knownFields.includes(field.split('.')[0])) {
