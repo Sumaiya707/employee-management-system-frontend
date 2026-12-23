@@ -94,7 +94,7 @@ export function OrganisationKpiRow({ data }) {
       <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} surface="amber" warningIcon />
       <KpiCard title="Clocked in today" value={todayValue} hint={todayHint} icon={Clock3Icon} surface="sage" />
       <KpiCard title="Current employees" value={employeesValue} hint={employeesHint} icon={UsersIcon} surface="glacier" />
-      <KpiCard title="Needs attention" value={attentionValue} hint={attentionHint} icon={SparklesIcon} surface="amber" />
+      <KpiCard title="Needs attention" value={attentionValue} hint={attentionHint} icon={SparklesIcon} surface="signal" warningIcon />
     </div>
   )
 }

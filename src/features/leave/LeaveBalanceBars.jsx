@@ -42,7 +42,7 @@ function BalanceRow({ row }) {
       {row.allowanceDays !== null ? (
         <div className="mt-1.5 flex h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div className="bg-accent" style={{ width: usedPercent + '%' }} />
-          <div className="bg-chart-4" style={{ width: pendingPercent + '%' }} />
+          <div className="bg-warning-soft dark:bg-warning" style={{ width: pendingPercent + '%' }} />
         </div>
       ) : null}
       <p className="mt-1 text-xs text-muted-foreground">{usedText}</p>

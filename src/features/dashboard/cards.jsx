@@ -4,7 +4,7 @@
 //                     passed on from here so the dashboard files keep their imports)
 //   DashboardColumns  the page layout: a wide main column and a narrow side column
 //   ViewAllLink       the small "View all" link used in section headers
-//   FocusCard         the one section that needs the user most, in a warm amber tint
+//   FocusCard         the one section that needs the user most, in antique gold
 import { ArrowRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -14,25 +14,24 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 export { SectionCard }
 
 // The section that needs the user most (for example "Waiting for your decision").
-// Laid out like SectionCard, but with a very light warm amber background and an
-// amber edge on the left, so it stands out from the other sections. The colours
-// are the theme's "warning" colours, so light and dark mode both work.
-// Use it once per dashboard, first in the main column.
+// Laid out like SectionCard, but in antique gold with a district-black edge,
+// so it stands out from the clean warm-white sections. Dark mode keeps the
+// existing warning tint. Use it once per dashboard, first in the main column.
 // Same props as SectionCard: title, description, count, action, children.
 export function FocusCard({ title, description, count, action, children }) {
   return (
-    <Card className="relative flex min-w-0 flex-col overflow-hidden border-[#d8c08c] bg-card dark:border-warning/25 dark:bg-warning-soft/40">
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#a47c36] dark:bg-warning/70" />
+    <Card className="relative flex min-w-0 flex-col overflow-hidden border-[#c9a13d] bg-[#e8c46a] dark:border-warning/25 dark:bg-warning-soft/40">
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#050606] dark:bg-warning/70" />
       <CardHeader>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <CardTitle>{title}</CardTitle>
             {/* How many things wait, shown only when above 0. */}
             {count ? (
-              <span className="rounded-full bg-[#f3ead7] px-2 py-0.5 text-xs font-semibold text-[#6b4d12] tabular-nums dark:bg-warning/15 dark:text-warning">{count}</span>
+              <span className="rounded-full bg-[#050606] px-2 py-0.5 text-xs font-semibold text-[#c2ff36] tabular-nums dark:bg-warning/15 dark:text-warning">{count}</span>
             ) : null}
           </div>
-          {description ? <p className="mt-1 text-small text-muted-foreground">{description}</p> : null}
+          {description ? <p className="mt-1 text-small text-[#050606]/75 dark:text-muted-foreground">{description}</p> : null}
         </div>
         {action ? <div className="ml-auto">{action}</div> : null}
       </CardHeader>

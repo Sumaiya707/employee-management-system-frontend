@@ -70,7 +70,17 @@ export function QuickActions({ data }) {
   return (
     <nav aria-label="Quick actions" className="flex flex-wrap items-center gap-2 md:justify-end">
       {actions.map((action, index) => (
-        <Button key={action.to} asChild variant={index === 0 ? 'accent' : 'outline'} size="sm">
+        <Button
+          key={action.to}
+          asChild
+          variant={index === 0 ? 'accent' : 'outline'}
+          size="sm"
+          className={
+            index === 0
+              ? 'bg-[#c2ff36] text-[#050606] hover:bg-[#b4f023] dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent-hover'
+              : undefined
+          }
+        >
           <Link to={action.to}>
             <action.icon aria-hidden="true" />
             {action.label}

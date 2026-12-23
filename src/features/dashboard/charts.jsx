@@ -21,7 +21,7 @@ export function SegmentBar({ parts }) {
           <div
             key={part.label}
             title={part.label + ': ' + part.value}
-            className={part.color + ' min-w-1.5 first:rounded-l-full last:rounded-r-full'}
+            className={part.color + ' min-w-1.5 ring-1 ring-black/5 ring-inset first:rounded-l-full last:rounded-r-full dark:ring-white/10'}
             style={{ flexGrow: part.value, flexBasis: 0 }}
           />
         ))}
@@ -138,8 +138,8 @@ export function TodayRing({ parts, centerValue, centerLabel, size = 148 }) {
         </Pie>
       </PieChart>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-semibold tracking-tight tabular-nums">{centerValue}</span>
-        <span className="mt-0.5 text-xs text-muted-foreground">{centerLabel}</span>
+        <span className="text-3xl font-semibold tracking-tight text-[#f4f4f1] tabular-nums dark:text-foreground">{centerValue}</span>
+        <span className="mt-0.5 text-xs text-[#f4f4f1]/75 dark:text-muted-foreground">{centerLabel}</span>
       </div>
     </div>
   )

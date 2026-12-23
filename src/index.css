@@ -434,56 +434,56 @@
  * the sidebar or other pages. They reuse the existing semantic token names, so
  * every dashboard component and role picks up the same palette automatically.
  *
- * Light: refined warm ivory/stone canvas, clean ivory cards, soft muted
- * semantic accents (sage, champagne, glacier, stone, earthy clay), deep teal
- * accents and restrained antique-gold highlights.
+ * Light: warm white canvas, clean warm-white cards, district-black ink, deep
+ * forest-green key surfaces, signal-lime highlights and actions, antique gold
+ * for pending/warning states, and concrete grey for neutral information.
  * Dark: deep teal-black canvas, lighter teal cards, separated teal panels,
  * soft glacier/mint text accents and restrained muted amber highlights.
  */
 .dashboard-theme {
-  --background: #ede9df;
-  --foreground: #183b38;
-  --body: #183b38;
-  --card: #f8f6ef;
-  --card-foreground: #183b38;
-  --popover: #fcfaf4;
-  --popover-foreground: #183b38;
-  --muted: #eae4d8;
-  --muted-foreground: #53645d;
-  --border: #d8cfbe;
-  --input: #7b8882;
+  --background: #f4f4f1;
+  --foreground: #050606;
+  --body: #1f2622;
+  --card: #fdfdfb;
+  --card-foreground: #050606;
+  --popover: #ffffff;
+  --popover-foreground: #050606;
+  --muted: #eaeae5;
+  --muted-foreground: #565a5f;
+  --border: #cfd0ca;
+  --input: #898b92;
 
-  --primary: #124a4d;
-  --primary-hover: #0c3a3d;
-  --primary-foreground: #f8f6ef;
-  --secondary: #eae4d8;
-  --secondary-foreground: #183b38;
-  --accent: #145c60;
-  --accent-hover: #0e4a4e;
-  --accent-foreground: #f8f6ef;
-  --accent-soft: #dceae8;
-  --accent-soft-foreground: #124b4d;
-  --ring: #2c7b7d;
+  --primary: #004b3b;
+  --primary-hover: #003a2d;
+  --primary-foreground: #f4f4f1;
+  --secondary: #eaeae5;
+  --secondary-foreground: #050606;
+  --accent: #004b3b;
+  --accent-hover: #003a2d;
+  --accent-foreground: #f4f4f1;
+  --accent-soft: #ddece6;
+  --accent-soft-foreground: #004b3b;
+  --ring: #004b3b;
 
-  --highlight: #a47c36;
-  --highlight-soft: #f3ead7;
-  --highlight-foreground: #6b4d12;
+  --highlight: #a17a1f;
+  --highlight-soft: #e8c46a;
+  --highlight-foreground: #050606;
 
-  --info: #1e5a63;
-  --info-soft: #e1eaec;
-  --info-border: #bfd3d7;
+  --info: #2f4f47;
+  --info-soft: #dfe8e4;
+  --info-border: #bccbc4;
 
-  --chart-1: #1e5f62;
-  --chart-2: #4f8f86;
-  --chart-3: #a47c36;
-  --chart-4: #7b8278;
-  --chart-grid: #ddd6c8;
-  --chart-axis: #4f625c;
-  --chart-empty: #d8d0c0;
+  --chart-1: #004b3b;
+  --chart-2: #c2ff36;
+  --chart-3: #e8c46a;
+  --chart-4: #898b92;
+  --chart-grid: #d9dad4;
+  --chart-axis: #565a5f;
+  --chart-empty: #d8d9d3;
 
   --page-glow: none;
-  --shadow-card: 0 1px 2px rgb(24 59 56 / 0.05), 0 18px 38px -28px rgb(24 59 56 / 0.24);
-  --shadow-raised: 0 24px 60px -22px rgb(12 42 40 / 0.35), 0 2px 8px rgb(12 42 40 / 0.06);
+  --shadow-card: 0 1px 2px rgb(5 6 6 / 0.05), 0 18px 38px -30px rgb(5 6 6 / 0.3);
+  --shadow-raised: 0 24px 60px -22px rgb(5 6 6 / 0.35), 0 2px 8px rgb(5 6 6 / 0.06);
 
   color: var(--body);
   background-color: var(--background);
@@ -492,19 +492,19 @@
 
 /* Light-mode-only semantic tints for the dashboard. Dark mode keeps its own values. */
 :root:not(.dark) .dashboard-theme {
-  --success: #245c46;
-  --success-soft: #e4ede5;
-  --warning: #6f5114;
-  --warning-soft: #f3ead7;
-  --danger: #7a3f2e;
-  --danger-soft: #f2e3dc;
+  --success: #004b3b;
+  --success-soft: #ddece6;
+  --warning: #5b4100;
+  --warning-soft: #e8c46a;
+  --danger: #8a2a1f;
+  --danger-soft: #f3dbd5;
 
-  --verified-surface: #e1eaec;
-  --verified-border: #bfd3d7;
-  --verified-foreground: #1b5660;
-  --ai-surface: #f3ead7;
-  --ai-border: #dfcda8;
-  --ai-foreground: #6b4d12;
+  --verified-surface: #dfeae5;
+  --verified-border: #b9cdc4;
+  --verified-foreground: #004b3b;
+  --ai-surface: #f7e7b9;
+  --ai-border: #e0c277;
+  --ai-foreground: #4b3600;
 }
 
 .dark .dashboard-theme {

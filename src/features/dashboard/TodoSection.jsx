@@ -34,17 +34,21 @@ function TodoRow({ to, title, text, badge }) {
   )
 }
 
-// The two AI Work Coordinator tile colours: soft champagne for attention and
-// muted glacier for waiting. Dark mode keeps the existing accent-soft and
+// The two AI Work Coordinator tile colours: signal lime for attention and
+// district black for waiting. Dark mode keeps the existing accent-soft and
 // verified-surface styles.
 const TILE_TONES = {
   attention: {
-    card: 'border-[#dfcda8] bg-[#f3ead7] hover:bg-[#efe4cc] dark:border-accent/25 dark:bg-accent-soft dark:hover:bg-accent-soft/75',
-    value: 'text-[#6b4d12] dark:text-foreground',
+    card: 'border-[#a3d823] bg-[#c2ff36] hover:bg-[#b5ef27] dark:border-accent/25 dark:bg-accent-soft dark:hover:bg-accent-soft/75',
+    value: 'text-[#050606] dark:text-foreground',
+    label: 'text-[#050606] dark:text-foreground',
+    hint: 'text-[#050606]/75 dark:text-muted-foreground',
   },
   glacier: {
-    card: 'border-[#bfd3d7] bg-[#e1eaec] hover:bg-[#d8e5e8] dark:border-verified-border dark:bg-verified-surface dark:hover:bg-verified-surface/75',
-    value: 'text-[#1b5660] dark:text-foreground',
+    card: 'border-[#050606] bg-[#050606] hover:bg-[#111413] dark:border-verified-border dark:bg-verified-surface dark:hover:bg-verified-surface/75',
+    value: 'text-[#c2ff36] dark:text-foreground',
+    label: 'text-[#f4f4f1] dark:text-foreground',
+    hint: 'text-[#f4f4f1]/75 dark:text-muted-foreground',
   },
 }
 
@@ -61,8 +65,8 @@ function MonitorTile({ to, value, label, hint, tone }) {
       )}
     >
       <span className={cn('block font-display text-2xl leading-none font-semibold tracking-[-0.02em] tabular-nums', colours.value)}>{value}</span>
-      <span className="mt-2 block text-sm font-medium">{label}</span>
-      <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{hint}</span>
+      <span className={cn('mt-2 block text-sm font-medium', colours.label)}>{label}</span>
+      <span className={cn('mt-0.5 block text-xs leading-relaxed', colours.hint)}>{hint}</span>
     </Link>
   )
 }

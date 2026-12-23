@@ -186,7 +186,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
             <ErrorState error={today.error} onRetry={today.refetch} className="py-4" />
           ) : (
             <>
-              <dl className="grid grid-cols-3 divide-x divide-[#bfd3d7] rounded-lg bg-[#e1eaec] dark:divide-border/70 dark:bg-muted/45">
+              <dl className="grid grid-cols-3 divide-x divide-[#d0d1cb] rounded-lg bg-[#efefea] dark:divide-border/70 dark:bg-muted/45">
                 {metrics.map((metric) => (
                   <div key={metric.label} className="min-w-0 px-3 py-3 first:pl-4 last:pr-4">
                     <dt className="text-[11px] font-medium text-muted-foreground">{metric.label}</dt>
@@ -197,13 +197,23 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
               {status === 'not_started' || status === 'working' ? (
                 <div className="flex flex-wrap items-center gap-3">
                   {status === 'not_started' ? (
-                    <Button size="lg" onClick={handleClockIn} disabled={busy} className="w-full sm:w-auto">
+                    <Button
+                      size="lg"
+                      onClick={handleClockIn}
+                      disabled={busy}
+                      className="w-full bg-[#c2ff36] text-[#050606] hover:bg-[#b4f023] sm:w-auto dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
+                    >
                       {clockInState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogInIcon aria-hidden="true" />}
                       Clock in
                     </Button>
                   ) : null}
                   {status === 'working' ? (
-                    <Button size="lg" onClick={handleClockOut} disabled={busy} className="w-full sm:w-auto">
+                    <Button
+                      size="lg"
+                      onClick={handleClockOut}
+                      disabled={busy}
+                      className="w-full bg-[#c2ff36] text-[#050606] hover:bg-[#b4f023] sm:w-auto dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
+                    >
                       {clockOutState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogOutIcon aria-hidden="true" />}
                       Clock out
                     </Button>
