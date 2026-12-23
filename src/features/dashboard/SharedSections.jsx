@@ -78,7 +78,7 @@ export function TodayAtAGlance({ data }) {
         {/* Container query: the ring sits above the numbers when the card is narrow
             (side column / phone) and beside them when it is wide. */}
         <div className="@container flex flex-1 flex-col">
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-lg bg-[#C3D1CC] p-4 ring-1 ring-[#9CB0AA] ring-inset @2xl:flex-row @2xl:gap-6 @2xl:p-5 dark:bg-accent-soft/50 dark:ring-0">
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-lg bg-[#e1eaec] p-4 ring-1 ring-[#bfd3d7] ring-inset @2xl:flex-row @2xl:gap-6 @2xl:p-5 dark:bg-accent-soft/50 dark:ring-0">
             <TodayRing parts={parts} centerValue={today.clockedIn} centerLabel="clocked in" />
             <dl className="grid w-full flex-1 grid-cols-2 gap-x-5 gap-y-4">
               {parts.map((part) => (
@@ -106,8 +106,8 @@ export function TodayAtAGlance({ data }) {
 
 // The soft icon backgrounds in "This month" (theme colours, light and dark mode).
 const ICON_TONES = {
-  petrol: 'bg-[#9BB1AC] text-[#134245] dark:bg-accent-soft dark:text-accent-soft-foreground',
-  green: 'bg-[#A7BA9F] text-[#224634] dark:bg-success-soft dark:text-success',
+  petrol: 'bg-[#e1eaec] text-[#1b5660] ring-1 ring-[#bfd3d7] ring-inset dark:bg-accent-soft dark:text-accent-soft-foreground dark:ring-0',
+  green: 'bg-[#e4ede5] text-[#245c46] ring-1 ring-[#c6d8c9] ring-inset dark:bg-success-soft dark:text-success dark:ring-0',
 }
 
 // One figure in "This month": an icon, a label with a hint, and the number.
@@ -143,8 +143,8 @@ export function ThisMonthSection({ data }) {
   }
 
   return (
-    <SectionCard title="This month" description={description} tone="stone">
-      <ul className="divide-y divide-[#C0B29E] dark:divide-border">
+    <SectionCard title="This month" description={description}>
+      <ul className="divide-y divide-border/70 dark:divide-border">
         {showEmployees ? <FigureRow icon={UsersIcon} label="Current employees" hint="Active or on leave, today" value={countEmployees(data)} tone="petrol" /> : null}
         {showLeave ? (
           <FigureRow icon={CalendarCheckIcon} label="Leave approved" hint="Requests approved this month" value={data.approvedLeaveThisMonth.count} tone="green" />
@@ -182,8 +182,8 @@ export function PeopleSection({ data }) {
               <span className="font-semibold tabular-nums">{department.count}</span>
             </div>
             {/* The bar repeats the number above, so screen readers skip it. */}
-            <div className="mt-1 h-1.5 rounded-full bg-[#9CB0AA] dark:bg-muted" aria-hidden="true">
-              <div className="h-full rounded-full bg-[#15595C] dark:bg-accent" style={{ width: (department.count / largest) * 100 + '%' }} />
+            <div className="mt-1 h-1.5 rounded-full bg-muted" aria-hidden="true">
+              <div className="h-full rounded-full bg-accent" style={{ width: (department.count / largest) * 100 + '%' }} />
             </div>
           </li>
         ))}
@@ -192,7 +192,7 @@ export function PeopleSection({ data }) {
   }
 
   return (
-    <SectionCard title="People by department" description="Current employees in each department" tone="glacier">
+    <SectionCard title="People by department" description="Current employees in each department">
       {content}
     </SectionCard>
   )
@@ -203,13 +203,13 @@ export function ActivitySection({ data }) {
   const { can } = useSession()
   if (data.recentActivity) {
     return (
-      <SectionCard title="Recent activity" action={can('activity:view') ? <ViewAllLink to="/activity" /> : null} tone="stone">
+      <SectionCard title="Recent activity" action={can('activity:view') ? <ViewAllLink to="/activity" /> : null}>
         <ActivityList items={data.recentActivity} />
       </SectionCard>
     )
   }
   return (
-    <SectionCard title="My recent activity" description="Your latest actions" tone="stone">
+    <SectionCard title="My recent activity" description="Your latest actions">
       <ActivityList items={data.myRecentActivity} showActor={false} />
     </SectionCard>
   )
@@ -234,7 +234,6 @@ export function MyMonthSection({ data }) {
       title="My attendance"
       description="This month's summary"
       action={<ViewAllLink to={myAttendancePath(user)}>View attendance</ViewAllLink>}
-      tone="glacier"
     >
       <div>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
@@ -284,7 +283,7 @@ export function MyLeaveOverviewSection({ data }) {
           <ViewAllLink to={myLeavePath(user)}>View leave</ViewAllLink>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-5 rounded-b-xl bg-[#C4D0BC] shadow-[inset_0_1px_0_#A1B39A] dark:bg-transparent dark:shadow-none">
+      <CardContent className="flex flex-1 flex-col gap-5">
         <div>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -295,7 +294,7 @@ export function MyLeaveOverviewSection({ data }) {
           </div>
           <LeaveBalanceBars compact />
         </div>
-        <div className="border-t border-[#A6B8A0] pt-4 dark:border-border/80">
+        <div className="border-t border-border/80 pt-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">Pending requests</h3>
             <p className="text-xs text-muted-foreground">Waiting for a decision</p>
@@ -327,7 +326,7 @@ export function AnnouncementsSection() {
   }
 
   return (
-    <SectionCard title="Announcements" description="Latest company updates" action={<ViewAllLink to="/announcements" />} tone="stone">
+    <SectionCard title="Announcements" description="Latest company updates" action={<ViewAllLink to="/announcements" />}>
       {content}
     </SectionCard>
   )

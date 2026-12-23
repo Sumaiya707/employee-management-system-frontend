@@ -33,7 +33,7 @@ export function MyTodaySection({ data }) {
     return (
       <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TodayAttendanceCard title="My workday" shift={shift} variant="workday" />
-        <div className="mt-auto border-t border-[#C0B29E] bg-[#DDD3C2] px-5 py-3.5 sm:px-6 dark:border-border/80 dark:bg-muted/20">
+        <div className="mt-auto border-t border-border/80 bg-muted/20 px-5 py-3.5 sm:px-6">
           <LunchTimer embedded />
         </div>
       </Card>
@@ -54,7 +54,7 @@ export function MyTodaySection({ data }) {
           <CardDescription>Today's attendance and lunch break</CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col rounded-b-xl bg-[#DDD3C2] shadow-[inset_0_1px_0_#C0B29E] dark:bg-transparent dark:shadow-none">{message}</CardContent>
+      <CardContent className="flex flex-1 flex-col">{message}</CardContent>
     </Card>
   )
 }

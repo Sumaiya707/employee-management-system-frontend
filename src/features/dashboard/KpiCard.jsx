@@ -4,23 +4,24 @@
 import { Card } from '@/components/ui/card'
 import { cn } from '@/lib/utils'
 
-// Meaning-based luxury surfaces in light mode: muted sage = healthy/positive,
-// antique parchment = pending or needs attention, muted celadon = workforce/
-// attendance/team, warm stone = neutral, smoked clay = critical negative.
+// Meaning-based soft surfaces in light mode: muted sage = healthy/positive,
+// champagne = pending or needs attention, glacier = workforce/attendance/team,
+// warm stone = neutral, earthy clay = critical negative. Dark mode keeps the
+// existing dark card and icon-tone styles.
 const SURFACES = {
-  sage: 'border-[#A1B39A] bg-[#C4D0BC] dark:border-border/90 dark:bg-card',
-  amber: 'border-[#C0A576] bg-[#E0CEAC] dark:border-border/90 dark:bg-card',
-  glacier: 'border-[#9CB0AA] bg-[#C3D1CC] dark:border-border/90 dark:bg-card',
-  stone: 'border-[#C0B29E] bg-[#DDD3C2] dark:border-border/90 dark:bg-card',
-  earth: 'border-[#C1A594] bg-[#DCC7BA] dark:border-border/90 dark:bg-card',
+  sage: 'border-[#c6d8c9] bg-[#e4ede5] dark:border-border/90 dark:bg-card',
+  amber: 'border-[#dfcda8] bg-[#f3ead7] dark:border-border/90 dark:bg-card',
+  glacier: 'border-[#bfd3d7] bg-[#e1eaec] dark:border-border/90 dark:bg-card',
+  stone: 'border-[#d6cebd] bg-[#ede8dc] dark:border-border/90 dark:bg-card',
+  earth: 'border-[#dcc2b4] bg-[#f2e3dc] dark:border-border/90 dark:bg-card',
 }
 
 const ICON_TINTS = {
-  sage: 'bg-[#A7BA9F] text-[#224634]',
-  amber: 'bg-[#D3B882] text-[#5B4114]',
-  glacier: 'bg-[#9BB1AC] text-[#134245]',
-  stone: 'bg-[#CEC1AC] text-[#564A37]',
-  earth: 'bg-[#CEB09E] text-[#663524]',
+  sage: 'bg-[#cfe1d2] text-[#1f5a43]',
+  amber: 'bg-[#eaddbf] text-[#6b4d12]',
+  glacier: 'bg-[#cddfe3] text-[#1b5660]',
+  stone: 'bg-[#ddd5c4] text-[#44564f]',
+  earth: 'bg-[#e8d1c5] text-[#743a2a]',
 }
 
 //   surface       sage | amber | glacier | stone | earth (light mode)

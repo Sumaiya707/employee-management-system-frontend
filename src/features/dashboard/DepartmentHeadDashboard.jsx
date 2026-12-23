@@ -27,7 +27,6 @@ function TeamLeaveSection({ team, ownEmployeeId }) {
       description={description}
       count={team.pendingLeaveCount}
       action={<ViewAllLink to="/leave?status=pending" />}
-      tone="amber"
     >
       <RecentLeaveList
         params={{ status: 'pending', limit: 8 }}
@@ -72,7 +71,7 @@ export function DepartmentHeadDashboard({ data }) {
 
         <div className={hasTeamLeave ? 'flex min-w-0 flex-col xl:col-span-8' : 'flex min-w-0 flex-col xl:col-span-12'}>
           {team === null ? (
-            <SectionCard title="My team today" description="Team overview" tone="stone">
+            <SectionCard title="My team today" description="Team overview">
               <p className="text-sm text-muted-foreground">You are not assigned as head of a department yet.</p>
             </SectionCard>
           ) : (

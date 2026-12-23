@@ -109,13 +109,13 @@ export function AnnouncementRows({ announcements, emptyText = 'There are no anno
 
   return (
     <>
-      <ul className="-my-2 divide-y divide-[#C0B29E] dark:divide-border/70">
+      <ul className="-my-2 divide-y divide-border/70">
         {announcements.map((announcement) => (
           <li key={announcement.id}>
             <button
               type="button"
               onClick={() => setReading(announcement)}
-              className="group flex w-full items-start justify-between gap-3 py-3 text-left transition-colors hover:bg-[#EAE1D1] focus-visible:bg-[#EAE1D1] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset dark:hover:bg-muted/40 dark:focus-visible:bg-muted/40"
+              className="group flex w-full items-start justify-between gap-3 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:bg-muted/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
             >
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2">
