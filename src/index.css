@@ -65,17 +65,17 @@
   --info-soft: #E6E7E2;
   --info-border: #C6C8C2;
 
-  /* Deep teal navigation: its colours are intentionally unchanged. */
-  --sidebar: #072b33;
+  /* Deep forest-green navigation, matched to the dashboard greens. */
+  --sidebar: #063a31;
   --sidebar-foreground: #f8f3e7;
-  --sidebar-muted: #a9c3c3;
+  --sidebar-muted: #a7c6b6;
   --sidebar-hover: rgb(255 255 255 / 0.075);
-  --sidebar-active: rgb(95 180 176 / 0.2);
+  --sidebar-active: rgb(104 193 152 / 0.2);
   --sidebar-active-foreground: #fffaf0;
   --sidebar-border: rgb(255 255 255 / 0.11);
   --panel: #EAEBE6;
-  --nav-selected: #d8ebe8;
-  --nav-selected-foreground: #0b3f42;
+  --nav-selected: #d8ece0;
+  --nav-selected-foreground: #0b3f32;
   --nav-marker: #d7ae56;
 
   /* Inverted brand mark on dark surfaces (the sidebar overrides these). */
@@ -106,80 +106,81 @@
 }
 
 /*
- * Sophisticated dark theme: deep ink-teal surfaces with layered navy panels,
- * warm cream text, muted glacier icons and restrained amber highlights.
+ * Dark theme: the dark counterpart of the light palette. Deep green-charcoal
+ * surfaces, warm cream text, muted sage and glacier accents, restrained amber
+ * highlights and soft terracotta danger. Flat background (no page gradients).
  */
 .dark {
   color-scheme: dark;
 
-  --background: #071519;
-  --foreground: #f2efe4;
-  --body: #cfdddd;
-  --card: #0d2228;
-  --card-foreground: #f2efe4;
-  --popover: #122d34;
-  --popover-foreground: #f2efe4;
-  --muted: #18353c;
-  --muted-foreground: #a0b7b7;
-  --border: #24424a;
-  --input: #648487;
+  --background: #0a1512;
+  --foreground: #f4f1e8;
+  --body: #cdd9d1;
+  --card: #11211b;
+  --card-foreground: #f4f1e8;
+  --popover: #172b23;
+  --popover-foreground: #f4f1e8;
+  --muted: #1a2e26;
+  --muted-foreground: #a4b8ac;
+  --border: #293e35;
+  --input: #6b8778;
 
-  --primary: #1a7475;
-  --primary-hover: #238685;
+  --primary: #1b6e57;
+  --primary-hover: #237e66;
   --primary-foreground: #f7f3e8;
-  --secondary: #19353d;
-  --secondary-foreground: #e8f0ee;
-  --accent: #85cbc4;
-  --accent-hover: #9edbd5;
-  --accent-foreground: #062025;
-  --accent-soft: #11363b;
-  --accent-soft-foreground: #b9e4de;
-  --ring: #7cc9c2;
+  --secondary: #1b3028;
+  --secondary-foreground: #e6efe7;
+  --accent: #93cdb5;
+  --accent-hover: #a9dcc6;
+  --accent-foreground: #062019;
+  --accent-soft: #15352b;
+  --accent-soft-foreground: #b9e1ce;
+  --ring: #86c7ae;
 
-  --highlight: #e2bd6c;
-  --highlight-soft: #342c1a;
-  --highlight-foreground: #f1d591;
+  --highlight: #d9b56d;
+  --highlight-soft: #332a18;
+  --highlight-foreground: #ecd49a;
 
-  --success: #71c59f;
-  --success-soft: #133328;
-  --warning: #e0b767;
-  --warning-soft: #342918;
-  --danger: #e5988d;
-  --danger-soft: #3a2220;
-  --info: #94bad3;
-  --info-soft: #172c37;
-  --info-border: #2d4a5c;
+  --success: #7fc8a2;
+  --success-soft: #143327;
+  --warning: #ddbb74;
+  --warning-soft: #332917;
+  --danger: #e2a391;
+  --danger-soft: #3a221d;
+  --info: #9bbdb3;
+  --info-soft: #17302b;
+  --info-border: #2d4b43;
 
-  --sidebar: #04141a;
+  --sidebar: #06120f;
   --sidebar-foreground: #f2efe4;
-  --sidebar-muted: #8fa9ab;
+  --sidebar-muted: #91ad9f;
   --sidebar-hover: rgb(255 255 255 / 0.06);
-  --sidebar-active: rgb(102 193 187 / 0.16);
-  --sidebar-active-foreground: #e6f7f3;
+  --sidebar-active: rgb(114 194 160 / 0.16);
+  --sidebar-active-foreground: #e8f5ec;
   --sidebar-border: rgb(255 255 255 / 0.09);
-  --panel: #0a1c22;
-  --nav-selected: #11363b;
-  --nav-selected-foreground: #c7e9e4;
-  --nav-marker: #e2bd6c;
+  --panel: #0c1a15;
+  --nav-selected: #163329;
+  --nav-selected-foreground: #c7e9d8;
+  --nav-marker: #d9b56d;
 
-  --verified-surface: #102d30;
-  --verified-border: #28575a;
-  --verified-foreground: #a7ddd7;
+  --verified-surface: #123128;
+  --verified-border: #2a5646;
+  --verified-foreground: #a9dcc4;
   --ai-surface: #2b2416;
   --ai-border: #5a4a25;
   --ai-foreground: #ecd08e;
+  --brand-inverted-bg: #f5eddc;
+  --brand-inverted-fg: #0a3f32;
 
-  --chart-1: #77c8c1;
-  --chart-2: #a5dcd8;
-  --chart-3: #dfbc70;
-  --chart-4: #8da9bf;
-  --chart-grid: #1d353c;
-  --chart-axis: #9db4b5;
-  --chart-empty: #244048;
+  --chart-1: #6dbf9c;
+  --chart-2: #b6df74;
+  --chart-3: #d9b56d;
+  --chart-4: #8fa89c;
+  --chart-grid: #20342c;
+  --chart-axis: #9cb4a8;
+  --chart-empty: #263c34;
 
-  --page-glow:
-    radial-gradient(58rem 34rem at 86% -10%, rgb(63 143 153 / 0.14), transparent 64%),
-    radial-gradient(50rem 30rem at -10% 104%, rgb(190 146 67 / 0.075), transparent 62%);
+  --page-glow: none;
   --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 20px 42px -30px rgb(0 0 0 / 0.7);
   --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 60px -16px rgb(0 0 0 / 0.7);
 }
@@ -387,7 +388,7 @@
     background-size: 16px;
   }
   .dark .select-arrow {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a0b7b7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a4b8ac' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   }
 }
 
@@ -398,37 +399,37 @@
   background-attachment: fixed;
 }
 
-/* Navigation keeps its original deep teal surface and colours. Its scoped
- * tokens preserve the exact sidebar appearance, including BrandMark and
- * UserAvatar, while the rest of the light UI uses the new enterprise palette. */
+/* Navigation keeps its deep forest-green surface. Its scoped tokens style the
+ * sidebar, BrandMark and UserAvatar on the navigation surface. */
 .sidebar-surface {
   --highlight: #d2a84d;
-  --accent: #176b6d;
-  --accent-hover: #0f5558;
-  --accent-soft: #d8ebe8;
-  --accent-soft-foreground: #0b3f42;
-  --nav-selected: #d8ebe8;
-  --nav-selected-foreground: #0b3f42;
+  --accent: #1c7a5e;
+  --accent-hover: #15644d;
+  --accent-soft: #d8ece0;
+  --accent-soft-foreground: #0b3f32;
+  --nav-selected: #d8ece0;
+  --nav-selected-foreground: #0b3f32;
   --nav-marker: #d7ae56;
   --brand-inverted-bg: #f5eddc;
-  --brand-inverted-fg: #0a3f43;
+  --brand-inverted-fg: #0a3f32;
   background-color: var(--sidebar);
   background-image:
-    radial-gradient(18rem 24rem at 0% 0%, rgb(102 193 187 / 0.15), transparent 68%),
+    radial-gradient(18rem 24rem at 0% 0%, rgb(120 196 160 / 0.15), transparent 68%),
     linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 28%);
 }
 
 .dark .sidebar-surface {
-  --highlight: #e2bd6c;
-  --accent: #85cbc4;
-  --accent-hover: #9edbd5;
-  --accent-soft: #11363b;
-  --accent-soft-foreground: #b9e4de;
-  --nav-selected: #11363b;
-  --nav-selected-foreground: #c7e9e4;
-  --nav-marker: #e2bd6c;
+  --highlight: #d9b56d;
+  --accent: #93cdb5;
+  --accent-hover: #a9dcc6;
+  --accent-soft: #15352b;
+  --accent-soft-foreground: #b9e1ce;
+  --nav-selected: #163329;
+  --nav-selected-foreground: #c7e9d8;
+  --nav-marker: #d9b56d;
   --brand-inverted-bg: #f5eddc;
-  --brand-inverted-fg: #0a3f43;
+  --brand-inverted-fg: #0a3f32;
+  background-image: none;
 }
 
 /*
@@ -484,6 +485,13 @@
   --chart-axis: #55585D;
   --chart-empty: #D8D9D3;
 
+  /* Attendance ring and legend tones (the dashboard's four attendance groups). */
+  --attendance-working: #C2FF3D;
+  --attendance-finished: #F4F4F1;
+  --attendance-leave: #E8C46A;
+  --attendance-absent: #8B8B92;
+  --attendance-empty: #EAEBE6;
+
   --page-glow: none;
   --shadow-card: 0 1px 2px rgb(5 5 5 / 0.05), 0 18px 38px -28px rgb(5 5 5 / 0.3);
   --shadow-raised: 0 24px 60px -22px rgb(5 5 5 / 0.38), 0 2px 8px rgb(5 5 5 / 0.06);
@@ -511,49 +519,56 @@
 }
 
 .dark .dashboard-theme {
-  --background: #04151a;
-  --foreground: #eef2e9;
-  --body: #c9dcda;
-  --card: #0b242a;
-  --card-foreground: #eef2e9;
-  --popover: #0f2d34;
-  --popover-foreground: #eef2e9;
-  --muted: #14353c;
-  --muted-foreground: #a3bfbd;
-  --border: #234850;
-  --input: #6e9194;
+  --background: #0a1512;
+  --foreground: #f4f1e8;
+  --body: #cdd9d1;
+  --card: #11211b;
+  --card-foreground: #f4f1e8;
+  --popover: #172b23;
+  --popover-foreground: #f4f1e8;
+  --muted: #1a2e26;
+  --muted-foreground: #a4b8ac;
+  --border: #293e35;
+  --input: #6b8778;
 
-  --primary: #1b7375;
-  --primary-hover: #268688;
-  --primary-foreground: #f7f4e9;
-  --secondary: #14343b;
-  --secondary-foreground: #e0efeb;
-  --accent: #8fd6ce;
-  --accent-hover: #a8e3db;
-  --accent-foreground: #062327;
-  --accent-soft: #113840;
-  --accent-soft-foreground: #bfeae4;
-  --ring: #79cbc4;
+  --primary: #1b6e57;
+  --primary-hover: #237e66;
+  --primary-foreground: #f7f3e8;
+  --secondary: #1b3028;
+  --secondary-foreground: #e6efe7;
+  --accent: #93cdb5;
+  --accent-hover: #a9dcc6;
+  --accent-foreground: #062019;
+  --accent-soft: #15352b;
+  --accent-soft-foreground: #b9e1ce;
+  --ring: #86c7ae;
 
-  --highlight: #d9b66a;
-  --highlight-soft: #302919;
-  --highlight-foreground: #ead095;
+  --highlight: #d9b56d;
+  --highlight-soft: #332a18;
+  --highlight-foreground: #ecd49a;
 
-  --info: #96c6cd;
-  --info-soft: #103038;
-  --info-border: #2b555c;
+  --info: #9bbdb3;
+  --info-soft: #17302b;
+  --info-border: #2d4b43;
 
-  --chart-1: #79cdc5;
-  --chart-2: #a8e1da;
-  --chart-3: #d9b66a;
-  --chart-4: #92aeb3;
-  --chart-grid: #1a3b43;
-  --chart-axis: #a4bcbc;
-  --chart-empty: #22434b;
+  --chart-1: #6dbf9c;
+  --chart-2: #b6df74;
+  --chart-3: #d9b56d;
+  --chart-4: #8fa89c;
+  --chart-grid: #20342c;
+  --chart-axis: #9cb4a8;
+  --chart-empty: #263c34;
+
+  /* Attendance ring and legend tones (the dashboard's four attendance groups). */
+  --attendance-working: #b6df74;
+  --attendance-finished: #eadfca;
+  --attendance-leave: #d9b56d;
+  --attendance-absent: #8fa89c;
+  --attendance-empty: #9bb8aa;
 
   --page-glow: none;
-  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 22px 46px -30px rgb(0 0 0 / 0.78);
-  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 30px 60px -18px rgb(0 0 0 / 0.72);
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 20px 42px -30px rgb(0 0 0 / 0.7);
+  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 60px -16px rgb(0 0 0 / 0.7);
 }
 
 /* Quiet skeleton sweep. */

@@ -7,7 +7,7 @@ export function SegmentedTabs({ options, value, onChange, label, size = 'default
     <div
       role="group"
       aria-label={label}
-      className={cn('inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-muted/70 p-1 shadow-[inset_0_1px_2px_rgb(5_5_5/0.05)] dark:bg-muted/60 dark:shadow-[inset_0_1px_2px_rgb(7_38_42/0.05)]', className)}
+      className={cn('inline-flex max-w-full flex-wrap gap-1 rounded-xl border border-border/70 bg-muted/70 p-1 shadow-[inset_0_1px_2px_rgb(5_5_5/0.05)] dark:bg-muted/60 dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.2)]', className)}
     >
       {options.map((option) => {
         const isActive = option.value === value

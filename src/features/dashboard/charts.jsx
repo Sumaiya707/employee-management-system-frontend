@@ -113,7 +113,7 @@ export function TodayRing({ parts, centerValue, centerLabel, size = 148 }) {
   let shownParts = parts.filter((part) => part.value > 0)
   // Nothing to show yet: one grey ring.
   if (shownParts.length === 0) {
-    shownParts = [{ label: 'None', value: 1, fill: 'var(--muted)' }]
+    shownParts = [{ label: 'None', value: 1, fill: 'var(--attendance-empty)' }]
   }
 
   return (
@@ -138,8 +138,8 @@ export function TodayRing({ parts, centerValue, centerLabel, size = 148 }) {
         </Pie>
       </PieChart>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-semibold tracking-tight text-[#F4F4F1] tabular-nums dark:text-foreground">{centerValue}</span>
-        <span className="mt-0.5 text-xs text-[#F4F4F1]/75 dark:text-muted-foreground">{centerLabel}</span>
+        <span className="text-3xl font-semibold tracking-tight text-[#F4F4F1] tabular-nums dark:text-[#f4f1e8]">{centerValue}</span>
+        <span className="mt-0.5 text-xs text-[#F4F4F1]/75 dark:text-[#a9c0b4]">{centerLabel}</span>
       </div>
     </div>
   )

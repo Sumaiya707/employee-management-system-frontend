@@ -150,14 +150,7 @@ export function EmployeeKpiRow({ data }) {
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
       <KpiCard title="Today" value={todayValue} hint={todayHint} icon={Clock3Icon} surface={todayTone} />
       <KpiCard title="This month" value={monthValue} hint={monthHint} icon={CalendarCheckIcon} surface="sage" />
-      <KpiCard
-        title="Pending leave"
-        value={leaveValue}
-        hint={leaveHint}
-        icon={CalendarDaysIcon}
-        surface="amber"
-        warningIcon
-      />
+      <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} surface="amber" />
       <KpiCard title="Open tasks" value={taskValue} hint={taskHint} icon={ListTodoIcon} surface={hasOverdueTasks ? 'earth' : 'stone'} />
     </div>
   )

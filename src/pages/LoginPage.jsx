@@ -77,16 +77,15 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-svh bg-card lg:grid-cols-2">
       {/* Left: workplace photograph with the brand, vertically centred. */}
-      <section className="relative hidden overflow-hidden bg-[#050505] lg:block dark:bg-[#1c2326]" aria-label={BRAND.name}>
+      <section className="relative hidden overflow-hidden bg-[#050505] lg:block dark:bg-[#0b1713]" aria-label={BRAND.name}>
         <img src={workplaceImage} alt="" className="absolute inset-0 size-full object-cover object-[center_45%]" />
-        <div aria-hidden="true" className="absolute inset-0 bg-[#050505]/60 dark:bg-[#141a1c]/55" />
-        <div aria-hidden="true" className="absolute inset-0 hidden bg-gradient-to-r from-[#141a1c]/40 to-transparent dark:block" />
+        <div aria-hidden="true" className="absolute inset-0 bg-[#050505]/60 dark:bg-[#07120f]/60" />
         <div className="relative flex h-full items-center justify-center px-12 xl:px-20">
           <div className="w-full max-w-md">
             <BrandMark inverted showDescription />
-            <h1 className="mt-10 text-[32px] leading-[1.15] font-semibold tracking-tight text-balance text-[#F4F4F1] xl:text-[36px] dark:text-white">{BRAND.loginHeadline}</h1>
-            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[#F4F4F1]/80 dark:text-white/80">{BRAND.loginText}</p>
-            <div className="mt-10 h-px w-16 bg-[#F4F4F1]/40 dark:bg-white/40" aria-hidden="true" />
+            <h1 className="mt-10 text-[32px] leading-[1.15] font-semibold tracking-tight text-balance text-[#F4F4F1] xl:text-[36px] dark:text-[#f4f1e8]">{BRAND.loginHeadline}</h1>
+            <p className="mt-4 max-w-sm text-[15px] leading-relaxed text-[#F4F4F1]/80 dark:text-[#f4f1e8]/80">{BRAND.loginText}</p>
+            <div className="mt-10 h-px w-16 bg-[#F4F4F1]/40 dark:bg-[#f4f1e8]/40" aria-hidden="true" />
           </div>
         </div>
       </section>

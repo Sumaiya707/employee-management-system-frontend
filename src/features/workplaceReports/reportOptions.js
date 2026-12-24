@@ -90,14 +90,14 @@ export function submittedText(report) {
 // badge = the badge colours; dot = a small solid marker of the same colour.
 export const STATUS_STYLES = {
   new: { badge: 'bg-info-soft text-info', dot: 'bg-info' },
-  under_review: { badge: 'bg-highlight-soft text-highlight-foreground dark:bg-violet-400/15 dark:text-violet-300', dot: 'bg-highlight dark:bg-violet-400' },
+  under_review: { badge: 'bg-highlight-soft text-highlight-foreground', dot: 'bg-highlight' },
   resolved: { badge: 'bg-success-soft text-success', dot: 'bg-success' },
 }
 
 export const PRIORITY_STYLES = {
   urgent: { badge: 'bg-danger-soft text-danger', dot: 'bg-danger' },
-  high: { badge: 'bg-warning-soft text-warning dark:bg-orange-400/15 dark:text-orange-300', dot: 'bg-chart-3 dark:bg-orange-400' },
-  medium: { badge: 'bg-info-soft text-info dark:bg-yellow-300/15 dark:text-yellow-200', dot: 'bg-info dark:bg-yellow-300' },
+  high: { badge: 'bg-warning-soft text-warning', dot: 'bg-chart-3' },
+  medium: { badge: 'bg-info-soft text-info', dot: 'bg-info' },
 }
 
 // Show status with its relative time

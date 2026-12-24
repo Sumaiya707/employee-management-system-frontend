@@ -91,10 +91,10 @@ export function OrganisationKpiRow({ data }) {
 
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-      <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} surface="amber" warningIcon />
+      <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} surface="amber" />
       <KpiCard title="Clocked in today" value={todayValue} hint={todayHint} icon={Clock3Icon} surface="sage" />
       <KpiCard title="Current employees" value={employeesValue} hint={employeesHint} icon={UsersIcon} surface="glacier" />
-      <KpiCard title="Needs attention" value={attentionValue} hint={attentionHint} icon={SparklesIcon} surface="signal" warningIcon />
+      <KpiCard title="Needs attention" value={attentionValue} hint={attentionHint} icon={SparklesIcon} surface="signal" />
     </div>
   )
 }
@@ -149,7 +149,7 @@ export function TeamKpiRow({ data }) {
       <KpiCard title="My team" value={teamValue} hint={teamHint} icon={UsersIcon} surface="glacier" />
       <KpiCard title="Clocked in today" value={clockedValue} hint={clockedHint} icon={Clock3Icon} surface="sage" />
       <KpiCard title="On leave today" value={onLeaveValue} hint={onLeaveHint} icon={CalendarDaysIcon} surface="stone" />
-      <KpiCard title="Pending leave" value={pendingValue} hint={pendingHint} icon={CalendarCheckIcon} surface="amber" warningIcon />
+      <KpiCard title="Pending leave" value={pendingValue} hint={pendingHint} icon={CalendarCheckIcon} surface="amber" />
     </div>
   )
 }

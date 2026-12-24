@@ -10,7 +10,7 @@ export function BrandMark({ className, inverted = false, showDescription = false
         className={cn(
           'relative flex size-8.5 items-center justify-center rounded-[10px] font-display text-[16px] font-bold shadow-[0_1px_2px_rgb(4_25_28/0.18),inset_0_1px_0_rgb(255_255_255/0.14)]',
           inverted
-            ? 'bg-[var(--brand-inverted-bg)] text-[var(--brand-inverted-fg)] dark:bg-[#f5eddc] dark:text-[#0a3f43]'
+            ? 'bg-[var(--brand-inverted-bg)] text-[var(--brand-inverted-fg)]'
             : 'bg-primary text-primary-foreground',
         )}
       >
