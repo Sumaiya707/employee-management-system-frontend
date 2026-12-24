@@ -38,7 +38,7 @@ export function TaskStorageUsage() {
         {fileSizeText(data.usedBytes)} of {fileSizeText(data.quotaBytes)}
       </span>
       <span className="h-1 w-10 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Task file storage used" aria-valuenow={Math.round(data.percent)} aria-valuemin={0} aria-valuemax={100}>
-        <span className={cn('block h-full rounded-full', data.isWarning ? 'bg-warning' : 'bg-accent')} style={{ width: Math.min(100, data.percent) + '%' }} />
+        <span className={cn('block h-full rounded-full', data.isWarning ? 'bg-chart-3 dark:bg-warning' : 'bg-accent')} style={{ width: Math.min(100, data.percent) + '%' }} />
       </span>
     </span>
   )

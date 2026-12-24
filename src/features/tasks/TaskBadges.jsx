@@ -69,7 +69,7 @@ export function StageMeter({ task, bold = false }) {
   if (task.status === 'completed') {
     color = 'bg-success'
   } else if (task.status === 'in_review') {
-    color = 'bg-warning'
+    color = 'bg-chart-3 dark:bg-warning'
   }
   const label = TASK_STATUS_LABELS[task.status] || task.status
   return (

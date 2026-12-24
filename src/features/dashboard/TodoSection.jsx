@@ -39,16 +39,16 @@ function TodoRow({ to, title, text, badge }) {
 // verified-surface styles.
 const TILE_TONES = {
   attention: {
-    card: 'border-[#a3d823] bg-[#c2ff36] hover:bg-[#b5ef27] dark:border-accent/25 dark:bg-accent-soft dark:hover:bg-accent-soft/75',
-    value: 'text-[#050606] dark:text-foreground',
-    label: 'text-[#050606] dark:text-foreground',
-    hint: 'text-[#050606]/75 dark:text-muted-foreground',
+    card: 'border-[#A3D823] bg-[#C2FF3D] hover:bg-[#B4F023] dark:border-accent/25 dark:bg-accent-soft dark:hover:bg-accent-soft/75',
+    value: 'text-[#050505] dark:text-foreground',
+    label: 'text-[#050505] dark:text-foreground',
+    hint: 'text-[#050505]/75 dark:text-muted-foreground',
   },
   glacier: {
-    card: 'border-[#050606] bg-[#050606] hover:bg-[#111413] dark:border-verified-border dark:bg-verified-surface dark:hover:bg-verified-surface/75',
-    value: 'text-[#c2ff36] dark:text-foreground',
-    label: 'text-[#f4f4f1] dark:text-foreground',
-    hint: 'text-[#f4f4f1]/75 dark:text-muted-foreground',
+    card: 'border-[#050505] bg-[#050505] hover:bg-[#111413] dark:border-verified-border dark:bg-verified-surface dark:hover:bg-verified-surface/75',
+    value: 'text-[#C2FF3D] dark:text-foreground',
+    label: 'text-[#F4F4F1] dark:text-foreground',
+    hint: 'text-[#F4F4F1]/75 dark:text-muted-foreground',
   },
 }
 

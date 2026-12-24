@@ -85,19 +85,19 @@ export function submittedText(report) {
 }
 
 // Colours used for status and priority on every report page, in both themes.
-//   New: blue · Under Review: violet · Resolved: green
-//   Urgent: red · High: orange · Medium: yellow
+//   New: neutral · Under Review: warm gold · Resolved: forest green
+//   Urgent: oxblood · High: warm gold · Medium: neutral
 // badge = the badge colours; dot = a small solid marker of the same colour.
 export const STATUS_STYLES = {
   new: { badge: 'bg-info-soft text-info', dot: 'bg-info' },
-  under_review: { badge: 'bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300', dot: 'bg-violet-600 dark:bg-violet-400' },
+  under_review: { badge: 'bg-highlight-soft text-highlight-foreground dark:bg-violet-400/15 dark:text-violet-300', dot: 'bg-highlight dark:bg-violet-400' },
   resolved: { badge: 'bg-success-soft text-success', dot: 'bg-success' },
 }
 
 export const PRIORITY_STYLES = {
   urgent: { badge: 'bg-danger-soft text-danger', dot: 'bg-danger' },
-  high: { badge: 'bg-orange-100 text-orange-800 dark:bg-orange-400/15 dark:text-orange-300', dot: 'bg-orange-500 dark:bg-orange-400' },
-  medium: { badge: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-300/15 dark:text-yellow-200', dot: 'bg-yellow-500 dark:bg-yellow-300' },
+  high: { badge: 'bg-warning-soft text-warning dark:bg-orange-400/15 dark:text-orange-300', dot: 'bg-chart-3 dark:bg-orange-400' },
+  medium: { badge: 'bg-info-soft text-info dark:bg-yellow-300/15 dark:text-yellow-200', dot: 'bg-info dark:bg-yellow-300' },
 }
 
 // Show status with its relative time

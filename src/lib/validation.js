@@ -46,7 +46,7 @@ export const optionalPhone = z.string().trim().max(30, 'Phone must be at most 30
 export const addressField = z.string().trim().max(300, 'Address must be at most 300 characters')
 
 export const emergencyContactField = z.object({
-  name: z.string().trim().max(100, 'Name must be at most 100 characters'),
+  name: z.string().trim().max(100, 'Name must be at most 100 characters'), 
   phone: optionalPhone,
   relationship: z.string().trim().max(50, 'Relationship must be at most 50 characters'),
 })

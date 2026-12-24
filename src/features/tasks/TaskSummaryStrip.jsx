@@ -25,8 +25,8 @@ const TONES = {
 function buildSegments(summary, isMine) {
   return [
     { key: 'completed', label: 'Completed', value: summary.completed, color: 'bg-success' },
-    { key: 'in_review', label: isMine ? 'In review' : 'To review', value: summary.in_review, color: 'bg-warning' },
-    { key: 'ongoing', label: 'Ongoing', value: summary.ongoing, color: 'bg-accent' },
+    { key: 'in_review', label: isMine ? 'In review' : 'To review', value: summary.in_review, color: 'bg-chart-3 dark:bg-warning' },
+    { key: 'ongoing', label: 'Ongoing', value: summary.ongoing, color: 'bg-chart-2 dark:bg-accent' },
     { key: 'pending', label: 'Pending', value: summary.pending, color: 'bg-accent/45' },
     { key: 'assigned', label: 'Assigned', value: summary.assigned, color: 'bg-muted-foreground/40' },
   ]

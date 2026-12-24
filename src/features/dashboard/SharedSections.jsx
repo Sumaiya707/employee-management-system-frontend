@@ -41,10 +41,10 @@ export function TodayAtAGlance({ data }) {
   }
 
   const parts = [
-    { label: 'Still working', hint: 'Not clocked out yet', value: today.stillWorking, fill: '#c2ff36', dot: 'bg-[#c2ff36]' },
-    { label: 'Finished', hint: 'Clocked in and out', value: today.finished, fill: '#f4f4f1', dot: 'bg-[#f4f4f1]' },
-    { label: 'On leave', hint: 'Approved leave, no clock-in', value: today.onLeave, fill: '#e8c46a', dot: 'bg-[#e8c46a]' },
-    { label: 'Not clocked in yet', hint: 'Expected to work today', value: today.notClockedInYet, fill: '#a5a8ae', dot: 'bg-[#a5a8ae]' },
+    { label: 'Still working', hint: 'Not clocked out yet', value: today.stillWorking, fill: '#C2FF3D', dot: 'bg-[#C2FF3D]' },
+    { label: 'Finished', hint: 'Clocked in and out', value: today.finished, fill: '#F4F4F1', dot: 'bg-[#F4F4F1]' },
+    { label: 'On leave', hint: 'Approved leave, no clock-in', value: today.onLeave, fill: '#E8C46A', dot: 'bg-[#E8C46A]' },
+    { label: 'Not clocked in yet', hint: 'Expected to work today', value: today.notClockedInYet, fill: '#8B8B92', dot: 'bg-[#8B8B92]' },
   ]
 
   // isHoliday = today is a holiday for EVERYONE.
@@ -78,17 +78,17 @@ export function TodayAtAGlance({ data }) {
         {/* Container query: the ring sits above the numbers when the card is narrow
             (side column / phone) and beside them when it is wide. */}
         <div className="@container flex flex-1 flex-col">
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-lg bg-[#004b3b] p-4 ring-1 ring-[#003a2d] ring-inset @2xl:flex-row @2xl:gap-6 @2xl:p-5 dark:bg-accent-soft/50 dark:ring-0">
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-lg bg-[#004D3D] p-4 ring-1 ring-[#003B2F] ring-inset @2xl:flex-row @2xl:gap-6 @2xl:p-5 dark:bg-accent-soft/50 dark:ring-0">
             <TodayRing parts={parts} centerValue={today.clockedIn} centerLabel="clocked in" />
             <dl className="grid w-full flex-1 grid-cols-2 gap-x-5 gap-y-4">
               {parts.map((part) => (
                 <div key={part.label} className="min-w-0">
-                  <dt className="flex items-center gap-2 text-small text-[#f4f4f1]/80 dark:text-muted-foreground">
+                  <dt className="flex items-center gap-2 text-small text-[#F4F4F1]/80 dark:text-muted-foreground">
                     <span className={part.dot + ' size-2.5 shrink-0 rounded-sm'} aria-hidden="true" />
                     {part.label}
                   </dt>
-                  <dd className="mt-0.5 text-xl font-semibold text-[#f4f4f1] tabular-nums dark:text-foreground">{part.value}</dd>
-                  <dd className="text-xs text-[#f4f4f1]/75 dark:text-muted-foreground">{part.hint}</dd>
+                  <dd className="mt-0.5 text-xl font-semibold text-[#F4F4F1] tabular-nums dark:text-foreground">{part.value}</dd>
+                  <dd className="text-xs text-[#F4F4F1]/75 dark:text-muted-foreground">{part.hint}</dd>
                 </div>
               ))}
             </dl>
@@ -106,8 +106,8 @@ export function TodayAtAGlance({ data }) {
 
 // The icon chips in "This month" (dashboard palette, light and dark mode).
 const ICON_TONES = {
-  petrol: 'bg-[#050606] text-[#c2ff36] ring-1 ring-[#050606] ring-inset dark:bg-accent-soft dark:text-accent-soft-foreground dark:ring-0',
-  green: 'bg-[#004b3b] text-[#f4f4f1] ring-1 ring-[#003a2d] ring-inset dark:bg-success-soft dark:text-success dark:ring-0',
+  petrol: 'bg-[#050505] text-[#C2FF3D] ring-1 ring-[#050505] ring-inset dark:bg-accent-soft dark:text-accent-soft-foreground dark:ring-0',
+  green: 'bg-[#004D3D] text-[#F4F4F1] ring-1 ring-[#003B2F] ring-inset dark:bg-success-soft dark:text-success dark:ring-0',
 }
 
 // One figure in "This month": an icon, a label with a hint, and the number.

@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/Section'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
-export { SectionCard }
+export { SectionCard } 
 
 // The section that needs the user most (for example "Waiting for your decision").
 // Laid out like SectionCard, but in antique gold with a district-black edge,
@@ -20,18 +20,18 @@ export { SectionCard }
 // Same props as SectionCard: title, description, count, action, children.
 export function FocusCard({ title, description, count, action, children }) {
   return (
-    <Card className="relative flex min-w-0 flex-col overflow-hidden border-[#c9a13d] bg-[#e8c46a] dark:border-warning/25 dark:bg-warning-soft/40">
-      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#050606] dark:bg-warning/70" />
+    <Card className="relative flex min-w-0 flex-col overflow-hidden border-[#C9A13D] bg-[#E8C46A] dark:border-warning/25 dark:bg-warning-soft/40">
+      <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-[#050505] dark:bg-warning/70" />
       <CardHeader>
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <CardTitle>{title}</CardTitle>
             {/* How many things wait, shown only when above 0. */}
             {count ? (
-              <span className="rounded-full bg-[#050606] px-2 py-0.5 text-xs font-semibold text-[#c2ff36] tabular-nums dark:bg-warning/15 dark:text-warning">{count}</span>
+              <span className="rounded-full bg-[#050505] px-2 py-0.5 text-xs font-semibold text-[#C2FF3D] tabular-nums dark:bg-warning/15 dark:text-warning">{count}</span>
             ) : null}
           </div>
-          {description ? <p className="mt-1 text-small text-[#050606]/75 dark:text-muted-foreground">{description}</p> : null}
+          {description ? <p className="mt-1 text-small text-[#050505]/75 dark:text-muted-foreground">{description}</p> : null}
         </div>
         {action ? <div className="ml-auto">{action}</div> : null}
       </CardHeader>

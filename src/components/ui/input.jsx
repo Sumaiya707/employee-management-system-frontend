@@ -1,9 +1,9 @@
 import { cn } from '@/lib/utils'
 
-// Fields sit slightly inset into warm paper cards, with a clear edge and a
-// restrained glacier focus ring. Contrast remains strong in both themes.
+// Fields sit cleanly on white cards, with a clear neutral edge and a deep
+// forest-green focus ring. Contrast remains strong in both themes.
 const fieldClasses =
-  'w-full min-w-0 rounded-lg border border-input/85 bg-card px-3 text-sm text-foreground shadow-[inset_0_1px_2px_rgb(8_44_48/0.04)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-muted-foreground/85 hover:border-accent/55 focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-ring/20 dark:bg-background/70 dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.18)] disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/20'
+  'w-full min-w-0 rounded-lg border border-input/85 bg-card px-3 text-sm text-foreground shadow-[inset_0_1px_2px_rgb(5_5_5/0.04)] outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-muted-foreground/85 hover:border-accent/55 focus-visible:border-accent focus-visible:ring-[3px] focus-visible:ring-ring/20 dark:bg-background/70 dark:shadow-[inset_0_1px_2px_rgb(0_0_0/0.18)] disabled:cursor-not-allowed disabled:opacity-60 aria-invalid:border-danger aria-invalid:focus-visible:ring-danger/20'
 
 export function Input({ className, type = 'text', ...props }) {
   return <input data-slot="input" type={type} className={cn(fieldClasses, 'h-9 py-1', className)} {...props} />

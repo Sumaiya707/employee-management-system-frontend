@@ -43,7 +43,7 @@ function caseHint(item) {
 
 const SEVERITY_DOT = {
   attention: 'bg-danger',
-  review: 'bg-warning',
+  review: 'bg-chart-3 dark:bg-warning',
   info: 'bg-muted-foreground/60',
 }
 

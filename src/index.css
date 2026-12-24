@@ -4,93 +4,68 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * PeopleDesk Visual Identity — Phase 0
+ * PeopleDesk Visual Identity — Enterprise light theme
  *
- * Brand direction: deep teal and midnight navy structure, glacier and muted
- * blue support, warm cream and stone surfaces, with restrained amber/lemon
- * highlights. No pink, rose, coral or purple accents.
+ * Approved palette: Signal Lime #C2FF3D, District Black #050505,
+ * Deep Forest Green #004D3D, Clean White #F4F4F1, Warm Gold #E8C46A and
+ * Neutral Grey #8B8B92.
  *
- * Six-step brand scales (dark → light): every semantic token below is drawn
- * from these so borders, surfaces, iconography and primary actions stay in
- * one coherent family.
- *
- * Deep Teal:   950 #05292d → 800 #0a4144 → 600 #126063 → 400 #3c9697 → 200 #a9d9d5 → 50 #eef8f6
- * Midnight:    950 #061822 → 800 #0b2635 → 600 #153e52 → 400 #486c80 → 200 #b5cbd5 → 50 #f0f5f7
- * Glacier:     900 #123a47 → 700 #286276 → 500 #5b9eb0 → 300 #9bcbd6 → 100 #dcecf0 → 50 #f1f8fa
- * Muted Blue:  900 #263b4b → 700 #3f5c70 → 500 #6f8fa4 → 300 #a9c0cf → 100 #e4edf2 → 50 #f4f8fa
+ * Clean white and light-neutral surfaces carry everyday workflows. Deep forest
+ * green, district black, signal lime and warm gold are used deliberately for
+ * primary actions, key surfaces, highlights and statuses. Dark mode keeps its
+ * own palette (see .dark below), and the sidebar keeps its original colours.
  */
 :root {
   color-scheme: light;
 
-  /* Six-step brand scales */
-  --teal-950: #05292d;
-  --teal-800: #0a4144;
-  --teal-600: #126063;
-  --teal-400: #3c9697;
-  --teal-200: #a9d9d5;
-  --teal-50: #eef8f6;
+  /* Approved brand palette (exact values) */
+  --brand-lime: #C2FF3D;
+  --brand-black: #050505;
+  --brand-forest: #004D3D;
+  --brand-white: #F4F4F1;
+  --brand-gold: #E8C46A;
+  --brand-grey: #8B8B92;
 
-  --navy-950: #061822;
-  --navy-800: #0b2635;
-  --navy-600: #153e52;
-  --navy-400: #486c80;
-  --navy-200: #b5cbd5;
-  --navy-50: #f0f5f7;
+  /* Clean white light theme */
+  --background: #F4F4F1;
+  --foreground: #050505;
+  --body: #1F2422;
+  --card: #FFFFFF;
+  --card-foreground: #050505;
+  --popover: #FFFFFF;
+  --popover-foreground: #050505;
+  --muted: #EAEBE6;
+  --muted-foreground: #55585D;
+  --border: #D2D3CD;
+  --input: #8B8B92;
 
-  --glacier-900: #123a47;
-  --glacier-700: #286276;
-  --glacier-500: #5b9eb0;
-  --glacier-300: #9bcbd6;
-  --glacier-100: #dcecf0;
-  --glacier-50: #f1f8fa;
+  --primary: #004D3D;
+  --primary-hover: #003B2F;
+  --primary-foreground: #F4F4F1;
+  --secondary: #E8ECE9;
+  --secondary-foreground: #050505;
+  --accent: #004D3D;
+  --accent-hover: #003A2E;
+  --accent-foreground: #F4F4F1;
+  --accent-soft: #DCEFE8;
+  --accent-soft-foreground: #004D3D;
+  --ring: #004D3D;
 
-  --muted-blue-900: #263b4b;
-  --muted-blue-700: #3f5c70;
-  --muted-blue-500: #6f8fa4;
-  --muted-blue-300: #a9c0cf;
-  --muted-blue-100: #e4edf2;
-  --muted-blue-50: #f4f8fa;
+  --highlight: #E8C46A;
+  --highlight-soft: #E8C46A;
+  --highlight-foreground: #050505;
 
-  /* Warm stone light theme */
-  --background: #efe7d9;
-  --foreground: #10282e;
-  --body: #2d4144;
-  --card: #fbf7ee;
-  --card-foreground: #10282e;
-  --popover: #fffaf1;
-  --popover-foreground: #10282e;
-  --muted: #e7dfd0;
-  --muted-foreground: #596a69;
-  --border: #d7ccba;
-  --input: #84918b;
+  --success: #004D3D;
+  --success-soft: #DCEFE8;
+  --warning: #4B3600;
+  --warning-soft: #E8C46A;
+  --danger: #8A2A1F;
+  --danger-soft: #F3DBD5;
+  --info: #333A3F;
+  --info-soft: #E6E7E2;
+  --info-border: #C6C8C2;
 
-  --primary: #0b4a4d;
-  --primary-hover: #08383b;
-  --primary-foreground: #fbf7ee;
-  --secondary: #e1e8e5;
-  --secondary-foreground: #17343b;
-  --accent: #176b6d;
-  --accent-hover: #0f5558;
-  --accent-foreground: #fbf7ee;
-  --accent-soft: #d8ebe8;
-  --accent-soft-foreground: #0b3f42;
-  --ring: #2f8585;
-
-  --highlight: #d2a84d;
-  --highlight-soft: #f4e7c4;
-  --highlight-foreground: #59400c;
-
-  --success: #246a51;
-  --success-soft: #e0efe5;
-  --warning: #7b5111;
-  --warning-soft: #f6e8cb;
-  --danger: #9b3e33;
-  --danger-soft: #f6e3df;
-  --info: #2f5f7c;
-  --info-soft: #e4eef3;
-  --info-border: #bfd3de;
-
-  /* Deep teal-navy navigation with warm cream text and amber markers */
+  /* Deep teal navigation: its colours are intentionally unchanged. */
   --sidebar: #072b33;
   --sidebar-foreground: #f8f3e7;
   --sidebar-muted: #a9c3c3;
@@ -98,33 +73,36 @@
   --sidebar-active: rgb(95 180 176 / 0.2);
   --sidebar-active-foreground: #fffaf0;
   --sidebar-border: rgb(255 255 255 / 0.11);
-  --panel: #e8e0d2;
+  --panel: #EAEBE6;
   --nav-selected: #d8ebe8;
   --nav-selected-foreground: #0b3f42;
   --nav-marker: #d7ae56;
 
-  /* AI sources stay visually distinct: cool glacier vs warm amber. */
-  --verified-surface: #e8f2f1;
-  --verified-border: #b5d7d4;
-  --verified-foreground: #155a5c;
-  --ai-surface: #fbf2de;
-  --ai-border: #e6c98d;
-  --ai-foreground: #6b4a0f;
+  /* Inverted brand mark on dark surfaces (the sidebar overrides these). */
+  --brand-inverted-bg: #F4F4F1;
+  --brand-inverted-fg: #004D3D;
 
-  /* Charts use only the core brand family and restrained amber. */
-  --chart-1: #145f62;
-  --chart-2: #3f8f99;
-  --chart-3: #b48732;
-  --chart-4: #58748a;
-  --chart-grid: #e0d7c8;
-  --chart-axis: #596a69;
-  --chart-empty: #d5cab8;
+  /* Verified and AI surfaces use forest green and warm gold tints. */
+  --verified-surface: #E1EFEA;
+  --verified-border: #BCD3CA;
+  --verified-foreground: #004D3D;
+  --ai-surface: #F7EBCB;
+  --ai-border: #D9B85C;
+  --ai-foreground: #4B3600;
 
-  --page-glow:
-    radial-gradient(58rem 34rem at 88% -8%, rgb(210 168 77 / 0.11), transparent 64%),
-    radial-gradient(52rem 32rem at -8% 102%, rgb(35 131 132 / 0.1), transparent 62%);
-  --shadow-card: 0 1px 2px rgb(11 46 50 / 0.05), 0 18px 40px -32px rgb(11 46 50 / 0.35);
-  --shadow-raised: 0 24px 64px -20px rgb(4 30 34 / 0.45), 0 2px 8px rgb(4 30 34 / 0.08);
+  /* Charts use forest green, signal lime, warm gold and neutral grey. */
+  --chart-1: #004D3D;
+  --chart-2: #C2FF3D;
+  --chart-3: #E8C46A;
+  --chart-4: #8B8B92;
+  --chart-grid: #D7D8D2;
+  --chart-axis: #55585D;
+  --chart-empty: #D8D9D3;
+
+  /* Flat light-mode canvas: no page gradients. */
+  --page-glow: none;
+  --shadow-card: 0 1px 2px rgb(5 5 5 / 0.05), 0 18px 38px -30px rgb(5 5 5 / 0.28);
+  --shadow-raised: 0 24px 60px -22px rgb(5 5 5 / 0.38), 0 2px 8px rgb(5 5 5 / 0.06);
 }
 
 /*
@@ -403,7 +381,7 @@
    cannot build a class from an image address with quotes inside it. */
 @layer components {
   .select-arrow {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23596a69' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355585D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 0.7rem center;
     background-repeat: no-repeat;
     background-size: 16px;
@@ -413,19 +391,44 @@
   }
 }
 
-/* The signed-in shell shares the warm, softly lit page background. */
+/* The signed-in shell fills the page with the flat light canvas (no gradient). */
 .app-shell {
   background-color: var(--background);
   background-image: var(--page-glow);
   background-attachment: fixed;
 }
 
-/* Navigation gets a subtle vertical sheen and a warmer active rail. */
+/* Navigation keeps its original deep teal surface and colours. Its scoped
+ * tokens preserve the exact sidebar appearance, including BrandMark and
+ * UserAvatar, while the rest of the light UI uses the new enterprise palette. */
 .sidebar-surface {
+  --highlight: #d2a84d;
+  --accent: #176b6d;
+  --accent-hover: #0f5558;
+  --accent-soft: #d8ebe8;
+  --accent-soft-foreground: #0b3f42;
+  --nav-selected: #d8ebe8;
+  --nav-selected-foreground: #0b3f42;
+  --nav-marker: #d7ae56;
+  --brand-inverted-bg: #f5eddc;
+  --brand-inverted-fg: #0a3f43;
   background-color: var(--sidebar);
   background-image:
     radial-gradient(18rem 24rem at 0% 0%, rgb(102 193 187 / 0.15), transparent 68%),
     linear-gradient(180deg, rgb(255 255 255 / 0.025), transparent 28%);
+}
+
+.dark .sidebar-surface {
+  --highlight: #e2bd6c;
+  --accent: #85cbc4;
+  --accent-hover: #9edbd5;
+  --accent-soft: #11363b;
+  --accent-soft-foreground: #b9e4de;
+  --nav-selected: #11363b;
+  --nav-selected-foreground: #c7e9e4;
+  --nav-marker: #e2bd6c;
+  --brand-inverted-bg: #f5eddc;
+  --brand-inverted-fg: #0a3f43;
 }
 
 /*
@@ -441,49 +444,49 @@
  * soft glacier/mint text accents and restrained muted amber highlights.
  */
 .dashboard-theme {
-  --background: #f4f4f1;
-  --foreground: #050606;
-  --body: #1f2622;
-  --card: #fdfdfb;
-  --card-foreground: #050606;
-  --popover: #ffffff;
-  --popover-foreground: #050606;
-  --muted: #eaeae5;
-  --muted-foreground: #565a5f;
-  --border: #cfd0ca;
-  --input: #898b92;
+  --background: #F4F4F1;
+  --foreground: #050505;
+  --body: #1F2422;
+  --card: #FFFFFF;
+  --card-foreground: #050505;
+  --popover: #FFFFFF;
+  --popover-foreground: #050505;
+  --muted: #EAEBE6;
+  --muted-foreground: #55585D;
+  --border: #D2D3CD;
+  --input: #8B8B92;
 
-  --primary: #004b3b;
-  --primary-hover: #003a2d;
-  --primary-foreground: #f4f4f1;
-  --secondary: #eaeae5;
-  --secondary-foreground: #050606;
-  --accent: #004b3b;
-  --accent-hover: #003a2d;
-  --accent-foreground: #f4f4f1;
-  --accent-soft: #ddece6;
-  --accent-soft-foreground: #004b3b;
-  --ring: #004b3b;
+  --primary: #004D3D;
+  --primary-hover: #003B2F;
+  --primary-foreground: #F4F4F1;
+  --secondary: #E8ECE9;
+  --secondary-foreground: #050505;
+  --accent: #004D3D;
+  --accent-hover: #003A2E;
+  --accent-foreground: #F4F4F1;
+  --accent-soft: #DCEFE8;
+  --accent-soft-foreground: #004D3D;
+  --ring: #004D3D;
 
-  --highlight: #a17a1f;
-  --highlight-soft: #e8c46a;
-  --highlight-foreground: #050606;
+  --highlight: #E8C46A;
+  --highlight-soft: #E8C46A;
+  --highlight-foreground: #050505;
 
-  --info: #2f4f47;
-  --info-soft: #dfe8e4;
-  --info-border: #bccbc4;
+  --info: #333A3F;
+  --info-soft: #E6E7E2;
+  --info-border: #C6C8C2;
 
-  --chart-1: #004b3b;
-  --chart-2: #c2ff36;
-  --chart-3: #e8c46a;
-  --chart-4: #898b92;
-  --chart-grid: #d9dad4;
-  --chart-axis: #565a5f;
-  --chart-empty: #d8d9d3;
+  --chart-1: #004D3D;
+  --chart-2: #C2FF3D;
+  --chart-3: #E8C46A;
+  --chart-4: #8B8B92;
+  --chart-grid: #D7D8D2;
+  --chart-axis: #55585D;
+  --chart-empty: #D8D9D3;
 
   --page-glow: none;
-  --shadow-card: 0 1px 2px rgb(5 6 6 / 0.05), 0 18px 38px -30px rgb(5 6 6 / 0.3);
-  --shadow-raised: 0 24px 60px -22px rgb(5 6 6 / 0.35), 0 2px 8px rgb(5 6 6 / 0.06);
+  --shadow-card: 0 1px 2px rgb(5 5 5 / 0.05), 0 18px 38px -28px rgb(5 5 5 / 0.3);
+  --shadow-raised: 0 24px 60px -22px rgb(5 5 5 / 0.38), 0 2px 8px rgb(5 5 5 / 0.06);
 
   color: var(--body);
   background-color: var(--background);
@@ -492,19 +495,19 @@
 
 /* Light-mode-only semantic tints for the dashboard. Dark mode keeps its own values. */
 :root:not(.dark) .dashboard-theme {
-  --success: #004b3b;
-  --success-soft: #ddece6;
-  --warning: #5b4100;
-  --warning-soft: #e8c46a;
-  --danger: #8a2a1f;
-  --danger-soft: #f3dbd5;
+  --success: #004D3D;
+  --success-soft: #DCEFE8;
+  --warning: #4B3600;
+  --warning-soft: #E8C46A;
+  --danger: #8A2A1F;
+  --danger-soft: #F3DBD5;
 
-  --verified-surface: #dfeae5;
-  --verified-border: #b9cdc4;
-  --verified-foreground: #004b3b;
-  --ai-surface: #f7e7b9;
-  --ai-border: #e0c277;
-  --ai-foreground: #4b3600;
+  --verified-surface: #E1EFEA;
+  --verified-border: #BCD3CA;
+  --verified-foreground: #004D3D;
+  --ai-surface: #F7EBCB;
+  --ai-border: #D9B85C;
+  --ai-foreground: #4B3600;
 }
 
 .dark .dashboard-theme {

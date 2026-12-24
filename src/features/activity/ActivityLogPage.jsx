@@ -125,20 +125,20 @@ function groupByDay(logs) {
 // The icon and its circle colour on the timeline, one per module, so each module
 // is told apart at a glance. (Class names written out in full so Tailwind finds them.)
 const MODULE_STYLES = {
-  announcements: { icon: Megaphone, color: 'bg-orange-500 dark:bg-orange-600' },
-  attendance: { icon: Clock, color: 'bg-sky-600 dark:bg-sky-500' },
-  auth: { icon: KeyRound, color: 'bg-blue-600 dark:bg-blue-500' },
-  departments: { icon: Building2, color: 'bg-slate-600 dark:bg-slate-500' },
-  designations: { icon: Briefcase, color: 'bg-stone-600 dark:bg-stone-500' },
-  employees: { icon: Users, color: 'bg-teal-600 dark:bg-teal-500' },
-  events: { icon: CalendarDays, color: 'bg-pink-600 dark:bg-pink-500' },
-  leave: { icon: CalendarOff, color: 'bg-amber-600 dark:bg-amber-500' },
-  profile: { icon: UserRound, color: 'bg-cyan-700 dark:bg-cyan-600' },
-  reports: { icon: FileText, color: 'bg-lime-700 dark:bg-lime-600' },
-  roles: { icon: ShieldCheck, color: 'bg-violet-600 dark:bg-violet-500' },
-  tasks: { icon: ListChecks, color: 'bg-emerald-600 dark:bg-emerald-500' },
-  shifts: { icon: CalendarClock, color: 'bg-indigo-600 dark:bg-indigo-500' },
-  users: { icon: UserCog, color: 'bg-fuchsia-600 dark:bg-fuchsia-500' },
+  announcements: { icon: Megaphone, color: 'bg-[#004D3D] dark:bg-orange-600' },
+  attendance: { icon: Clock, color: 'bg-[#050505] dark:bg-sky-500' },
+  auth: { icon: KeyRound, color: 'bg-[#333A3F] dark:bg-blue-500' },
+  departments: { icon: Building2, color: 'bg-[#55585D] dark:bg-slate-500' },
+  designations: { icon: Briefcase, color: 'bg-[#6B5418] dark:bg-stone-500' },
+  employees: { icon: Users, color: 'bg-[#004D3D] dark:bg-teal-500' },
+  events: { icon: CalendarDays, color: 'bg-[#050505] dark:bg-pink-500' },
+  leave: { icon: CalendarOff, color: 'bg-[#6B5418] dark:bg-amber-500' },
+  profile: { icon: UserRound, color: 'bg-[#333A3F] dark:bg-cyan-600' },
+  reports: { icon: FileText, color: 'bg-[#004D3D] dark:bg-lime-600' },
+  roles: { icon: ShieldCheck, color: 'bg-[#050505] dark:bg-violet-500' },
+  tasks: { icon: ListChecks, color: 'bg-[#55585D] dark:bg-emerald-500' },
+  shifts: { icon: CalendarClock, color: 'bg-[#333A3F] dark:bg-indigo-500' },
+  users: { icon: UserCog, color: 'bg-[#004D3D] dark:bg-fuchsia-500' },
 }
 const DEFAULT_MODULE_STYLE = { icon: Activity, color: 'bg-primary' }
 

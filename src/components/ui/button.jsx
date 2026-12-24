@@ -15,8 +15,8 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(7_39_43/0.18),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-primary-hover hover:shadow-[0_6px_16px_-8px_rgb(7_39_43/0.55)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.1)]',
-        accent: 'bg-accent text-accent-foreground shadow-[0_1px_2px_rgb(7_39_43/0.12)] hover:bg-accent-hover',
+          'bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(5_5_5/0.18),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-primary-hover hover:shadow-[0_6px_16px_-8px_rgb(5_5_5/0.55)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] dark:hover:shadow-[0_6px_16px_-8px_rgb(7_39_43/0.55)]',
+        accent: 'bg-accent text-accent-foreground shadow-[0_1px_2px_rgb(5_5_5/0.12)] hover:bg-accent-hover dark:shadow-[0_1px_2px_rgb(7_39_43/0.12)]',
         outline:
           'border border-input/85 bg-card/85 text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.45)] hover:border-accent/55 hover:bg-card hover:text-primary dark:bg-card/55 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] dark:hover:bg-card',
         secondary: 'border border-border/70 bg-secondary text-secondary-foreground hover:border-accent/35 hover:bg-secondary/80',

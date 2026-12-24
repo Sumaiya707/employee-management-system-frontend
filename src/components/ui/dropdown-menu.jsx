@@ -16,7 +16,7 @@ export function DropdownMenuContent({ className, sideOffset = 6, align = 'end', 
         // The menu drops down a few pixels from its button and fades out when it closes.
         // Dark mode: a clearer border, a hairline of light on top and a deeper shadow.
         className={cn(
-          'z-50 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-xl border border-border/90 bg-popover p-1.5 text-popover-foreground shadow-[0_18px_48px_-16px_rgb(3_28_32/0.4),0_2px_6px_rgb(3_28_32/0.06)] dark:border-input/45 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_20px_44px_-14px_rgb(0_0_0/0.65)] data-[state=open]:animate-menu-in data-[state=closed]:animate-menu-out',
+          'z-50 min-w-44 origin-(--radix-dropdown-menu-content-transform-origin) overflow-hidden rounded-xl border border-border/90 bg-popover p-1.5 text-popover-foreground shadow-[0_18px_48px_-16px_rgb(5_5_5/0.35),0_2px_6px_rgb(5_5_5/0.06)] dark:border-input/45 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_20px_44px_-14px_rgb(0_0_0/0.65)] data-[state=open]:animate-menu-in data-[state=closed]:animate-menu-out',
           className,
         )}
         {...props}

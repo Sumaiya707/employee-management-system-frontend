@@ -186,7 +186,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
             <ErrorState error={today.error} onRetry={today.refetch} className="py-4" />
           ) : (
             <>
-              <dl className="grid grid-cols-3 divide-x divide-[#d0d1cb] rounded-lg bg-[#efefea] dark:divide-border/70 dark:bg-muted/45">
+              <dl className="grid grid-cols-3 divide-x divide-[#D2D3CD] rounded-lg bg-[#F4F4F1] dark:divide-border/70 dark:bg-muted/45">
                 {metrics.map((metric) => (
                   <div key={metric.label} className="min-w-0 px-3 py-3 first:pl-4 last:pr-4">
                     <dt className="text-[11px] font-medium text-muted-foreground">{metric.label}</dt>
@@ -201,7 +201,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
                       size="lg"
                       onClick={handleClockIn}
                       disabled={busy}
-                      className="w-full bg-[#c2ff36] text-[#050606] hover:bg-[#b4f023] sm:w-auto dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
+                      className="w-full bg-[#C2FF3D] text-[#050505] hover:bg-[#B4F023] sm:w-auto dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
                     >
                       {clockInState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogInIcon aria-hidden="true" />}
                       Clock in
@@ -212,7 +212,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
                       size="lg"
                       onClick={handleClockOut}
                       disabled={busy}
-                      className="w-full bg-[#c2ff36] text-[#050606] hover:bg-[#b4f023] sm:w-auto dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
+                      className="w-full bg-[#C2FF3D] text-[#050505] hover:bg-[#B4F023] sm:w-auto dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary-hover"
                     >
                       {clockOutState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogOutIcon aria-hidden="true" />}
                       Clock out
