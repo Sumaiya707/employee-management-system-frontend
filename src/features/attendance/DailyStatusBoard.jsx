@@ -6,7 +6,7 @@
 // explained in DAY_STATUS_LABELS (lib/format.js). Here they are put in four groups.
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
-import { FilterSelect } from '@/components/ListToolbar'
+import { FilterSelect, SearchBox } from '@/components/ListToolbar'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { DayStatusBadge } from '@/components/StatusBadges'
@@ -102,10 +102,12 @@ export function DailyStatusBoard() {
   const [departmentId, setDepartmentId] = useState('')
   // '' = all groups.
   const [chosenGroup, setChosenGroup] = useState('')
+  // Search by employee name or employee ID.
+  const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   // The employee who gets a missing attendance record ({ id, name }), or null.
   const [adding, setAdding] = useState(null)
-  const daily = useGetDailyStatusQuery({ date: date, departmentId: departmentId, page: page, limit: 100 })
+  const daily = useGetDailyStatusQuery({ date: date, departmentId: departmentId, search: search, page: page, limit: 100 })
 
   // The Department filter is shown only to HR / Super Admin (scope "all") who may
   // see departments. A Department Head's team is always one department.
@@ -142,6 +144,9 @@ export function DailyStatusBoard() {
   if (scope === 'department') {
     emptyText = 'Your team members who had joined by this day appear here.'
   }
+  if (search) {
+    emptyText = 'No employees match this search. Try another name or employee ID.'
+  }
 
   let content
   if (daily.isLoading) {
@@ -149,7 +154,7 @@ export function DailyStatusBoard() {
   } else if (daily.isError) {
     content = <ErrorState error={daily.error} onRetry={daily.refetch} />
   } else if (daily.data.items.length === 0) {
-    content = <EmptyState filtered={Boolean(departmentId)} title="No employees" text={emptyText} />
+    content = <EmptyState filtered={Boolean(departmentId || search)} title="No employees" text={emptyText} />
   } else {
     const shownGroups = GROUPS.filter((group) => (chosenGroup === '' || group.key === chosenGroup) && rowsOf(group).length > 0)
     content = (
@@ -224,6 +229,15 @@ export function DailyStatusBoard() {
         </Button>
         <p className="mr-auto px-1 text-sm font-medium">{longDateText(shownDate)}</p>
         <Input type="date" aria-label="Choose a day" value={shownDate} max={today} onChange={(event) => chooseDate(event.target.value)} className="w-auto" />
+        <SearchBox
+          value={search}
+          onChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+          placeholder="Search name or ID"
+          label="Search employees"
+        />
         {canViewDepartments ? (
           <FilterSelect
             id="daily-department"

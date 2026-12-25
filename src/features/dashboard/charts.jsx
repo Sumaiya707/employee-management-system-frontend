@@ -138,8 +138,8 @@ export function TodayRing({ parts, centerValue, centerLabel, size = 148 }) {
         </Pie>
       </PieChart>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-3xl font-semibold tracking-tight text-[#F4F4F1] tabular-nums dark:text-[#f4f1e8]">{centerValue}</span>
-        <span className="mt-0.5 text-xs text-[#F4F4F1]/75 dark:text-[#a9c0b4]">{centerLabel}</span>
+        <span className="text-3xl font-semibold tracking-tight text-[#F4F4F1] tabular-nums dark:text-[#f8f3e8]">{centerValue}</span>
+        <span className="mt-0.5 text-xs text-[#F4F4F1]/75 dark:text-[#bdd5c8]">{centerLabel}</span>
       </div>
     </div>
   )

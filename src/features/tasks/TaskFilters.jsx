@@ -6,6 +6,7 @@
 //                    department, with visible labels
 // The filters themselves live in the address bar (TasksPage).
 import { ChevronDownIcon, LayoutGridIcon, ListIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
+import { SearchBox } from '@/components/ListToolbar'
 import { Button } from '@/components/ui/button'
 import { NativeSelect } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
@@ -42,9 +43,21 @@ function LayoutSwitch({ value, onChange }) {
   )
 }
 
-export function TaskFilterBar({ isOpen, onToggle, activeCount, showClear, onClear, layout, onLayoutChange }) {
+export function TaskFilterBar({
+  isOpen,
+  onToggle,
+  activeCount,
+  showClear,
+  onClear,
+  layout,
+  onLayoutChange,
+  search,
+  onSearchChange,
+  searchResetCount,
+}) {
   return (
-    <div className="flex shrink-0 items-center justify-end gap-1.5 border-t px-3 py-2 sm:border-t-0 sm:py-0 sm:pl-2">
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 border-t px-3 py-2 sm:border-t-0 sm:py-0 sm:pl-2">
+      <SearchBox key={searchResetCount} value={search} onChange={onSearchChange} placeholder="Search task title" label="Search tasks" />
       {showClear ? (
         <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground">
           <XIcon aria-hidden="true" />

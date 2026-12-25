@@ -109,7 +109,7 @@ export function AnnouncementRows({ announcements, emptyText = 'There are no anno
 
   return (
     <>
-      <ul className="-my-2 divide-y divide-border/70">
+      <ul className="-my-2 divide-y divide-border/70 dark:divide-border">
         {announcements.map((announcement) => (
           <li key={announcement.id}>
             <button

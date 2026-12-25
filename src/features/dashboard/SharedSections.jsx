@@ -78,17 +78,17 @@ export function TodayAtAGlance({ data }) {
         {/* Container query: the ring sits above the numbers when the card is narrow
             (side column / phone) and beside them when it is wide. */}
         <div className="@container flex flex-1 flex-col">
-          <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-lg bg-[#004D3D] p-4 ring-1 ring-[#003B2F] ring-inset @2xl:flex-row @2xl:gap-6 @2xl:p-5 dark:bg-[#12352a] dark:ring-[#244a3b]">
+          <div className="flex flex-1 flex-col items-center justify-center gap-5 rounded-lg bg-[#004D3D] p-4 ring-1 ring-[#003B2F] ring-inset @2xl:flex-row @2xl:gap-6 @2xl:p-5 dark:bg-[#184536] dark:ring-[#2e6a55]">
             <TodayRing parts={parts} centerValue={today.clockedIn} centerLabel="clocked in" />
             <dl className="grid w-full flex-1 grid-cols-2 gap-x-5 gap-y-4">
               {parts.map((part) => (
                 <div key={part.label} className="min-w-0">
-                  <dt className="flex items-center gap-2 text-small text-[#F4F4F1]/80 dark:text-[#b9d2c4]">
+                  <dt className="flex items-center gap-2 text-small text-[#F4F4F1]/80 dark:text-[#d2e6db]">
                     <span className={part.dot + ' size-2.5 shrink-0 rounded-sm'} aria-hidden="true" />
                     {part.label}
                   </dt>
                   <dd className="mt-0.5 text-xl font-semibold text-[#F4F4F1] tabular-nums dark:text-foreground">{part.value}</dd>
-                  <dd className="text-xs text-[#F4F4F1]/75 dark:text-[#9cb6a8]">{part.hint}</dd>
+                  <dd className="text-xs text-[#F4F4F1]/75 dark:text-[#b8d2c5]">{part.hint}</dd>
                 </div>
               ))}
             </dl>
@@ -106,8 +106,8 @@ export function TodayAtAGlance({ data }) {
 
 // The icon chips in "This month" (dashboard palette, light and dark mode).
 const ICON_TONES = {
-  petrol: 'bg-[#050505] text-[#C2FF3D] ring-1 ring-[#050505] ring-inset dark:bg-[#1a3329] dark:text-[#b6df74] dark:ring-[#2c4a3e]',
-  green: 'bg-[#004D3D] text-[#F4F4F1] ring-1 ring-[#003B2F] ring-inset dark:bg-[#143327] dark:text-[#7fc8a2] dark:ring-[#28523f]',
+  petrol: 'bg-[#050505] text-[#C2FF3D] ring-1 ring-[#050505] ring-inset dark:bg-[#15291f] dark:text-[#c2ec74] dark:ring-[#365a49]',
+  green: 'bg-[#004D3D] text-[#F4F4F1] ring-1 ring-[#003B2F] ring-inset dark:bg-[#17503f] dark:text-[#a4e2c8] dark:ring-[#2c6b56]',
 }
 
 // One figure in "This month": an icon, a label with a hint, and the number.

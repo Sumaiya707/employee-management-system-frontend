@@ -319,6 +319,11 @@ export default function LeavePage({ personal = false }) {
     setSearchResetCount((count) => count + 1)
   }
 
+  function clearInboxSearch() {
+    setFilter('search', '')
+    setSearchResetCount((count) => count + 1)
+  }
+
   // Is any filter in use? (Shows "Clear filters" and the "no matching" texts.)
   const employeeChosen = showEmployeeFilter && Boolean(params.employeeId)
   const otherFiltered = Boolean(params.from || params.to || params.leaveType || searchFilter || departmentIdFilter) || employeeChosen
@@ -425,7 +430,15 @@ export default function LeavePage({ personal = false }) {
       ) : null}
       {/* My leave: a short summary first, then the requests. */}
       {isMyLeave ? <MyLeaveSummary employeeId={ownEmployeeId} /> : null}
-      {view === 'inbox' ? <LeaveInbox ownEmployeeId={ownEmployeeId} /> : null}
+      {view === 'inbox' ? (
+        <LeaveInbox
+          ownEmployeeId={ownEmployeeId}
+          search={params.search}
+          onSearchChange={(value) => setFilter('search', value)}
+          searchResetCount={searchResetCount}
+          onClearSearch={clearInboxSearch}
+        />
+      ) : null}
       {view !== 'inbox' ? (
         <Card>
           {isMyLeave ? (

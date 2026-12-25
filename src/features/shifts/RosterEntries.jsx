@@ -2,7 +2,7 @@ import { CalendarPlusIcon, PencilIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { FilterSelect, ListToolbar } from '@/components/ListToolbar'
+import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
@@ -30,24 +30,29 @@ export function RosterEntries({ organisation, canManage, onlyEmployeeId }) {
   const [page, setPage] = useState(1)
   const [employeeId, setEmployeeId] = useState('')
   const [date, setDate] = useState('')
+  const [search, setSearch] = useState('')
+  // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
+  const [searchResetCount, setSearchResetCount] = useState(0)
   // The employee filter: the chosen one, or always the own one on "My roster".
   let queryEmployeeId = employeeId
   if (onlyEmployeeId) {
     queryEmployeeId = onlyEmployeeId
   }
-  const roster = useListRosterQuery({ page: page, limit: 15, employeeId: queryEmployeeId, date: date })
+  const roster = useListRosterQuery({ page: page, limit: 15, employeeId: queryEmployeeId, date: date, search: search })
   // The employee filter choices (HR / Super Admin only).
   const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
   const [deleteEntry, deleteState] = useDeleteRosterEntryMutation()
   const [formState, setFormState] = useState({ open: false, entry: null })
   const [deleteTarget, setDeleteTarget] = useState(null)
 
-  const filtered = Boolean(employeeId || date)
+  const filtered = Boolean(employeeId || date || search)
 
   function clearFilters() {
     setEmployeeId('')
     setDate('')
+    setSearch('')
     setPage(1)
+    setSearchResetCount((count) => count + 1)
   }
 
   async function confirmDelete() {
@@ -75,7 +80,7 @@ export function RosterEntries({ organisation, canManage, onlyEmployeeId }) {
   }
   if (filtered) {
     emptyTitle = 'No matching roster entries'
-    emptyText = 'Try another employee or date, or clear the filters.'
+    emptyText = 'Try another employee, shift or date, or clear the filters.'
   }
 
   // The text of the delete confirmation dialog.
@@ -88,6 +93,16 @@ export function RosterEntries({ organisation, canManage, onlyEmployeeId }) {
   return (
     <Card>
       <ListToolbar showClear={filtered} onClear={clearFilters}>
+        <SearchBox
+          key={searchResetCount}
+          value={search}
+          onChange={(value) => {
+            setSearch(value)
+            setPage(1)
+          }}
+          placeholder="Search employee or shift"
+          label="Search roster entries"
+        />
         {organisation ? (
           <FilterSelect
             id="roster-employee-filter"

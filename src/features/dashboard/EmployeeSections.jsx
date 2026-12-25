@@ -499,7 +499,7 @@ export function MyTasksSection() {
     list = <EmptyState title="No open tasks" text="Tasks assigned to you appear here." className="py-8" />
   } else {
     list = (
-      <ul className="-my-1 divide-y divide-border/70">
+      <ul className="-my-1 divide-y divide-border/70 dark:divide-border">
         {tasks.data.items.map((task) => (
           <li key={task.id}>
             <Link

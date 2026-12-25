@@ -26,7 +26,7 @@ export function DialogContent({ className, children, showClose = true, ...props 
       <DialogOverlay />
       <DialogPrimitive.Content
         className={cn(
-          'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border/90 bg-popover text-popover-foreground shadow-[var(--shadow-raised)] outline-none dark:border-input/45 data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
+          'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100svh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-border/90 bg-popover text-popover-foreground shadow-[var(--shadow-raised)] outline-none dark:border-border data-[state=open]:animate-dialog-in data-[state=closed]:animate-dialog-out',
           className,
         )}
         {...props}

@@ -10,8 +10,7 @@
 // time zone can never move a date to the day before or after. The date helpers
 // are shared with the My Schedule page (src/lib/calendarDates.js).
 //
-// The next holiday is in the page heading, so the whole month fits on a laptop
-// without scrolling.
+// The next holiday is in the page heading, so it is easy to spot at the top.
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Popover } from 'radix-ui'
@@ -49,8 +48,8 @@ function TentativeBadge() {
 function DateTile({ dateText }) {
   const month = Number(dateText.slice(5, 7)) - 1
   return (
-    <div className="flex w-11 shrink-0 flex-col items-center rounded-md bg-chart-3/12 py-1" aria-hidden="true">
-      <span className="text-[10px] font-medium text-muted-foreground uppercase">{MONTH_NAMES[month].slice(0, 3)}</span>
+    <div className="flex w-11 shrink-0 flex-col items-center rounded-md bg-chart-3/12 py-1 dark:bg-[#443216] dark:text-[#fbe7bd]" aria-hidden="true">
+      <span className="text-[10px] font-medium text-muted-foreground uppercase dark:text-[#e3c99a]">{MONTH_NAMES[month].slice(0, 3)}</span>
       <span className="text-base leading-5 font-semibold tabular-nums">{Number(dateText.slice(8, 10))}</span>
     </div>
   )
@@ -63,9 +62,11 @@ function DayCell({ cell, holidays, isWeekend, isToday }) {
 
   let background = ''
   if (isHoliday) {
-    background = cell.inMonth ? 'bg-chart-3/12 hover:bg-chart-3/20' : 'hover:bg-muted'
+    background = cell.inMonth
+      ? 'bg-chart-3/12 hover:bg-chart-3/20 dark:bg-[#443216] dark:hover:bg-[#533d1a]'
+      : 'hover:bg-muted'
   } else if (isWeekend) {
-    background = 'bg-muted/60'
+    background = 'bg-muted/60 dark:bg-muted/80'
   }
 
   // The day number: a filled circle for today, faint for the other months.
@@ -73,23 +74,23 @@ function DayCell({ cell, holidays, isWeekend, isToday }) {
   if (isToday) {
     numberStyle = 'bg-accent font-semibold text-accent-foreground'
   } else if (!cell.inMonth) {
-    numberStyle = 'text-muted-foreground/60'
+    numberStyle = 'text-muted-foreground/60 dark:text-muted-foreground/75'
   } else if (isWeekend && !isHoliday) {
     numberStyle = 'text-muted-foreground'
   }
 
-  // Phones: a fixed height. Larger screens: the height follows the window (svh), so
-  // the whole month fits on a laptop.
+  // Phones: a roomy fixed height. Larger screens: taller calendar cells with a
+  // readable holiday name; the page scrolls when the month needs more room.
   const cellStyle = cn(
-    'flex h-14 min-w-0 flex-col items-start gap-0.5 border-t border-l p-1 text-left sm:h-[clamp(3.25rem,8svh,5rem)] sm:p-1.5 sm:[@media(max-height:760px)]:p-1 [&:nth-child(7n+1)]:border-l-0',
+    'flex min-h-24 min-w-0 flex-col items-start gap-1.5 border-t border-l p-1.5 text-left sm:min-h-[clamp(7rem,14svh,10.5rem)] sm:gap-2 sm:p-2.5 [&:nth-child(7n+1)]:border-l-0',
     background,
-    // A thin petrol line around today.
-    isToday ? 'ring-1 ring-accent/50 ring-inset' : '',
+    // A thin accent line around today.
+    isToday ? 'ring-1 ring-accent/50 ring-inset dark:ring-accent/80' : '',
   )
   const dayNumber = (
     <span
       aria-current={isToday ? 'date' : undefined}
-      className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-medium tabular-nums', numberStyle)}
+      className={cn('flex size-7 shrink-0 items-center justify-center rounded-full text-[13px] font-medium tabular-nums sm:size-8 sm:text-sm', numberStyle)}
     >
       {cell.day}
     </span>
@@ -109,7 +110,7 @@ function DayCell({ cell, holidays, isWeekend, isToday }) {
       <Popover.Trigger asChild>
         <button type="button" className={cn(cellStyle, 'focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset')}>
           {dayNumber}
-          <span className={cn('w-full min-w-0 text-[9px] leading-[10px] sm:px-1 sm:text-[11px] sm:leading-[13px]', cell.inMonth ? 'font-medium' : 'text-muted-foreground')}>
+          <span className={cn('w-full min-w-0 text-[11px] leading-[15px] sm:text-[13px] sm:leading-[17px]', cell.inMonth ? 'font-medium dark:text-[#f6dca4]' : 'text-muted-foreground')}>
             <span className={otherText ? 'block truncate' : 'line-clamp-2 break-words'}>{holidays[0].name}</span>
             {otherText ? <span className="block text-muted-foreground">{otherText}</span> : null}
           </span>
@@ -145,13 +146,13 @@ function DayCell({ cell, holidays, isWeekend, isToday }) {
 // The small explanation of the colours.
 function Legend() {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t px-4 py-2.5 text-xs text-muted-foreground">
       <span className="flex items-center gap-1.5">
         <span className="size-2.5 rounded-full bg-accent" aria-hidden="true" />
         Today
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm bg-chart-3/40" aria-hidden="true" />
+        <span className="size-2.5 rounded-sm bg-chart-3/40 dark:bg-[#ecc47a]" aria-hidden="true" />
         Holiday
       </span>
       <span className="flex items-center gap-1.5">
@@ -327,9 +328,9 @@ export default function HolidayCalendarPage() {
         </div>
 
         {/* The weekday headings, then the dates: 7 equal columns, Monday first. */}
-        <div className="grid grid-cols-7 border-t bg-muted/40">
+        <div className="grid grid-cols-7 border-t bg-muted/40 dark:bg-muted/70">
           {COLUMN_HEADINGS.map((heading) => (
-            <div key={heading} className="py-1.5 text-center text-xs font-medium text-muted-foreground">
+            <div key={heading} className="py-2 text-center text-xs font-medium text-muted-foreground sm:text-[13px] dark:text-[#c9dbd0]">
               {heading}
             </div>
           ))}

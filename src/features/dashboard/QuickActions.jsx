@@ -77,7 +77,7 @@ export function QuickActions({ data }) {
           size="sm"
           className={
             index === 0
-              ? 'bg-[#C2FF3D] text-[#050505] hover:bg-[#B4F023] dark:bg-[#b0cf70] dark:text-[#10200c] dark:hover:bg-[#bfdc82]'
+              ? 'bg-[#C2FF3D] text-[#050505] hover:bg-[#B4F023] dark:bg-[#c2ec74] dark:text-[#10200c] dark:hover:bg-[#cff288]'
               : undefined
           }
         >

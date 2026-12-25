@@ -5,6 +5,7 @@
 //                  left out: nobody decides their own leave.
 import { ArrowLeftIcon, ChevronRightIcon } from 'lucide-react'
 import { useState } from 'react'
+import { ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { UserAvatar } from '@/components/UserAvatar'
 import { Badge } from '@/components/ui/badge'
@@ -54,78 +55,117 @@ function InboxRow({ leave, isSelected, onSelect }) {
   )
 }
 
-export function LeaveInbox({ ownEmployeeId }) {
+export function LeaveInbox({ ownEmployeeId, search = '', onSearchChange, searchResetCount = 0, onClearSearch }) {
   const [selectedId, setSelectedId] = useState(null)
   const [justDecided, setJustDecided] = useState(false)
-  // The oldest requests first (up to 100; the rest follow as these are decided).
-  const leaves = useListLeavesQuery(INBOX_QUERY)
+  // The oldest pending requests first (up to 100; the rest follow as these are decided).
+  // An empty search keeps the exact shared INBOX_QUERY key.
+  const query = search ? { ...INBOX_QUERY, search: search } : INBOX_QUERY
+  const leaves = useListLeavesQuery(query)
 
+  function changeSearch(value) {
+    setSelectedId(null)
+    setJustDecided(false)
+    onSearchChange(value)
+  }
+
+  function clearSearch() {
+    setSelectedId(null)
+    setJustDecided(false)
+    onClearSearch()
+  }
+
+  let content
   if (leaves.isLoading) {
-    return (
+    content = (
       <Card>
         <LoadingRows />
       </Card>
     )
-  }
-  if (leaves.isError) {
-    return (
+  } else if (leaves.isError) {
+    content = (
       <Card>
         <ErrorState error={leaves.error} onRetry={leaves.refetch} />
       </Card>
     )
-  }
+  } else {
+    const items = leavesToDecide(leaves.data.items, ownEmployeeId)
+    if (items.length === 0) {
+      content = (
+        <Card>
+          <EmptyState
+            filtered={Boolean(search)}
+            title={search ? 'No matching requests' : 'Nothing to decide'}
+            text={
+              search
+                ? 'Try another name or employee ID, or clear the search.'
+                : 'New leave requests appear here. Earlier ones are under All requests.'
+            }
+          />
+        </Card>
+      )
+    } else {
+      // Wide screens open the first request. After a decision nothing is open until one is
+      // chosen, so a quick second click on Approve can never reach the next request.
+      const chosen = items.find((leave) => leave.id === selectedId) || null
+      let shown = chosen
+      if (!chosen && !justDecided) {
+        shown = items[0]
+      }
 
-  const items = leavesToDecide(leaves.data.items, ownEmployeeId)
-  if (items.length === 0) {
-    return (
-      <Card>
-        <EmptyState title="Nothing to decide" text="New leave requests appear here. Earlier ones are under All requests." />
-      </Card>
-    )
-  }
+      function handleDecided() {
+        setSelectedId(null)
+        setJustDecided(true)
+      }
 
-  // Wide screens open the first request. After a decision nothing is open until one is
-  // chosen, so a quick second click on Approve can never reach the next request.
-  const chosen = items.find((leave) => leave.id === selectedId) || null
-  let shown = chosen
-  if (!chosen && !justDecided) {
-    shown = items[0]
-  }
+      content = (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
+          <Card className={cn('min-w-0 overflow-hidden', chosen && 'hidden lg:block')}>
+            {/* The count of waiting requests, as a small petrol badge with a label. */}
+            <p className="flex items-center gap-2 border-b px-4 py-3 text-small text-muted-foreground">
+              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground tabular-nums">{items.length}</span>
+              {items.length === 1 ? 'request waits for a decision' : 'requests wait for a decision'}
+            </p>
+            <ul className="divide-y lg:max-h-[calc(100svh-18rem)] lg:overflow-y-auto">
+              {items.map((leave) => (
+                <InboxRow key={leave.id} leave={leave} isSelected={shown !== null && leave.id === shown.id} onSelect={() => setSelectedId(leave.id)} />
+              ))}
+            </ul>
+          </Card>
 
-  function handleDecided() {
-    setSelectedId(null)
-    setJustDecided(true)
+          <div className={cn('min-w-0 lg:block', !chosen && 'hidden')}>
+            <Button variant="ghost" size="sm" className="mb-2 -ml-2 text-muted-foreground lg:hidden" onClick={() => setSelectedId(null)}>
+              <ArrowLeftIcon aria-hidden="true" />
+              All waiting requests
+            </Button>
+            {/* While the list refreshes after a decision, the old request cannot be pressed again. */}
+            <Card className={cn('overflow-hidden', leaves.isFetching && 'pointer-events-none opacity-60')} aria-busy={leaves.isFetching}>
+              {shown ? (
+                <LeaveDetails key={shown.id} leave={shown} canReview canCancel={false} inDialog={false} onClose={handleDecided} />
+              ) : (
+                <EmptyState title="Choose the next request" text="Open a request from the list to review it." />
+              )}
+            </Card>
+          </div>
+        </div>
+      )
+    }
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
-      <Card className={cn('min-w-0 overflow-hidden', chosen && 'hidden lg:block')}>
-        {/* The count of waiting requests, as a small petrol badge with a label. */}
-        <p className="flex items-center gap-2 border-b px-4 py-3 text-small text-muted-foreground">
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold text-accent-soft-foreground tabular-nums">{items.length}</span>
-          {items.length === 1 ? 'request waits for a decision' : 'requests wait for a decision'}
-        </p>
-        <ul className="divide-y lg:max-h-[calc(100svh-18rem)] lg:overflow-y-auto">
-          {items.map((leave) => (
-            <InboxRow key={leave.id} leave={leave} isSelected={shown !== null && leave.id === shown.id} onSelect={() => setSelectedId(leave.id)} />
-          ))}
-        </ul>
+    <div className="space-y-4">
+      <Card className="overflow-hidden">
+        <ListToolbar showClear={Boolean(search)} onClear={clearSearch}>
+          <SearchBox
+            key={searchResetCount}
+            value={search}
+            onChange={changeSearch}
+            placeholder="Search name or ID"
+            label="Search employees"
+          />
+        </ListToolbar>
       </Card>
-
-      <div className={cn('min-w-0 lg:block', !chosen && 'hidden')}>
-        <Button variant="ghost" size="sm" className="mb-2 -ml-2 text-muted-foreground lg:hidden" onClick={() => setSelectedId(null)}>
-          <ArrowLeftIcon aria-hidden="true" />
-          All waiting requests
-        </Button>
-        {/* While the list refreshes after a decision, the old request cannot be pressed again. */}
-        <Card className={cn('overflow-hidden', leaves.isFetching && 'pointer-events-none opacity-60')} aria-busy={leaves.isFetching}>
-          {shown ? (
-            <LeaveDetails key={shown.id} leave={shown} canReview canCancel={false} inDialog={false} onClose={handleDecided} />
-          ) : (
-            <EmptyState title="Choose the next request" text="Open a request from the list to review it." />
-          )}
-        </Card>
-      </div>
+      {content}
     </div>
   )
 }

@@ -59,6 +59,8 @@ export default function TasksPage({ personal = false }) {
   const [isCreating, setIsCreating] = useState(false)
   const [editingTask, setEditingTask] = useState(null)
   const [layout, setLayout] = useState('cards')
+  // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
+  const [searchResetCount, setSearchResetCount] = useState(0)
 
   const roleKey = user.role.key
   const isCompanyManager = isSuperAdmin || roleKey === 'hr'
@@ -77,6 +79,7 @@ export default function TasksPage({ personal = false }) {
   const deadline = searchParams.get('deadline') || ''
   const employeeId = searchParams.get('employeeId') || ''
   const departmentId = searchParams.get('departmentId') || ''
+  const search = searchParams.get('search') || ''
   const page = Number(searchParams.get('page') || '1')
   const openTaskId = searchParams.get('open')
 
@@ -97,6 +100,7 @@ export default function TasksPage({ personal = false }) {
     deadline: deadline,
     employeeId: employeeId,
     departmentId: departmentId,
+    search: search,
     page: page,
     limit: PAGE_SIZE,
   })
@@ -159,6 +163,7 @@ export default function TasksPage({ personal = false }) {
 
   function clearFilters() {
     setSearchParams({})
+    setSearchResetCount((count) => count + 1)
   }
 
   // The page title and description for each view.
@@ -186,7 +191,7 @@ export default function TasksPage({ personal = false }) {
     }
   }
 
-  const hasFilters = status !== 'open' || priority !== '' || deadline !== '' || employeeId !== '' || departmentId !== ''
+  const hasFilters = status !== 'open' || priority !== '' || deadline !== '' || employeeId !== '' || departmentId !== '' || search !== ''
 
   // The filters in the collapsible panel (employee and department only where allowed).
   const panelFilters = [
@@ -264,6 +269,9 @@ export default function TasksPage({ personal = false }) {
             onClear={clearFilters}
             layout={layout}
             onLayoutChange={setLayout}
+            search={search}
+            onSearchChange={(value) => setFilter('search', value)}
+            searchResetCount={searchResetCount}
           />
         </div>
         <TaskFilterPanel filters={panelFilters} isOpen={isFilterPanelOpen} />

@@ -22,7 +22,7 @@ export function TableRow({ className, ...props }) {
   return (
     <tr
       data-slot="table-row"
-      className={cn('border-b border-border/75 transition-colors hover:bg-accent-soft/30 dark:hover:bg-muted/55', className)}
+      className={cn('border-b border-border/75 transition-colors hover:bg-accent-soft/30 dark:border-border dark:hover:bg-muted/55', className)}
       {...props}
     />
   )

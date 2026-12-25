@@ -83,7 +83,7 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b border-border/75 bg-background/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-20 flex h-15 items-center gap-3 border-b border-border/75 bg-background/80 px-4 backdrop-blur-xl dark:border-border sm:px-6 lg:px-8">
       <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
         <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open navigation menu">
           <MenuIcon aria-hidden="true" />

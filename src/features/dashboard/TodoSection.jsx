@@ -39,16 +39,16 @@ function TodoRow({ to, title, text, badge }) {
 // verified-surface styles.
 const TILE_TONES = {
   attention: {
-    card: 'border-[#A3D823] bg-[#C2FF3D] hover:bg-[#B4F023] dark:border-[#5f7a37] dark:bg-[#26361a] dark:hover:bg-[#2e4020]',
-    value: 'text-[#050505] dark:text-[#c4e37f]',
-    label: 'text-[#050505] dark:text-[#dbe9c4]',
-    hint: 'text-[#050505]/75 dark:text-[#a9bd92]',
+    card: 'border-[#A3D823] bg-[#C2FF3D] hover:bg-[#B4F023] dark:border-[#7d9c47] dark:bg-[#354d1f] dark:hover:bg-[#3f5c25]',
+    value: 'text-[#050505] dark:text-[#d6f293]',
+    label: 'text-[#050505] dark:text-[#edf6dd]',
+    hint: 'text-[#050505]/75 dark:text-[#c3d7a5]',
   },
   glacier: {
-    card: 'border-[#050505] bg-[#050505] hover:bg-[#111413] dark:border-[#2a3e36] dark:bg-[#0b1612] dark:hover:bg-[#101f19]',
-    value: 'text-[#C2FF3D] dark:text-[#f4f1e8]',
-    label: 'text-[#F4F4F1] dark:text-[#f4f1e8]',
-    hint: 'text-[#F4F4F1]/75 dark:text-[#9cb6a8]',
+    card: 'border-[#050505] bg-[#050505] hover:bg-[#111413] dark:border-[#3c6353] dark:bg-[#0d1d17] dark:hover:bg-[#122720]',
+    value: 'text-[#C2FF3D] dark:text-[#c2ec74]',
+    label: 'text-[#F4F4F1] dark:text-[#f8f3e8]',
+    hint: 'text-[#F4F4F1]/75 dark:text-[#b8ccc0]',
   },
 }
 
@@ -176,7 +176,7 @@ export function TodoSection({ title }) {
       {leaves.isError ? <ErrorState error={leaves.error} onRetry={leaves.refetch} className="py-6" /> : null}
       {!hasRows && !hasError ? <p className="text-sm text-muted-foreground">No leave requests are waiting for you.</p> : null}
       {hasRows ? (
-        <ul className="-my-1 divide-y divide-border/70">
+        <ul className="-my-1 divide-y divide-border/70 dark:divide-border">
           {leaveItems.map((leave) => (
             <TodoRow
               key={leave.id}
