@@ -4,8 +4,7 @@ import { formatDate, fullName } from '@/lib/format'
 import { useListLeavesQuery } from './leaveApi'
 
 // A short list of leave requests for dashboards (GET /api/leaves, scoped by the backend).
-//   excludeEmployeeId  leave out this employee's own requests (a Department Head's
-//                      list also contains their own, which they may not decide)
+//   excludeEmployeeId  leave out this employee's own requests
 export function RecentLeaveList({ params, showEmployee = false, excludeEmployeeId, emptyTitle = 'No leave requests', emptyText }) {
   const leaves = useListLeavesQuery({ limit: 5, ...params })
 

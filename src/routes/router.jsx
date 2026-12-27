@@ -1,16 +1,14 @@
 // All routes. Every page inside the app is wrapped in RequirePermission with
 // the same permission key the sidebar uses (src/config/navigation.js) and the
 // backend route checks.
-import { Navigate, createBrowserRouter } from 'react-router'
+import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/layouts/AppLayout'
 import LoginPage from '@/pages/LoginPage'
 import { NoAccessPage, NotFoundPage } from '@/pages/StatusPages'
 import { RouteErrorPage } from '@/pages/RouteErrorPage'
 import {
   ActivityLogPage,
-  AnnouncementsPage,
   AssistantPage,
-  MonitorPage,
   AttendancePage,
   DashboardPage,
   DepartmentsPage,
@@ -18,26 +16,19 @@ import {
   EmployeeDetailPage,
   EmployeeFormPage,
   EmployeesPage,
-  EventsPage,
   ForcedPasswordPage,
   HolidayCalendarPage,
-  HrReportDetailsPage,
   LeavePage,
   LeaveTypesPage,
-  MyReportDetailsPage,
-  MyReportsPage,
   ProfilePage,
   RoleFormPage,
   RolesPage,
   SchedulePage,
   ShiftsPage,
   TasksPage,
-  TeamRosterPage,
   WorkCalendarPage,
-  WorkplaceReportsPage,
 } from './lazyPages'
 import { GuestOnly, HomeRedirect, RequireAuth, RequirePermission, RequireRole, RequireSuperAdmin, SessionGate } from './guards'
-import LegacyMonitorCaseRedirect from './LegacyMonitorCaseRedirect'
 
 function guarded(permission, element) {
   return <RequirePermission permission={permission}>{element}</RequirePermission>
@@ -77,15 +68,14 @@ export const router = createBrowserRouter([
               { path: 'employees/:id/edit', element: guarded('employees:update', <EmployeeFormPage />) },
               { path: 'attendance', element: guarded('attendance:view', <AttendancePage />) },
               { path: 'leave', element: guarded('leave:view', <LeavePage />) },
-              // Only the own records (a Department Head's /attendance and /leave are the team's).
+              // Personal attendance and leave pages (used by Department Heads).
               { path: 'my-attendance', element: guarded('attendance:view', <AttendancePage key="mine" personal />) },
               { path: 'my-leave', element: guarded('leave:view', <LeavePage key="mine" personal />) },
               { path: 'holidays', element: guarded('leave:request', <HolidayCalendarPage />) },
               { path: 'shifts', element: guarded('roster:view', <ShiftsPage />) },
-              { path: 'team-roster', element: guarded('roster:view', <TeamRosterPage />) },
-              // Task Management: Employees see their own tasks here; HR, the Super Admin
-              // and Department Heads (their team) manage tasks. /my-tasks is a Department
-              // Head's OWN tasks. The backend decides what each person may see and do.
+              // Task Management: Employees see their own tasks here; HR and the Super Admin
+              // manage tasks. Department Heads use /tasks for Team Tasks; /my-tasks is
+              // their OWN tasks. The backend decides what each person may see and do.
               { path: 'tasks', element: guarded('dashboard:view', roleOnly(['super_admin', 'hr', 'department_head', 'employee'], <TasksPage />)) },
               { path: 'my-tasks', element: guarded('dashboard:view', roleOnly(['department_head'], <TasksPage key="mine" personal />)) },
               // My Schedule: everyone with roster:view; always the person's OWN schedule.
@@ -103,27 +93,9 @@ export const router = createBrowserRouter([
               { path: 'roles/new', element: guarded('roles:manage', <RoleFormPage />) },
               { path: 'roles/:id', element: guarded('roles:view', <RoleFormPage />) },
               { path: 'activity', element: guarded('activity:view', <ActivityLogPage />) },
-              { path: 'announcements', element: guarded('dashboard:view', <AnnouncementsPage />) },
-              // Company Events: everyone views; only HR and the Super Admin manage (the page and the backend check).
-              { path: 'events', element: guarded('dashboard:view', <EventsPage />) },
               // AI Assistant: everyone with dashboard:view; each user only reaches their own conversations.
               { path: 'assistant', element: guarded('dashboard:view', <AssistantPage />) },
               { path: 'assistant/:conversationId', element: guarded('dashboard:view', <AssistantPage />) },
-              // AI Work Coordinator: everyone; the backend decides each section's data and actions.
-              // Needs Attention and My Work are chosen by role and permissions inside the page.
-              { path: 'ai-work-coordinator', element: guarded('dashboard:view', <MonitorPage />) },
-              { path: 'ai-work-coordinator/:caseId', element: guarded('dashboard:view', <MonitorPage />) },
-              // Old AI Monitor / AI Tasks links and stored notifications redirect to the
-              // new page (each role lands on its default section; a case link keeps its id).
-              { path: 'ai-monitor', element: <Navigate to="/ai-work-coordinator" replace /> },
-              { path: 'ai-monitor/:caseId', element: <LegacyMonitorCaseRedirect /> },
-              { path: 'ai-tasks', element: <Navigate to="/ai-work-coordinator" replace /> },
-              // Workplace Reports: Employees and Department Heads submit and follow their
-              // OWN reports; only HR manages all of them (the backend checks the same).
-              { path: 'my-reports', element: roleOnly(['employee', 'department_head'], <MyReportsPage />) },
-              { path: 'my-reports/:id', element: roleOnly(['employee', 'department_head'], <MyReportDetailsPage />) },
-              { path: 'workplace-reports', element: roleOnly(['hr'], <WorkplaceReportsPage />) },
-              { path: 'workplace-reports/:id', element: roleOnly(['hr'], <HrReportDetailsPage />) },
               { path: 'no-access', element: <NoAccessPage /> },
               { path: '*', element: <NotFoundPage /> },
             ],

@@ -1,5 +1,5 @@
 // The bell button in the header with the user's notifications.
-// HR is told about new workplace reports; employees about status changes.
+// Users are told about changes that concern them; clicking opens the related page.
 import { BellIcon } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,39 @@ import { useListNotificationsQuery, useMarkAllNotificationsReadMutation, useMark
 
 // Check for new notifications every 60 seconds
 const REFRESH_EVERY_MS = 60000
+
+// Pages a notification may open. Stored notifications can be older than the
+// app: links to removed pages are never followed, so nothing lands on a dead route.
+const NOTIFICATION_PAGES = [
+  '/dashboard',
+  '/profile',
+  '/employees',
+  '/attendance',
+  '/my-attendance',
+  '/leave',
+  '/my-leave',
+  '/holidays',
+  '/shifts',
+  '/tasks',
+  '/my-tasks',
+  '/schedule',
+  '/departments',
+  '/designations',
+  '/leave-types',
+  '/work-calendar',
+  '/roles',
+  '/activity',
+  '/assistant',
+]
+
+function safeNotificationPath(link) {
+  if (!link || typeof link !== 'string' || !link.startsWith('/') || link.startsWith('//')) {
+    return '/dashboard'
+  }
+  const path = link.split(/[?#]/, 1)[0]
+  const known = NOTIFICATION_PAGES.some((page) => path === page || path.startsWith(page + '/'))
+  return known ? link : '/dashboard'
+}
 
 export function NotificationBell() {
   const navigate = useNavigate()
@@ -31,7 +64,7 @@ export function NotificationBell() {
       markRead(notification.id)
     }
     if (notification.link) {
-      navigate(notification.link)
+      navigate(safeNotificationPath(notification.link))
     }
   }
 

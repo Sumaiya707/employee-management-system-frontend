@@ -18,14 +18,14 @@ import { RoleTypeBadge } from './RoleTypeBadge'
 
 const DEFAULTS = { search: '', status: '', sort: 'name' }
 
-// The data scope as text: "Whole organisation" (all), "Department team" (the
-// Department Head role) or "Own records" (self).
+// The data scope as text: "Whole organisation" (all), "Department team tasks"
+// (the Department Head role) or "Own records" (self).
 function scopeText(role) {
   if (role.dataScope === 'all') {
     return 'Whole organisation'
   }
   if (role.dataScope === 'department') {
-    return 'Department team'
+    return 'Department team tasks'
   }
   return 'Own records'
 }

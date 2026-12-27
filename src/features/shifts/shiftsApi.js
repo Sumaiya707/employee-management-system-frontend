@@ -2,8 +2,8 @@
 //   shifts:view   -> list shifts (HR, Super Admin)
 //   shifts:manage -> create, edit, activate/deactivate shifts, and assign / edit /
 //                    delete roster entries (HR, Super Admin)
-//   roster:view   -> list roster entries (HR / Super Admin see everyone, a Department
-//                    Head their own and their team's, an Employee only their own)
+//   roster:view   -> list roster entries (HR / Super Admin see everyone;
+//                    Employees and Department Heads only their own)
 // Shifts are never deleted, only deactivated.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 

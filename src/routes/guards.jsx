@@ -119,9 +119,9 @@ export function RequireSuperAdmin({ children }) {
   return children
 }
 
-// A page only some roles may open (Workplace Reports). roleKeys is the list
-// of allowed role keys, e.g. ['employee', 'department_head']. The backend
-// checks the same rule (requireEmployeeRole.js / requireHrRole.js).
+// A page only some roles may open (for example Tasks or Departments). roleKeys
+// is the list of allowed role keys, e.g. ['super_admin', 'hr']. The backend
+// checks the same rule.
 export function RequireRole({ roleKeys, children }) {
   const { user } = useSession()
   // Block users whose role is not in the list

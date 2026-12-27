@@ -18,7 +18,6 @@ import { useListParams } from '@/hooks/useListParams'
 import { STATUS_CHOICE_LABELS, EMPLOYMENT_TYPE_LABELS, designationLabel, formatDate, fullName, labelFor } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useListEmployeesQuery } from './employeesApi'
-import { TeamDirectory } from './TeamDirectory'
 
 const DEFAULTS = { search: '', employmentStatus: '', employmentType: '', departmentId: '', designationId: '', sort: 'employeeCode' }
 
@@ -93,13 +92,8 @@ function EmployeeCard({ employee }) {
   )
 }
 
-// The /employees page: "My Team" for a Department Head (data scope "department"),
-// otherwise Employee Records (HR and Super Admin).
+// The /employees page: Employee Records (HR and Super Admin).
 export default function EmployeesPage() {
-  const { scope } = useSession()
-  if (scope === 'department') {
-    return <TeamDirectory />
-  }
   return <EmployeeRecords />
 }
 

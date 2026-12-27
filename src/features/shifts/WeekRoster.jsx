@@ -1,7 +1,6 @@
 // The week roster: who works which shift on each day of one week.
 //   HR / Super Admin (Shifts page): everyone; with shifts:manage a cell opens the
 //     form to assign a shift or change an entry.
-//   Department Head (Team Roster page): their team, read-only.
 // Wide screens show the whole week; smaller screens show one day at a time.
 import { CalendarPlusIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
@@ -129,7 +128,7 @@ export function WeekRoster({ canManage }) {
   const employees = useListEmployeesQuery({ search: search, departmentId: departmentId, employmentStatus: 'active', sort: 'employeeCode', page: page, limit: 15 })
   const roster = useGetRosterWeekQuery(dates)
 
-  // Department filter: HR / Super Admin only (a head's team is one department).
+  // Department filter: HR / Super Admin only.
   const showDepartments = scope === 'all' && can('departments:view')
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !showDepartments })
   const departmentOptions = [{ value: '', label: 'All departments' }]

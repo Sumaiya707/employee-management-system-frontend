@@ -1,22 +1,14 @@
 // Dashboard sections used by more than one dashboard, so each is written only once.
 //   Super Admin and HR:  TodayAtAGlance, ThisMonthSection, PeopleSection, ActivitySection
-//   Department Head:     MyMonthSection, MyLeaveOverviewSection, AnnouncementsSection
 // All sections follow the Employee Dashboard card style: CardHeader with title and
 // description, a ViewAllLink action, and content that fills the card height.
-import { CalendarCheckIcon, PlusIcon, UsersIcon } from 'lucide-react'
-import { Link } from 'react-router'
-import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
-import { Button } from '@/components/ui/button'
+import { CalendarCheckIcon, UsersIcon } from 'lucide-react'
+import { EmptyState } from '@/components/QueryState'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { myAttendancePath, myLeavePath } from '@/config/navigation'
-import { AnnouncementRows } from '@/features/announcements/AnnouncementCards'
-import { useListAnnouncementsQuery } from '@/features/announcements/announcementsApi'
 import { useSession } from '@/features/auth/useSession'
-import { LeaveBalanceBars } from '@/features/leave/LeaveBalanceBars'
-import { RecentLeaveList } from '@/features/leave/RecentLeaveList'
 import { formatDate, formatMonth } from '@/lib/format'
 import { SectionCard, ViewAllLink } from './cards'
-import { SegmentBar, TodayRing } from './charts'
+import { TodayRing } from './charts'
 import { ActivityList } from './lists'
 
 // All current employees: the sum of the per-department counts.
@@ -211,123 +203,6 @@ export function ActivitySection({ data }) {
   return (
     <SectionCard title="My recent activity" description="Your latest actions">
       <ActivityList items={data.myRecentActivity} showActor={false} />
-    </SectionCard>
-  )
-}
-
-// Own attendance from the 1st of this month to today, as one divided bar.
-// Holidays, days off and approved leave are never counted as Absent (the backend decides).
-export function MyMonthSection({ data }) {
-  const { user } = useSession()
-  const month = data.myAttendanceThisMonth
-  if (!month) {
-    return null
-  }
-  const parts = [
-    { label: 'Present', value: month.present, hint: 'On time', color: 'bg-chart-2' },
-    { label: 'Late', value: month.late, hint: 'After the grace period', color: 'bg-chart-4' },
-    { label: 'Absent', value: month.absent, hint: 'Working day, no clock-in', color: 'bg-danger' },
-    { label: 'Incomplete', value: month.incomplete, hint: 'No clock-out', color: 'bg-chart-3' },
-  ]
-  return (
-    <SectionCard
-      title="My attendance"
-      description="This month's summary"
-      action={<ViewAllLink to={myAttendancePath(user)}>View attendance</ViewAllLink>}
-    >
-      <div>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">This month</h3>
-          <p className="text-xs text-muted-foreground">From the 1st to today</p>
-        </div>
-        <SegmentBar parts={parts} />
-      </div>
-    </SectionCard>
-  )
-}
-
-function RequestLeaveButton() {
-  const { user } = useSession()
-  return (
-    <Button asChild size="sm" variant="outline">
-      <Link to={myLeavePath(user) + '?new=1'}>
-        <PlusIcon aria-hidden="true" />
-        Request leave
-      </Link>
-    </Button>
-  )
-}
-
-// The Department Head's own leave: balance and own pending requests in one card,
-// the same shape as the Employee Dashboard's "My leave" card. A Department Head's
-// leave list also contains the team's requests, so their own employee record is chosen.
-export function MyLeaveOverviewSection({ data }) {
-  const { can, user } = useSession()
-  if (!can('leave:view')) {
-    return null
-  }
-  const canRequestLeave = can('leave:request') && data.me.employee !== null
-  const params = { status: 'pending' }
-  if (data.me.employee) {
-    params.employeeId = data.me.employee.id
-  }
-
-  return (
-    <Card className="flex min-w-0 flex-1 flex-col">
-      <CardHeader>
-        <div className="min-w-0">
-          <CardTitle>My leave</CardTitle>
-          <CardDescription>Balances and requests waiting for a decision</CardDescription>
-        </div>
-        <div className="ml-auto">
-          <ViewAllLink to={myLeavePath(user)}>View leave</ViewAllLink>
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col gap-5">
-        <div>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">Leave balance</h3>
-              <p className="text-xs text-muted-foreground">Working days this year</p>
-            </div>
-            {canRequestLeave ? <RequestLeaveButton /> : null}
-          </div>
-          <LeaveBalanceBars compact />
-        </div>
-        <div className="border-t border-border/80 pt-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">Pending requests</h3>
-            <p className="text-xs text-muted-foreground">Waiting for a decision</p>
-          </div>
-          <div className="mt-2">
-            <RecentLeaveList
-              params={params}
-              emptyTitle="No pending requests"
-              emptyText="Requests waiting for a decision appear here."
-            />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  )
-}
-
-// The 3 newest live announcements, in the same compact row style as the Employee Dashboard.
-export function AnnouncementsSection() {
-  const announcements = useListAnnouncementsQuery({ limit: 3 })
-
-  let content
-  if (announcements.isLoading) {
-    content = <LoadingRows rows={3} className="p-0" />
-  } else if (announcements.isError) {
-    content = <ErrorState error={announcements.error} onRetry={announcements.refetch} className="py-6" />
-  } else {
-    content = <AnnouncementRows announcements={announcements.data.items} emptyText="No announcements right now." />
-  }
-
-  return (
-    <SectionCard title="Announcements" description="Latest company updates" action={<ViewAllLink to="/announcements" />}>
-      {content}
     </SectionCard>
   )
 }

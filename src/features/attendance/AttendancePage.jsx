@@ -1,6 +1,5 @@
 import { PencilIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router'
 import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
@@ -71,12 +70,9 @@ export default function AttendancePage({ personal = false }) {
 
   // Who sees more than their own records?
   //   organisation - HR / Super Admin (scope "all"): everyone's records
-  //   team         - Department Head (scope "department"): their current team's
-  //                  records (the backend decides who is in the team)
-  // On /my-attendance both are false: only the own records.
+  // Employees and Department Heads always see only their own records.
   const organisation = scope === 'all' && !personal
-  const team = scope === 'department' && !personal
-  const seesOthers = organisation || team
+  const seesOthers = organisation
 
   // The own employee record's id (HR staff can have one too), or null.
   let ownEmployeeId = null
@@ -84,20 +80,20 @@ export default function AttendancePage({ personal = false }) {
     ownEmployeeId = own.employee.id
   }
 
-  // HR / Super Admin and Department Heads switch between these views. The choice is
-  // in the address bar (?view=daily), so links can open a view and reloading keeps it.
-  //   "records" - the history: everyone's records, or a head's team records
-  //   "mine"    - HR / Super Admin: only their own records (needs an employee record)
-  //   "daily"   - one status per employee for one day (a head: only the team)
+  // HR / Super Admin switch between these views. The choice is in the address
+  // bar (?view=daily), so links can open a view and reloading keeps it.
+  //   "records" - the history (HR / Super Admin: everyone's records)
+  //   "mine"    - only the own records (needs an employee record)
+  //   "daily"   - one status per employee for one day (HR / Super Admin)
   const viewInAddress = searchParams.get('view')
   let tab = 'records'
   if (personal) {
     tab = 'mine'
-  } else if (seesOthers && viewInAddress === 'daily') {
+  } else if (organisation && viewInAddress === 'daily') {
     tab = 'daily'
   } else if (organisation && viewInAddress === 'mine' && !(own.known && ownEmployeeId === null)) {
     tab = 'mine'
-  } else if (seesOthers && searchParams.size === 0) {
+  } else if (organisation && searchParams.size === 0) {
     // The page starts with today's status. (A link with filters opens the records.)
     tab = 'daily'
   }
@@ -123,22 +119,16 @@ export default function AttendancePage({ personal = false }) {
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
   const attendance = useListAttendanceQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId || tab === 'daily' })
 
-  // Search and Employee: HR / Super Admin (Organisation tab) and Department Heads (Team tab).
-  // Department and Designation: only HR / Super Admin.
-  const showPeopleFilters = seesOthers && tab === 'records'
-  // The Employee filter choices: everyone (HR / Super Admin), or a head's team
-  // (the backend answers a Department Head with their team only).
-  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !seesOthers })
+  // Search and Employee: HR / Super Admin only (Organisation tab).
+  // Department and Designation: also only HR / Super Admin.
+  const showPeopleFilters = organisation && tab === 'records'
+  // The Employee filter choices are everyone (HR / Super Admin).
+  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('departments:view') })
   const designations = useListDesignationsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('designations:view') })
 
-  // Choices for the Employee filter: "All employees" (or "Whole team"), then every
-  // employee or team member (up to 100).
-  let allEmployeesLabel = 'All employees'
-  if (team) {
-    allEmployeesLabel = 'Whole team'
-  }
-  const employeeOptions = [{ value: '', label: allEmployeesLabel }]
+  // Choices for the Employee filter: "All employees", then every employee (up to 100).
+  const employeeOptions = [{ value: '', label: 'All employees' }]
   if (employees.data) {
     for (const employee of employees.data.items) {
       employeeOptions.push({ value: employee.id, label: '#' + employee.employeeCode + ' ' + fullName(employee) })
@@ -162,7 +152,7 @@ export default function AttendancePage({ personal = false }) {
   // Nobody corrects their own attendance, so "Mine" has no Correct buttons.
   // Corrections are for HR / Super Admin only (never a Department Head).
   const canCorrect = organisation && can('attendance:manage') && tab !== 'mine'
-  // Clocking in is personal: never on the organisation's or the team's views.
+  // Clocking in is personal: never on the organisation's views.
   const canClock = can('attendance:clock') && Boolean(own.employee) && (!seesOthers || tab === 'mine')
   const filtered = Boolean(params.search || params.from || params.to || params.status || params.employeeId || params.departmentId || params.designationId)
 
@@ -233,15 +223,11 @@ export default function AttendancePage({ personal = false }) {
   let pageDescription = 'Your clock-in and clock-out history.'
   if (organisation && tab !== 'mine') {
     pageDescription = 'Where everyone is today, and all earlier records.'
-  } else if (team) {
-    pageDescription = 'The attendance of your department. HR corrects mistakes.'
   }
 
   let pageHeading = 'My Attendance'
   if (organisation && tab !== 'mine') {
     pageHeading = 'Attendance'
-  } else if (team) {
-    pageHeading = 'Team Attendance'
   }
 
   return (
@@ -296,7 +282,7 @@ export default function AttendancePage({ personal = false }) {
                 options={employeeOptions}
               />
             ) : null}
-            {/* Department and Designation: HR / Super Admin only (a head's team is one department). */}
+            {/* Department and Designation: HR / Super Admin only. */}
             {showMore && showPeopleFilters && organisation && can('departments:view') ? (
               <FilterSelect
                 id="attendance-department"
@@ -326,8 +312,8 @@ export default function AttendancePage({ personal = false }) {
               ]}
               className="sm:ml-auto"
             />
-            {/* Attendance Report: the same filters as the list (the backend keeps Employees to their own
-                records, and a Department Head to their own and their team's). */}
+            {/* Attendance Report: the same filters as the list (the backend keeps
+                Employees and Department Heads to their own records). */}
             <ExportButtons
               path="/attendance/export"
               params={{ ...params, ...peopleFilters }}
@@ -349,7 +335,7 @@ export default function AttendancePage({ personal = false }) {
                   <TableRow className="hover:bg-transparent">
                     {/* Below 1024px the times, shift and correction move under the
                         employee (or under the date on your own list).
-                        The Employee column: HR / Super Admin and Department Heads. */}
+                        The Employee column: HR / Super Admin. */}
                     <TableHead className={showPeopleFilters ? 'hidden lg:table-cell' : undefined}>Date</TableHead>
                     {showPeopleFilters ? <TableHead>Employee</TableHead> : null}
                     <TableHead className="hidden lg:table-cell">Shift</TableHead>
@@ -371,12 +357,6 @@ export default function AttendancePage({ personal = false }) {
                       {showPeopleFilters ? (
                         <TableCell>
                           <span className="font-medium">{fullName(record.employee)}</span>
-                          {/* A head's records also contain their own. */}
-                          {team && record.employee && record.employee.id === ownEmployeeId ? (
-                            <Link to="/my-attendance" className="ml-2">
-                              <Badge variant="outline">You</Badge>
-                            </Link>
-                          ) : null}
                           <span className="block text-xs text-muted-foreground">#{record.employee ? record.employee.employeeCode : ''}</span>
                           <AttendanceNote record={record} showDate />
                         </TableCell>

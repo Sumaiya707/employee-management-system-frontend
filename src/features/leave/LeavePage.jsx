@@ -66,11 +66,11 @@ const STATUS_TABS = [
   { value: 'cancelled', label: LEAVE_STATUS_LABELS.cancelled },
 ]
 
-// One row of the leave table (organisation or team view; My Leave uses MyLeaveList).
+// One row of the leave table (organisation view; My Leave uses MyLeaveList).
 // Clicking the row or its button opens the details. On hover the row gets a soft
 // petrol tint and the arrow of its button moves a little to the right.
 //   canReview  the user may approve / reject, so pending requests say "Review"
-//   isOwn      a head's own request in the team list: marked "You"
+//   isOwn      the user's own request in the organisation list: marked "You"
 //   onOpen     opens the details dialog for this request
 function LeaveRow({ leave, canReview, isOwn, onOpen }) {
   let buttonText = 'View'
@@ -178,19 +178,16 @@ export default function LeavePage({ personal = false }) {
 
   // Who sees more than their own requests?
   //   organisation - HR / Super Admin (scope "all"): everyone's requests
-  //   team         - Department Head (scope "department"): their own requests and
-  //                  their current team's (the backend decides who is in the team)
-  // On /my-leave both are false: only the own requests.
+  // Employees and Department Heads always see only their own requests.
   const organisation = scope === 'all' && !personal
-  const team = scope === 'department' && !personal
-  const seesOthers = organisation || team
+  const seesOthers = organisation
   const canRequest = can('leave:request') && Boolean(own.employee)
   const requestOpen = canRequest && searchParams.get('new') === '1'
   const ownEmployeeId = own.employee ? own.employee.id : null
 
   // The views, kept in the address bar (?view=history) and chosen from the
   // sidebar dropdown:
-  //   "inbox"   - HR, Super Admin and Department Heads: the requests to decide
+  //   "inbox"   - HR and Super Admin: the requests to decide
   //   "history" - every request (Employees: their own)
   //   "mine"    - only the own requests: the personal page, or HR / Super Admin
   //               with their own employee record
@@ -209,9 +206,9 @@ export default function LeavePage({ personal = false }) {
     view = 'inbox'
   }
 
-  // Search and Employee: HR / Super Admin and Department Heads, on All requests.
-  // Department: only HR / Super Admin.
-  const showEmployeeFilter = seesOthers && view === 'history'
+  // Search and Employee: HR / Super Admin, on All requests. Department: also only
+  // HR / Super Admin.
+  const showEmployeeFilter = organisation && view === 'history'
 
   // Which employee's requests to show: the chosen one (Organisation tab),
   // or always the own record on "Mine".
@@ -256,15 +253,9 @@ export default function LeavePage({ personal = false }) {
     statusTabs.push({ value: tab.value, label: <StatusLabel label={tab.label} count={count} /> })
   }
 
-  // Choices for the Employee filter: "All employees" (or "Whole team"), then every
-  // employee or team member (up to 100). The backend answers a Department Head
-  // with their team only.
-  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !seesOthers })
-  let allEmployeesLabel = 'All employees'
-  if (team) {
-    allEmployeesLabel = 'Whole team'
-  }
-  const employeeOptions = [{ value: '', label: allEmployeesLabel }]
+  // Choices for the Employee filter: "All employees", then every employee (up to 100).
+  const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
+  const employeeOptions = [{ value: '', label: 'All employees' }]
   if (employees.data) {
     for (const employee of employees.data.items) {
       employeeOptions.push({ value: employee.id, label: '#' + employee.employeeCode + ' ' + fullName(employee) })
@@ -337,22 +328,16 @@ export default function LeavePage({ personal = false }) {
     emptyText = 'Try other filters or clear them.'
   } else if (params.status) {
     emptyTitle = 'No ' + LEAVE_STATUS_LABELS[params.status].toLowerCase() + ' requests'
-  } else if (team) {
-    emptyText = 'Requests from your team appear here.'
   } else if (canRequest) {
     emptyText = 'Requests you submit will appear here.'
   }
 
   // My Leave: only the own requests, with the own balance above them. Employees
-  // always see this; HR and Super Admin on their "My leave" tab; Department Heads
-  // on /my-leave (never on the team's page).
+  // and Department Heads always see this; HR and Super Admin on their "My leave" tab.
   const isMyLeave = !seesOthers || view === 'mine'
 
-  // Approve / reject (leave:approve):
-  //   - HR / Super Admin: any request except their own.
-  //   - Department Head: only a team member's request, never their own (rule L1).
-  //     The backend checks again that the request belongs to their current team,
-  //     and that nobody decided it yet (the first decision counts).
+  // Approve / reject (leave:approve): HR / Super Admin may decide any request
+  // except their own. The backend checks the same rule.
   function canReviewRow(leave) {
     let isOwn = false
     if (ownEmployeeId && leave.employee && leave.employee.id === ownEmployeeId) {
@@ -369,8 +354,6 @@ export default function LeavePage({ personal = false }) {
   let pageHeading = 'My Leave'
   if (organisation && view !== 'mine') {
     pageHeading = 'Leave Requests'
-  } else if (team) {
-    pageHeading = 'Team Leave'
   }
   useEffect(() => {
     document.title = pageTitle(pageHeading)
@@ -388,9 +371,8 @@ export default function LeavePage({ personal = false }) {
     )
   }
 
-  // "Request leave": everyone with an employee record, except on the team's page
-  // (a Department Head requests their own leave on My Leave).
-  const showRequestButton = canRequest && !team
+  // "Request leave": everyone with an employee record.
+  const showRequestButton = canRequest
   // The report of everyone's balances: HR / Super Admin, on "To decide" and
   // "All requests" (never on their own "My leave").
   const showBalanceReport = organisation && view !== 'mine'
@@ -471,8 +453,8 @@ export default function LeavePage({ personal = false }) {
                   ]}
                   className="min-w-40 flex-1 sm:flex-none"
                 />
-                {/* Leave Requests Report: the same filters as the list (the backend keeps Employees to their own
-                    requests, and a Department Head to their own and their team's). */}
+                {/* Leave Requests Report: the same filters as the list (the backend
+                    keeps Employees and Department Heads to their own requests). */}
                 <ExportButtons
                   path="/leaves/export"
                   params={{ ...params, ...peopleFilters }}
@@ -548,7 +530,7 @@ export default function LeavePage({ personal = false }) {
               title={emptyTitle}
               text={emptyText}
               action={
-                !filtered && canRequest && !team ? (
+                !filtered && canRequest ? (
                   <Button size="sm" onClick={() => setRequestOpen(true)}>
                     Request leave
                   </Button>
@@ -583,7 +565,7 @@ export default function LeavePage({ personal = false }) {
                         key={leave.id}
                         leave={leave}
                         canReview={canReviewRow(leave)}
-                        isOwn={team && Boolean(leave.employee) && leave.employee.id === ownEmployeeId}
+                        isOwn={Boolean(leave.employee && ownEmployeeId && leave.employee.id === ownEmployeeId)}
                         onOpen={() => setSelectedId(leave.id)}
                       />
                     ))}

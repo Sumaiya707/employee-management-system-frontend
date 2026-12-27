@@ -1,17 +1,13 @@
 // What waits for HR or the Super Admin: pending leave requests. Nothing is
-// decided here: every row opens the page where the work is done. Under the
-// list: the AI Work Coordinator counts (MonitorSummary).
+// decided here: every row opens the page where the work is done.
 // Styled as the same dashboard card as the Employee Dashboard sections.
-import { ChevronRightIcon, SparklesIcon } from 'lucide-react'
+import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
 import { useSession } from '@/features/auth/useSession'
 import { useListLeavesQuery } from '@/features/leave/leaveApi'
-import { useListMonitorCasesQuery } from '@/features/monitor/monitorApi'
-import { groupCases } from '@/features/monitor/monitorLabels'
 import { formatDate, fullName } from '@/lib/format'
-import { cn } from '@/lib/utils'
 import { SectionCard, ViewAllLink } from './cards'
 
 // One thing to do: a link with a title, a small text and a status badge.
@@ -34,106 +30,13 @@ function TodoRow({ to, title, text, badge }) {
   )
 }
 
-// The two AI Work Coordinator tile colours: signal lime for attention and
-// district black for waiting. Dark mode keeps the existing accent-soft and
-// verified-surface styles.
-const TILE_TONES = {
-  attention: {
-    card: 'border-[#A3D823] bg-[#C2FF3D] hover:bg-[#B4F023] dark:border-[#7d9c47] dark:bg-[#354d1f] dark:hover:bg-[#3f5c25]',
-    value: 'text-[#050505] dark:text-[#d6f293]',
-    label: 'text-[#050505] dark:text-[#edf6dd]',
-    hint: 'text-[#050505]/75 dark:text-[#c3d7a5]',
-  },
-  glacier: {
-    card: 'border-[#050505] bg-[#050505] hover:bg-[#111413] dark:border-[#3c6353] dark:bg-[#0d1d17] dark:hover:bg-[#122720]',
-    value: 'text-[#C2FF3D] dark:text-[#c2ec74]',
-    label: 'text-[#F4F4F1] dark:text-[#f8f3e8]',
-    hint: 'text-[#F4F4F1]/75 dark:text-[#b8ccc0]',
-  },
-}
-
-// One AI Work Coordinator number: a link with the number, a label and a short hint.
-// tone: "attention" or "glacier" (see TILE_TONES).
-function MonitorTile({ to, value, label, hint, tone }) {
-  const colours = TILE_TONES[tone]
-  return (
-    <Link
-      to={to}
-      className={cn(
-        'block rounded-lg border p-4 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        colours.card,
-      )}
-    >
-      <span className={cn('block font-display text-2xl leading-none font-semibold tracking-[-0.02em] tabular-nums', colours.value)}>{value}</span>
-      <span className={cn('mt-2 block text-sm font-medium', colours.label)}>{label}</span>
-      <span className={cn('mt-0.5 block text-xs leading-relaxed', colours.hint)}>{hint}</span>
-    </Link>
-  )
-}
-
-// The AI Work Coordinator in two numbers that are never added together:
-//   Needs your attention  open cases THIS user can act on
-//   Waiting on others     every other active case they can see (someone else acts,
-//                         or a request already waits for a decision)
-// The backend decides which cases this user may see and whether they can act on
-// each one (canAct); groupCases sorts them exactly like the AI Work Coordinator page does.
-// Only the counts are shown here: names and details stay on the AI Work Coordinator page.
-// "active" is the same request the AI Work Coordinator page makes, so both share one answer.
-function MonitorSummary() {
-  const active = useListMonitorCasesQuery('active')
-
-  let content
-  if (active.isLoading) {
-    content = <LoadingRows rows={1} className="p-0" />
-  } else if (active.isError) {
-    content = (
-      <p className="text-small text-muted-foreground">
-        The AI Work Coordinator could not be loaded right now.{' '}
-        <Link to="/ai-work-coordinator?tab=needs-attention" className="text-accent underline-offset-4 hover:underline">
-          Open AI Work Coordinator
-        </Link>
-      </p>
-    )
-  } else {
-    const groups = groupCases(active.data, [])
-    const needsCount = groups.needsYou.length
-    // One case: open it directly. More: open the AI Work Coordinator list.
-    let needsLink = '/ai-work-coordinator?tab=needs-attention'
-    if (needsCount === 1) {
-      needsLink = '/ai-work-coordinator/' + groups.needsYou[0].id
-    }
-    content = (
-      <div className="grid grid-cols-2 gap-3">
-        <MonitorTile
-          to={needsLink}
-          value={needsCount}
-          label="Needs your attention"
-          hint="Open problems you can fix"
-          tone="attention"
-        />
-        <MonitorTile to="/ai-work-coordinator?tab=needs-attention" value={groups.waiting.length} label="Waiting on others" hint="Someone else acts, or a request already waits" tone="glacier" />
-      </div>
-    )
-  }
-
-  return (
-    <div className="mt-6 border-t border-border/80 pt-4">
-      <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold">
-        <SparklesIcon className="size-4 text-accent" aria-hidden="true" />
-        AI Work Coordinator
-      </h3>
-      {content}
-    </div>
-  )
-}
-
-// For example "Casual Leave · 14 Dec 2026 – 15 Dec 2026 · 2 days".
+// For example "Casual Leave ? 14 Dec 2026 ? 15 Dec 2026 ? 2 days".
 function leaveText(leave) {
   let dates = formatDate(leave.startDate)
   if (leave.endDate !== leave.startDate) {
-    dates = dates + ' – ' + formatDate(leave.endDate)
+    dates = dates + ' ? ' + formatDate(leave.endDate)
   }
-  return leave.leaveTypeName + ' · ' + dates + ' · ' + leave.days + (leave.days === 1 ? ' day' : ' days')
+  return leave.leaveTypeName + ' ? ' + dates + ' ? ' + leave.days + (leave.days === 1 ? ' day' : ' days')
 }
 
 export function TodoSection({ title }) {
@@ -143,7 +46,7 @@ export function TodoSection({ title }) {
 
   if (leaves.isLoading) {
     return (
-      <SectionCard title={title} description="Pending leave requests and AI Work Coordinator cases">
+      <SectionCard title={title} description="Pending leave requests">
         <LoadingRows rows={3} className="p-0" />
       </SectionCard>
     )
@@ -166,10 +69,10 @@ export function TodoSection({ title }) {
   }
 
   return (
-    // The badge counts every waiting item: all pending leave requests.
+    // The badge counts all pending leave requests.
     <SectionCard
       title={title}
-      description="Pending leave requests and AI Work Coordinator cases"
+      description="Pending leave requests"
       action={leaveLink}
       count={pendingCount}
     >
@@ -188,7 +91,6 @@ export function TodoSection({ title }) {
           ))}
         </ul>
       ) : null}
-      <MonitorSummary />
     </SectionCard>
   )
 }

@@ -46,11 +46,11 @@ export const departmentsApi = baseApi.injectEndpoints({
     // employeeId = the new head, or null to remove the head. The backend checks
     // that the person is an active employee of THIS department whose login role is
     // Department Head, and that a new head goes only to an active department.
-    // The dashboard is refreshed too, because a head's team summary depends on it.
+    // The dashboard and task lists are refreshed too, because Team Tasks depend on the department head.
     setDepartmentHead: build.mutation({
       query: ({ id, employeeId }) => ({ url: '/departments/' + id + '/head', method: 'PATCH', body: { employeeId: employeeId } }),
       transformResponse: (response) => response.data.department,
-      invalidatesTags: ['Department', 'Dashboard'],
+      invalidatesTags: ['Department', 'Dashboard', 'Task'],
     }),
 
     // DELETE /api/departments/:id

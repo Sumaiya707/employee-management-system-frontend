@@ -134,7 +134,7 @@ function HeadForm({ department, onDone, onCancel }) {
     <>
       <DialogHeader>
         <DialogTitle>Head of {department.name}</DialogTitle>
-        <DialogDescription>The head sees a short directory of this department's team, their attendance and their leave requests.</DialogDescription>
+        <DialogDescription>The head can assign and review Team Tasks for this department's employees.</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
         {formError ? <Alert variant="danger">{formError}</Alert> : null}

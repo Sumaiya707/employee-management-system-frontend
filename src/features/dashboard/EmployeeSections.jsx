@@ -1,13 +1,11 @@
 // Employee Dashboard section variants (the backend's "personal" layout only).
 // Every section here reuses the existing APIs, hooks and primitives; other role
-// dashboards keep using SharedSections, MyTodaySection and AnnouncementCards.
+// dashboards keep using SharedSections and MyTodaySection.
 import { CalendarCheckIcon, CalendarDaysIcon, ChevronRightIcon, Clock3Icon, ListTodoIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { AnnouncementRows } from '@/features/announcements/AnnouncementCards'
-import { useListAnnouncementsQuery } from '@/features/announcements/announcementsApi'
 import { useGetTodayAttendanceQuery, useListAttendanceQuery } from '@/features/attendance/attendanceApi'
 import { TodayAttendanceCard } from '@/features/attendance/TodayAttendanceCard'
 import { useSession } from '@/features/auth/useSession'
@@ -382,8 +380,8 @@ export function MyAttendanceSection({ data }) {
   )
 }
 
-// The next 7 days from My Schedule: shifts, holidays, leave, events (also on days
-// off / holidays / leave), day off and no-shift entries.
+// The next 7 days from My Schedule: shifts, holidays, leave (also on days off /
+// holidays / leave), day off and no-shift entries.
 export function UpcomingScheduleSection() {
   const { can } = useSession()
   const canView = can('roster:view')
@@ -461,7 +459,7 @@ export function UpcomingScheduleSection() {
   )
 }
 
-// ---- Bottom row: My tasks (6 cols) + Announcements (6 cols) ----
+// ---- Bottom row: My tasks (full width) ----
 
 export function MyTasksSection() {
   const { can } = useSession()
@@ -563,34 +561,6 @@ export function MyTasksSection() {
         ) : null}
         {list}
       </CardContent>
-    </Card>
-  )
-}
-
-export function EmployeeAnnouncementsSection() {
-  const announcements = useListAnnouncementsQuery({ limit: 3 })
-
-  let content
-  if (announcements.isLoading) {
-    content = <LoadingRows rows={3} className="p-0" />
-  } else if (announcements.isError) {
-    content = <ErrorState error={announcements.error} onRetry={announcements.refetch} className="py-6" />
-  } else {
-    content = <AnnouncementRows announcements={announcements.data.items} emptyText="No announcements right now." />
-  }
-
-  return (
-    <Card className="flex min-w-0 flex-1 flex-col">
-      <CardHeader>
-        <div className="min-w-0">
-          <CardTitle>Announcements</CardTitle>
-          <CardDescription>Latest company updates</CardDescription>
-        </div>
-        <div className="ml-auto">
-          <ViewAllLink to="/announcements" />
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-1 flex-col">{content}</CardContent>
     </Card>
   )
 }

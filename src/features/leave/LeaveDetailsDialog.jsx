@@ -85,9 +85,9 @@ function DocumentsSection({ leave, canChange }) {
     }
   }
 
-  // A Department Head looking at a team member's request: the backend sends no
-  // documents at all (attachments is []), only hasDocuments true / false. So no
-  // file names, no View and no Download; only this note when documents exist.
+  // When restricted documents are not sent (attachments is []), only
+  // hasDocuments true / false arrives. So no file names, no View and no
+  // Download; only this note when documents exist.
   if (leave.hasDocuments === true && attachments.length === 0) {
     return (
       <div className="flex flex-col gap-2">
@@ -233,8 +233,7 @@ function ExcessFields({ leave, excess, onChange, balances }) {
 }
 
 // One leave request with the actions the user may take on it:
-//   canReview  approve / reject (leave:approve, organisation scope or a Department
-//              Head's team request, never your own)
+//   canReview  approve / reject (leave:approve, HR / Super Admin, never your own)
 //   canCancel  cancel own pending request (leave:request)
 //   inDialog   false in the leave inbox, where the same details are part of the page
 export function LeaveDetails({ leave, canReview, canCancel, inDialog = true, onClose }) {

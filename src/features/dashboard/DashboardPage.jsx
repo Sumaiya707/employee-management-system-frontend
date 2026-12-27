@@ -7,8 +7,7 @@
 // The backend decides the layout from the logged-in user's role:
 //   "admin"        → Super Admin → AdminDashboard
 //   "organisation" → HR          → HrDashboard
-//   "personal"     → Employee    → EmployeeDashboard
-//   "personal" with data.team → Department Head → DepartmentHeadDashboard
+//   "personal"     → Employee / Department Head → EmployeeDashboard
 //
 // Above every dashboard: the compact welcome header (WelcomeBanner) with the
 // greeting, the date and role/designation, and the quick actions.
@@ -18,7 +17,6 @@ import { todayInBangladesh } from '@/lib/calendarDates'
 import { formatDate } from '@/lib/format'
 import { AdminDashboard } from './AdminDashboard'
 import { useGetDashboardQuery } from './dashboardApi'
-import { DepartmentHeadDashboard } from './DepartmentHeadDashboard'
 import { EmployeeDashboard } from './EmployeeDashboard'
 import { HrDashboard } from './HrDashboard'
 import { QuickActions } from './QuickActions'
@@ -52,10 +50,6 @@ function SelectedDashboard({ data }) {
   if (data.layout === 'organisation') {
     return <HrDashboard data={data} />
   }
-  // The backend sends "team" only to Department Heads.
-  if (data.layout === 'personal' && data.team !== undefined) {
-    return <DepartmentHeadDashboard data={data} />
-  }
   if (data.layout === 'personal') {
     return <EmployeeDashboard data={data} />
   }
@@ -71,15 +65,15 @@ export default function DashboardPage() {
   // Header line: today's date and the role, or the employee's designation.
   // e.g. "Dec 16, 2026 · HR" / "Dec 16, 2026 · Software Engineer".
   let meta = getTodayText()
-  const isEmployee = dashboard.data?.layout === 'personal' && dashboard.data.team === undefined
-  const designation = isEmployee ? dashboard.data?.me?.employee?.designation?.name : null
+  const isPersonal = dashboard.data?.layout === 'personal'
+  const designation = isPersonal ? dashboard.data?.me?.employee?.designation?.name : null
   if (designation) {
     meta = meta + ' · ' + designation
   } else if (user.role) {
     meta = meta + ' · ' + user.role.name
   }
 
-  // The quick actions need the dashboard answer (it tells the role and the team).
+  // The quick actions need the dashboard answer and the user's role.
   let actions = null
   if (dashboard.data) {
     actions = <QuickActions data={dashboard.data} />

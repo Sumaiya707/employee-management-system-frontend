@@ -1,5 +1,5 @@
-// The leave approval inbox (HR, Super Admin and Department Heads): the pending
-// requests on the left, the chosen one with Approve / Reject on the right.
+// The leave approval inbox (HR and Super Admin): the pending requests on the
+// left, the chosen one with Approve / Reject on the right.
 // Phones and tablets show the list first, then the chosen request.
 //   ownEmployeeId  the user's own employee record id, or null. Own requests are
 //                  left out: nobody decides their own leave.

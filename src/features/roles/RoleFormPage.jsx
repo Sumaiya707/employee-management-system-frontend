@@ -48,7 +48,6 @@ const MODULE_LABELS = {
   employees: 'Employees',
   leave: 'Leave',
   profile: 'My profile',
-  reports: 'Reports',
   roles: 'Roles & permissions',
   roster: 'Roster',
   shifts: 'Shifts',
@@ -142,7 +141,7 @@ function RoleForm({ role, catalogue }) {
   const isSuperAdminRole = Boolean(role && role.isSuperAdmin)
   const isSystemRole = Boolean(role && role.isSystem)
   const isOwnRole = Boolean(role && user.role && user.role.id === role.id)
-  // The Department Head role: its scope "department" (Department team) cannot be changed.
+  // The Department Head role: its scope "department" (Team Tasks) cannot be changed.
   const isDepartmentScope = Boolean(role && role.dataScope === 'department')
   const readOnly = !can('roles:manage') || isSuperAdminRole || isOwnRole
   const [createRole] = useCreateRoleMutation()
@@ -185,7 +184,7 @@ function RoleForm({ role, catalogue }) {
         const changes = {}
         if (!role.isSystem && values.name.trim() !== role.name) changes.name = values.name.trim()
         if (values.description.trim() !== (role.description || '')) changes.description = values.description.trim()
-        // A Department team scope is never sent: it stays as it is.
+        // The department scope is never sent: it stays as it is.
         if (!isDepartmentScope && values.dataScope !== role.dataScope) changes.dataScope = values.dataScope
 
         // The permissions changed if the number is different, or if any ticked
@@ -248,9 +247,9 @@ function RoleForm({ role, catalogue }) {
           </FormField>
           {isDepartmentScope ? (
             // Shown only, not part of the form, so it can never be changed or sent.
-            <FormField id="dataScope" label="Data scope" hint="Own records plus the team of the department they head. Cannot be changed.">
+            <FormField id="dataScope" label="Data scope" hint="Own records, plus Team Tasks for the department they head. Cannot be changed.">
               <NativeSelect id="dataScope" aria-describedby="dataScope-hint" disabled defaultValue="department">
-                <option value="department">Department team</option>
+                <option value="department">Department (Team Tasks)</option>
               </NativeSelect>
             </FormField>
           ) : (

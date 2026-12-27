@@ -7,13 +7,10 @@ import {
   Briefcase,
   Building2,
   CalendarClock,
-  CalendarDays,
   CalendarOff,
   Clock,
-  FileText,
   KeyRound,
   ListChecks,
-  Megaphone,
   ShieldCheck,
   UserCog,
   UserRound,
@@ -37,7 +34,6 @@ const DEFAULTS = { search: '', module: '', action: '', from: '', to: '' }
 // The modules that write log entries, with the actions each one logs
 // (the same names the backend services use when they call logActivity).
 const MODULES = [
-  { value: 'announcements', label: 'Announcements', actions: ['announcement.create', 'announcement.update', 'announcement.publish', 'announcement.delete'] },
   { value: 'attendance', label: 'Attendance', actions: ['attendance.clock_in', 'attendance.clock_out', 'attendance.add', 'attendance.correct'] },
   { value: 'auth', label: 'Login & password', actions: ['auth.login', 'auth.login_failed', 'auth.login_blocked', 'auth.logout', 'auth.password_change'] },
   { value: 'departments', label: 'Departments', actions: ['department.create', 'department.update', 'department.activate', 'department.deactivate', 'department.delete'] },
@@ -47,7 +43,6 @@ const MODULES = [
     label: 'Employees',
     actions: ['employee.create', 'employee.update', 'employee.password_reset', 'employee_document.upload', 'employee_document.delete'],
   },
-  { value: 'events', label: 'Events', actions: ['event.create', 'event.update', 'event.delete', 'event.cover_update', 'event.cover_remove'] },
   {
     value: 'leave',
     label: 'Leave',
@@ -66,7 +61,6 @@ const MODULES = [
     ],
   },
   { value: 'profile', label: 'Profile', actions: ['profile.update', 'profile.photo_update', 'profile.photo_remove'] },
-  { value: 'reports', label: 'Reports', actions: ['report.export'] },
   { value: 'roles', label: 'Roles', actions: ['role.create', 'role.update', 'role.activate', 'role.deactivate', 'user.permissions_update'] },
   {
     value: 'tasks',
@@ -125,16 +119,13 @@ function groupByDay(logs) {
 // The icon and its circle colour on the timeline, one per module, so each module
 // is told apart at a glance. (Class names written out in full so Tailwind finds them.)
 const MODULE_STYLES = {
-  announcements: { icon: Megaphone, color: 'bg-[#004D3D] dark:bg-[#1b6e57]' },
   attendance: { icon: Clock, color: 'bg-[#050505] dark:bg-[#274238]' },
   auth: { icon: KeyRound, color: 'bg-[#333A3F] dark:bg-[#2e4a3f]' },
   departments: { icon: Building2, color: 'bg-[#55585D] dark:bg-[#3a5148]' },
   designations: { icon: Briefcase, color: 'bg-[#6B5418] dark:bg-[#5a4a25]' },
   employees: { icon: Users, color: 'bg-[#004D3D] dark:bg-[#237e66]' },
-  events: { icon: CalendarDays, color: 'bg-[#050505] dark:bg-[#3f5b3e]' },
   leave: { icon: CalendarOff, color: 'bg-[#6B5418] dark:bg-[#6a5324]' },
   profile: { icon: UserRound, color: 'bg-[#333A3F] dark:bg-[#2f5a52]' },
-  reports: { icon: FileText, color: 'bg-[#004D3D] dark:bg-[#4f6a38]' },
   roles: { icon: ShieldCheck, color: 'bg-[#050505] dark:bg-[#2c4a40]' },
   tasks: { icon: ListChecks, color: 'bg-[#55585D] dark:bg-[#3e5549]' },
   shifts: { icon: CalendarClock, color: 'bg-[#333A3F] dark:bg-[#33574d]' },

@@ -5,7 +5,7 @@
 //     "Shift types"    - the regular shifts (create, edit, activate / deactivate)
 //     "My roster"      - only with their own employee record
 //   Employees and Department Heads see only "My Roster": their own entries,
-//   read-only. A head's team is on Team Roster (TeamRosterPage.jsx).
+//   read-only.
 // Buttons that change something are shown only with shifts:manage; the backend
 // checks every action again.
 import { useSearchParams } from 'react-router'
@@ -30,8 +30,7 @@ export default function ShiftsPage() {
 
   // Anyone without the shift list: only their own roster.
   if (scope !== 'all' || !can('shifts:view')) {
-    // The backend also sends the team's entries to a Department Head, so the
-    // own id must be known first.
+    // The own id must be known first, so the page never lists anyone else's shifts.
     const isReady = scope === 'self' || ownEmployeeId !== null
     return (
       <>

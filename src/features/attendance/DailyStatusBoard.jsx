@@ -1,7 +1,5 @@
-// "Daily status" on the Attendance page (HR / Super Admin) and Team Attendance
-// (Department Heads): where everyone is on one day (GET /api/attendance/daily).
-// A Department Head gets only their current team from the backend (not themselves),
-// so for them there is no Department filter.
+// "Daily status" on the Attendance page (HR / Super Admin): where everyone is on
+// one day (GET /api/attendance/daily).
 // The backend works the statuses out when asked (nothing is stored); the rules are
 // explained in DAY_STATUS_LABELS (lib/format.js). Here they are put in four groups.
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from 'lucide-react'
@@ -110,7 +108,7 @@ export function DailyStatusBoard() {
   const daily = useGetDailyStatusQuery({ date: date, departmentId: departmentId, search: search, page: page, limit: 100 })
 
   // The Department filter is shown only to HR / Super Admin (scope "all") who may
-  // see departments. A Department Head's team is always one department.
+  // see departments.
   const canViewDepartments = can('departments:view') && scope === 'all'
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !canViewDepartments })
   const departmentOptions = [{ value: '', label: 'All departments' }]
@@ -141,9 +139,6 @@ export function DailyStatusBoard() {
   }
 
   let emptyText = 'Employees who had joined by this day appear here.'
-  if (scope === 'department') {
-    emptyText = 'Your team members who had joined by this day appear here.'
-  }
   if (search) {
     emptyText = 'No employees match this search. Try another name or employee ID.'
   }

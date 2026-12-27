@@ -1,7 +1,7 @@
 // HR dashboard (the backend sends layout "organisation"): run the office, and my own day.
 // The welcome band with quick actions is above it (DashboardPage).
-//   KPI row       Pending leave · Clocked in today · Current employees · Needs attention
-//   Row 2         HR's to-do list (with the AI Monitor counts) 8 cols + company attendance 4 cols
+//   KPI row       Pending leave ? Clocked in today ? Current employees
+//   Row 2         HR's to-do list 8 cols + company attendance 4 cols
 //   Row 3         My workday 8 cols (when HR has an employee record) + this month 4 cols
 //                 (without an employee record: people by department 8 cols + this month 4 cols)
 //   Row 4         people by department + recent activity (6 cols each)

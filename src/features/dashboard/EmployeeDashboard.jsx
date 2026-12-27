@@ -1,14 +1,13 @@
-// Employee dashboard (the backend sends layout "personal"): my day, my month,
-// my leave, my tasks and what is coming up.
+// Personal dashboard (the backend sends layout "personal" for Employees and
+// Department Heads): my day, my month, my leave, my tasks and what is coming up.
 // (The compact greeting header is in DashboardPage.)
 //   12 columns from xl:
 //     KPI row        Today · This month · Pending leave · Open tasks
 //     Row 2          My workday (8) + My leave (4)
 //     Row 3          My attendance (8) + Upcoming schedule (4)
-//     Row 4          My tasks (6) + Announcements (6)
+//     Row 4          My tasks (full width)
 //   Below xl everything stacks in one column.
 import {
-  EmployeeAnnouncementsSection,
   EmployeeKpiRow,
   MyAttendanceSection,
   MyLeaveSection,
@@ -35,11 +34,8 @@ export function EmployeeDashboard({ data }) {
         <div className="flex min-w-0 flex-col xl:col-span-4">
           <UpcomingScheduleSection />
         </div>
-        <div className="flex min-w-0 flex-col xl:col-span-6">
+        <div className="flex min-w-0 flex-col xl:col-span-12">
           <MyTasksSection />
-        </div>
-        <div className="flex min-w-0 flex-col xl:col-span-6">
-          <EmployeeAnnouncementsSection />
         </div>
       </div>
     </div>

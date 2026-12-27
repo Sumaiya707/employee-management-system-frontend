@@ -1,7 +1,7 @@
 // Super Admin dashboard (the backend sends layout "admin"): decide and oversee.
 // The welcome band with quick actions is above it (DashboardPage).
-//   KPI row       Pending leave · Clocked in today · Current employees · Needs attention
-//   Row 2         what waits for a decision (with the AI Monitor counts) 8 cols
+//   KPI row       Pending leave ? Clocked in today ? Current employees
+//   Row 2         what waits for a decision 8 cols
 //                 + company attendance today 4 cols
 //   Row 3         people by department 8 cols + this month's figures 4 cols
 //   Row 4         recent activity (full width)

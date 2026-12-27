@@ -1,5 +1,5 @@
 // "My workday": the logged-in person's own clock in / clock out, today's shift and
-// the lunch timer, in one card. Used on the HR and Department Head dashboards;
+// the lunch timer, in one card. Used on the HR and personal dashboards;
 // it follows the Employee Dashboard's "My workday" card: deep-teal status band
 // with the lunch line in the footer.
 import { Link } from 'react-router'

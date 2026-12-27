@@ -1,4 +1,4 @@
-// Today's attendance as ONE divided bar (Super Admin, HR and Department Head).
+// Today's attendance as ONE divided bar (Super Admin and HR).
 // Every person is in at most one part. People with no shift today, or on one of
 // their holidays, are not counted (the backend decides).
 //   attendance  { date, isHoliday, clockedIn, stillWorking, finished, onLeave, notClockedInYet }

@@ -24,19 +24,13 @@ import {
   CalendarCogIcon,
   CalendarDaysIcon,
   CalendarRangeIcon,
-  ClipboardCheckIcon,
   ClipboardListIcon,
   Clock3Icon,
   HistoryIcon,
   IdCardIcon,
-  InboxIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
-  MegaphoneIcon,
-  MessageSquareWarningIcon,
-  ShieldAlertIcon,
   ShieldCheckIcon,
-  SparklesIcon,
   UsersIcon,
 } from 'lucide-react'
 import { dataScope } from '@/lib/permissions'
@@ -78,7 +72,7 @@ const MY_WORK_ITEMS = [
   // HR finds their own records inside Attendance and Leave below.
   { label: 'My Attendance', icon: CalendarClockIcon, scopes: ['self'], pages: [{ to: '/attendance', permission: 'attendance:view' }] },
   { label: 'My Leave', icon: CalendarDaysIcon, scopes: ['self'], pages: [{ to: '/leave', permission: 'leave:view' }] },
-  // A Department Head has own pages for this: /attendance and /leave are the team's.
+  // A Department Head has personal routes for these (their /tasks page is Team Tasks).
   { label: 'My Attendance', icon: CalendarClockIcon, scopes: ['department'], pages: [{ to: '/my-attendance', permission: 'attendance:view' }] },
   { label: 'My Leave', icon: CalendarDaysIcon, scopes: ['department'], pages: [{ to: '/my-leave', permission: 'leave:view' }] },
   // Tasks assigned to me. A Department Head's /tasks is the team's, so theirs is /my-tasks.
@@ -96,54 +90,13 @@ const MY_WORK_ITEMS = [
   },
   // The Super Admin normally has no work schedule, so the holidays come first.
   { label: 'Calendar', icon: CalendarRangeIcon, superAdminOnly: true, pages: [HOLIDAYS_PAGE, SCHEDULE_PAGE] },
-  {
-    label: 'News & Events',
-    icon: MegaphoneIcon,
-    pages: [
-      { to: '/announcements', label: 'Announcements', permission: 'dashboard:view' },
-      { to: '/events', label: 'Company Events', permission: 'dashboard:view' },
-    ],
-  },
-  // Employees and Department Heads report a concern; HR handles all of them below.
-  { label: 'My Reports', icon: MessageSquareWarningIcon, roleKeys: ['employee', 'department_head'], pages: [{ to: '/my-reports', permission: 'dashboard:view' }] },
   { label: 'AI Assistant', icon: BotIcon, pages: [{ to: '/assistant', permission: 'dashboard:view' }] },
-  // AI Work Coordinator: Needs Attention has verified problems and pending requests;
-  // My Work has the person's own attendance and leave.
-  {
-    label: 'AI Work Coordinator',
-    icon: SparklesIcon,
-    pages: [
-      { to: '/ai-work-coordinator?tab=needs-attention', label: 'Needs Attention', permission: 'dashboard:view', scopes: ['all', 'department'] },
-      {
-        to: '/ai-work-coordinator?tab=my-work',
-        label: 'My Work',
-        permission: 'dashboard:view',
-        notSuperAdmin: true,
-        requiresEmployee: true,
-        anyPermissions: ['attendance:clock', 'leave:view'],
-      },
-    ],
-  },
 ]
 
 // Managing other people. A Department Head sees this group as "My Department".
 const COMPANY_ITEMS = [
-  { label: 'My Team', icon: UsersIcon, scopes: ['department'], pages: [{ to: '/employees', permission: 'employees:view' }] },
-  {
-    label: 'Team Attendance',
-    icon: ClipboardCheckIcon,
-    scopes: ['department'],
-    pages: [ATTENDANCE_DAILY_PAGE, ATTENDANCE_RECORDS_PAGE],
-  },
-  {
-    label: 'Team Leave',
-    icon: InboxIcon,
-    scopes: ['department'],
-    pages: [LEAVE_INBOX_PAGE, LEAVE_HISTORY_PAGE],
-  },
-  { label: 'Team Roster', icon: Clock3Icon, scopes: ['department'], pages: [{ to: '/team-roster', permission: 'roster:view' }] },
   { label: 'Team Tasks', icon: ClipboardListIcon, roleKeys: ['department_head'], pages: [{ to: '/tasks', permission: 'dashboard:view' }] },
-  { label: 'People', icon: UsersIcon, scopes: ['all', 'self'], pages: [{ to: '/employees', permission: 'employees:view' }] },
+  { label: 'People', icon: UsersIcon, scopes: ['all'], pages: [{ to: '/employees', permission: 'employees:view' }] },
   {
     label: 'Attendance',
     icon: CalendarClockIcon,
@@ -172,7 +125,6 @@ const COMPANY_ITEMS = [
       { to: '/designations', label: 'Designations', permission: 'designations:view' },
     ],
   },
-  { label: 'Workplace Reports', icon: ShieldAlertIcon, roleKeys: ['hr'], pages: [{ to: '/workplace-reports', permission: 'dashboard:view' }] },
   {
     label: 'Calendar & Leave Rules',
     icon: CalendarCogIcon,
@@ -323,8 +275,8 @@ export function findCurrentItem(user, pathname) {
   return null
 }
 
-// The pages with the user's OWN attendance and leave. For a Department Head
-// /attendance and /leave are the team's pages.
+// The pages with the user's OWN attendance and leave. A Department Head uses the
+// personal routes; /attendance and /leave also return only their own records.
 export function myAttendancePath(user) {
   return dataScope(user) === 'department' ? '/my-attendance' : '/attendance'
 }

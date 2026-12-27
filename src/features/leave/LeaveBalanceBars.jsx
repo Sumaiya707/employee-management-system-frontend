@@ -1,5 +1,5 @@
-// Leave balance as bars (GET /api/leaves/balances): the own balance on the dashboard,
-// or a team member's on My Team (employeeId; the backend checks who may see it).
+// Leave balance as bars (GET /api/leaves/balances): the own balance on the dashboard
+// (employeeId is optional; the backend checks who may see it).
 // The full table with other years and exports is on the Leave page.
 import { ErrorState, LoadingRows } from '@/components/QueryState'
 import { useGetLeaveBalancesQuery } from './leaveApi'

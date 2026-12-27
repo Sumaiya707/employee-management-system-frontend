@@ -20,7 +20,7 @@ export function canBeDepartmentHead(employmentType) {
 }
 
 // "all" (organisation-wide), "self" (own records only) or "department"
-// (Department Head: own records plus their team), from the role.
+// (Department Head: own records, plus Team Tasks for their department), from the role.
 export function dataScope(user) {
   return (user && user.role && user.role.dataScope) || 'self'
 }

@@ -21,8 +21,7 @@ const PERIOD_VARIANT = { future: 'accent', current: 'success', ended: 'neutral' 
 
 // Roster entries as a list, newest first: everyone's (organisation = true) or
 // only the own ones (organisation = false).
-//   onlyEmployeeId  list only this employee's entries (the user's own). Needed for
-//                   HR, the Super Admin and Department Heads, who may see others too.
+//   onlyEmployeeId  list only this employee's entries (the user's own).
 //   future entries  -> Edit and Delete
 //   current entries -> Edit only
 //   ended entries   -> no buttons (history)
