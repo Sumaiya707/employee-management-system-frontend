@@ -103,6 +103,13 @@
   --page-glow: none;
   --shadow-card: 0 1px 2px rgb(5 5 5 / 0.05), 0 18px 38px -30px rgb(5 5 5 / 0.28);
   --shadow-raised: 0 24px 60px -22px rgb(5 5 5 / 0.38), 0 2px 8px rgb(5 5 5 / 0.06);
+
+  /* Unified primary page heading. PageHeader is the only consumer. */
+  --page-title-size: 1.625rem;
+  --page-title-size-desktop: 1.875rem;
+  --page-title-leading: 1.1;
+  --page-title-weight: 600;
+  --page-title-tracking: -0.03em;
 }
 
 /*
@@ -263,7 +270,7 @@
  *   text-small  13px  secondary text, descriptions, small tabs
  *   text-sm     14px  body text, buttons, tables (the page default)
  *   text-base   16px  card and section titles
- *   text-xl/2xl 20-24px  page titles (PageHeader uses a responsive display size)
+ *   page-title  26px mobile / 30px desktop  primary page headings
  */
 @theme {
   --text-small: 0.8125rem;
@@ -383,6 +390,20 @@
 /* Down arrow for dropdowns (NativeSelect). A plain CSS class, because Tailwind
    cannot build a class from an image address with quotes inside it. */
 @layer components {
+  /* The one primary page-heading style used by PageHeader on every main page. */
+  .page-title {
+    font-family: var(--font-display);
+    font-size: var(--page-title-size);
+    line-height: var(--page-title-leading);
+    font-weight: var(--page-title-weight);
+    letter-spacing: var(--page-title-tracking);
+    color: var(--foreground);
+  }
+  @media (min-width: 40rem) {
+    .page-title {
+      font-size: var(--page-title-size-desktop);
+    }
+  }
   .select-arrow {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355585D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     background-position: right 0.7rem center;

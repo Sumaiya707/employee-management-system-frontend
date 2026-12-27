@@ -1,7 +1,8 @@
 import { ChevronRightIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
+import { PageHeader } from '@/components/PageHeader'
 import { Pagination } from '@/components/Pagination'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
@@ -17,7 +18,6 @@ import { useListDepartmentsQuery } from '@/features/departments/departmentsApi'
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { useListActiveLeaveTypesQuery } from '@/features/leaveTypes/leaveTypesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
-import { pageTitle } from '@/config/brand'
 import { useListParams } from '@/hooks/useListParams'
 import { LEAVE_STATUS_LABELS, formatDate, fullName } from '@/lib/format'
 import { LeaveDetailsDialog } from './LeaveDetailsDialog'
@@ -349,15 +349,11 @@ export default function LeavePage({ personal = false }) {
     return false
   }
 
-  // The page title: read out by screen readers and shown in the browser tab.
-  // (The top bar already shows where the user is, so it is not shown again here.)
+  // The page title, shown by the shared PageHeader and in the browser tab.
   let pageHeading = 'My Leave'
   if (organisation && view !== 'mine') {
     pageHeading = 'Leave Requests'
   }
-  useEffect(() => {
-    document.title = pageTitle(pageHeading)
-  }, [pageHeading])
 
   function setRequestOpen(open) {
     setSearchParams(
@@ -390,26 +386,28 @@ export default function LeavePage({ personal = false }) {
     selectedIsOwn = selected.employee.id === ownEmployeeId
   }
 
+  // The actions on the right: the Leave Balance Report (HR / Super Admin)
+  // and the "Request leave" button. The views live in the sidebar dropdown.
+  // Every control is 36px high (the export button is made as high as the
+  // year box and "Request leave").
+  let headerActions = null
+  if (showBalanceReport || showRequestButton) {
+    headerActions = (
+      <div className="flex flex-wrap items-center gap-2 [&_[data-slot=button]]:h-9">
+        {showBalanceReport ? <AllBalancesExport /> : null}
+        {showRequestButton ? (
+          <Button onClick={() => setRequestOpen(true)}>
+            <PlusIcon aria-hidden="true" />
+            Request leave
+          </Button>
+        ) : null}
+      </div>
+    )
+  }
+
   return (
     <>
-      <h1 className="sr-only">{pageHeading}</h1>
-      {/* The actions on the right: the Leave Balance Report (HR / Super Admin)
-          and the "Request leave" button. The views live in the sidebar dropdown. */}
-      {/* Every control in this row is 36px high (the export button is made as
-          high as the year box and "Request leave"). */}
-      {showBalanceReport || showRequestButton ? (
-        <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-3">
-          <div className="flex flex-wrap items-center gap-2 sm:ml-auto [&_[data-slot=button]]:h-9">
-            {showBalanceReport ? <AllBalancesExport /> : null}
-            {showRequestButton ? (
-              <Button onClick={() => setRequestOpen(true)}>
-                <PlusIcon aria-hidden="true" />
-                Request leave
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      ) : null}
+      <PageHeader title={pageHeading} actions={headerActions} />
       {/* My leave: a short summary first, then the requests. */}
       {isMyLeave ? <MyLeaveSummary employeeId={ownEmployeeId} /> : null}
       {view === 'inbox' ? (

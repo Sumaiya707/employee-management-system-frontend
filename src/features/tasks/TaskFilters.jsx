@@ -56,7 +56,7 @@ export function TaskFilterBar({
   searchResetCount,
 }) {
   return (
-    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 border-t px-3 py-2 sm:border-t-0 sm:py-0 sm:pl-2">
+    <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 border-t px-2 py-2 sm:border-t-0 sm:py-0 sm:pl-1">
       <SearchBox key={searchResetCount} value={search} onChange={onSearchChange} placeholder="Search task title" label="Search tasks" />
       {showClear ? (
         <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground">
@@ -100,7 +100,7 @@ function PanelSelect({ id, label, value, onChange, options }) {
 // isOpen: false hides the panel (it stays in the page, so the Filters button can point to it).
 export function TaskFilterPanel({ filters, isOpen }) {
   return (
-    <div id="taskFilterPanel" hidden={!isOpen} className="grid gap-4 border-b bg-muted/30 px-4 py-4 sm:grid-cols-2 sm:px-5 lg:grid-cols-4">
+    <div id="taskFilterPanel" hidden={!isOpen} className="grid gap-3 border-b bg-muted/20 px-3 py-3 sm:grid-cols-2 sm:px-4 lg:grid-cols-4">
       {filters.map((filter) => (
         <PanelSelect key={filter.id} id={filter.id} label={filter.label} value={filter.value} onChange={filter.onChange} options={filter.options} />
       ))}

@@ -69,7 +69,7 @@ export const router = createBrowserRouter([
               { path: 'attendance', element: guarded('attendance:view', <AttendancePage />) },
               { path: 'leave', element: guarded('leave:view', <LeavePage />) },
               // Personal attendance and leave pages (used by Department Heads).
-              { path: 'my-attendance', element: guarded('attendance:view', <AttendancePage key="mine" personal />) },
+              { path: 'my-attendance', element: guarded('attendance:view', roleOnly(['department_head'], <AttendancePage key="mine" personal />)) },
               { path: 'my-leave', element: guarded('leave:view', <LeavePage key="mine" personal />) },
               { path: 'holidays', element: guarded('leave:request', <HolidayCalendarPage />) },
               { path: 'shifts', element: guarded('roster:view', <ShiftsPage />) },

@@ -1,6 +1,5 @@
 import { CameraIcon, Trash2Icon } from 'lucide-react'
 import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { DetailList } from '@/components/DetailList'
@@ -122,10 +121,38 @@ function PhotoActions({ hasPhoto }) {
   )
 }
 
+// One shared card structure for the three profile sections, so the heading
+// style, typography and spacing stay identical for every role.
+function ProfileSection({ title, description, children }) {
+  return (
+    <Card>
+      <CardHeader>
+        <div>
+          <CardTitle>{title}</CardTitle>
+          {description ? <CardDescription>{description}</CardDescription> : null}
+        </div>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  )
+}
+
+// A plain subsection heading inside one of the three main cards.
+function SubsectionHeading({ title, description }) {
+  return (
+    <div>
+      <h3 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-foreground">{title}</h3>
+      {description ? <p className="mt-1.5 text-small leading-relaxed text-muted-foreground">{description}</p> : null}
+    </div>
+  )
+}
+
+// One profile page for every role. Employee-only sections are hidden when the
+// account has no linked Employee record; the remaining content stays in the
+// same three-card structure and order for everyone.
 export default function ProfilePage() {
   const { can, scope } = useSession()
   const profile = useGetProfileQuery()
-  const [searchParams] = useSearchParams()
 
   // While loading, or if loading failed, show the page title and, below it,
   // the loading placeholder or the error message.
@@ -147,81 +174,70 @@ export default function ProfilePage() {
 
   const { account, employee } = profile.data
   const contact = employee ? employee.emergencyContact || {} : {}
-
-  // Without an employee record there is only the account to show.
-  // Otherwise the view is in the address (?view=documents) and chosen from the
-  // sidebar dropdown.
-  let view = 'account'
-  if (employee) {
-    view = 'details'
-    const viewInAddress = searchParams.get('view')
-    if (viewInAddress === 'documents' || viewInAddress === 'account') {
-      view = viewInAddress
-    }
-  }
+  const family = employee ? employee.family || {} : {}
+  const knowsChildren = family.numberOfChildren !== null && family.numberOfChildren !== undefined
+  const familyItems = [
+    { label: "Father's name", value: family.fatherName },
+    { label: "Mother's name", value: family.motherName },
+    { label: "Spouse's name", value: family.spouseName },
+    { label: 'Number of children', value: knowsChildren ? String(family.numberOfChildren) : null },
+  ].filter((item) => item.value !== null && item.value !== undefined && item.value !== '')
 
   return (
     <>
       <PageHeader title="My Personnel Information" />
 
-      {/* Who this is: your photo (or initials), name, email and role. */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
-        <UserAvatar person={account} photoPath="/profile/photo" photoVersion={account.photoUpdatedAt} className="size-20 text-2xl" />
-        <div className="min-w-0 flex-1">
-          <p className="text-lg font-semibold">{fullName(account)}</p>
-          <p className="truncate text-sm text-muted-foreground">{account.email}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant="accent">{account.role ? account.role.name : ''}</Badge>
-            {/* currentStatus shows "On leave" automatically during approved leave. */}
-            {employee ? <EmploymentStatusBadge status={employee.currentStatus} /> : null}
-            {employee ? <DepartmentHeadBadge department={employee.department} employeeId={employee.id} /> : null}
+      <div className="flex flex-col gap-5">
+        {/* 1. Identity, profile photo, contact details and family information. */}
+        <ProfileSection title="Profile & Personal Information" description="Your identity, contact details and family information.">
+          <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+              <UserAvatar person={account} photoPath="/profile/photo" photoVersion={account.photoUpdatedAt} className="size-20 text-2xl" />
+              <div className="min-w-0 flex-1">
+                <p className="text-lg font-semibold">{fullName(account)}</p>
+                <p className="truncate text-sm text-muted-foreground">{account.email}</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  <Badge variant="accent">{account.role ? account.role.name : ''}</Badge>
+                  {/* currentStatus shows "On leave" automatically during approved leave. */}
+                  {employee ? <EmploymentStatusBadge status={employee.currentStatus} /> : null}
+                  {employee ? <DepartmentHeadBadge department={employee.department} employeeId={employee.id} /> : null}
+                </div>
+              </div>
+              {can('profile:update') ? <PhotoActions hasPhoto={Boolean(account.photoUpdatedAt)} /> : null}
+            </div>
+
+            {!employee ? (
+              <Alert variant="neutral">
+                Your account is not linked to an employee record, so there are no employment or contact details to show.
+              </Alert>
+            ) : null}
+
+            {employee ? (
+              <div className="border-t border-border/80 pt-5">
+                {can('profile:update') ? (
+                  <ContactForm employee={employee} />
+                ) : (
+                  <DetailList
+                    items={[
+                      { label: 'Phone', value: employee.phone },
+                      { label: 'Present address', value: employee.address, wide: true },
+                      { label: 'Permanent address', value: employee.permanentAddress, wide: true },
+                      { label: 'Emergency contact', value: [contact.name, contact.relationship, contact.phone].filter(Boolean).join(' · '), wide: true },
+                      ...familyItems,
+                    ]}
+                  />
+                )}
+              </div>
+            ) : null}
           </div>
-        </div>
-        {can('profile:update') ? <PhotoActions hasPhoto={Boolean(account.photoUpdatedAt)} /> : null}
-      </div>
+        </ProfileSection>
 
-      {!employee ? (
-        <Alert variant="neutral" className="mb-6">
-          Your account is not linked to an employee record, so there are no employment or contact details to show.
-        </Alert>
-      ) : null}
-
-      {/* Only hidden, not removed, so unsaved changes stay when you look at another tab. */}
-      {employee ? (
-        <div className={view === 'details' ? 'grid grid-cols-1 items-start gap-6 xl:grid-cols-3' : 'hidden'}>
-          <Card className="xl:col-span-2">
-            <CardHeader>
-              <div>
-                <CardTitle>Personal information</CardTitle>
-                <CardDescription>{can('profile:update') ? 'Keep this up to date yourself. Only the phone number is required.' : 'Your personal information on file.'}</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {can('profile:update') ? (
-                <ContactForm employee={employee} />
-              ) : (
-                <DetailList
-                  items={[
-                    { label: 'Phone', value: employee.phone },
-                    { label: 'Present address', value: employee.address, wide: true },
-                    { label: 'Permanent address', value: employee.permanentAddress, wide: true },
-                    { label: 'Emergency contact', value: [contact.name, contact.relationship, contact.phone].filter(Boolean).join(' · ') },
-                  ]}
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <div>
-                <CardTitle>Employment details</CardTitle>
-                <CardDescription>Managed by HR. Contact HR if something is wrong.</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
+        {/* 2. Employment details and the employee's documents (employee records only). */}
+        {employee ? (
+          <ProfileSection title="Employment & Documents" description="Managed by HR. Contact HR if something is wrong.">
+            <div className="flex flex-col gap-5">
               <DetailList
-                className="xl:grid-cols-1"
+                className="sm:grid-cols-2 xl:grid-cols-3"
                 items={[
                   { label: 'Employee ID', value: '#' + employee.employeeCode },
                   { label: 'Department', value: employee.department ? employee.department.name : null },
@@ -237,47 +253,39 @@ export default function ProfilePage() {
                   { label: 'Date of birth', value: employee.dateOfBirth ? formatDate(employee.dateOfBirth) : null },
                 ]}
               />
-            </CardContent>
-          </Card>
-        </div>
-      ) : null}
 
-      {/* Your documents (CV, certificates, employment documents): view and upload.
-          Only HR and the Super Admin can delete documents. */}
-      {view === 'documents' ? <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} /> : null}
+              <div className="flex flex-col gap-4 border-t border-border/80 pt-5">
+                <SubsectionHeading
+                  title="Documents"
+                  description="CV, certificates and employment documents. PDF, JPG or PNG, at most 10 MB each. Identity documents are not collected."
+                />
+                <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} embedded />
+              </div>
+            </div>
+          </ProfileSection>
+        ) : null}
 
-      {view === 'account' ? (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Account</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <DetailList
-                items={[
-                  { label: 'Login email', value: account.email },
-                  { label: 'Role', value: account.role ? account.role.name : null },
-                  { label: 'Last login', value: formatDateTime(account.lastLoginAt) },
-                  { label: 'Account created', value: formatDate(account.createdAt) },
-                ]}
-              />
-            </CardContent>
-          </Card>
-          {can('profile:update') ? (
-            <Card>
-              <CardHeader>
-                <div>
-                  <CardTitle>Change password</CardTitle>
-                  <CardDescription>Your other signed-in sessions will be logged out.</CardDescription>
-                </div>
-              </CardHeader>
-              <CardContent>
+        {/* 3. Login account details and password change. */}
+        <ProfileSection title="Account & Security" description="Your sign-in account and password.">
+          <div className="flex flex-col gap-5">
+            <DetailList
+              items={[
+                { label: 'Login email', value: account.email },
+                { label: 'Role', value: account.role ? account.role.name : null },
+                { label: 'Last login', value: formatDateTime(account.lastLoginAt) },
+                { label: 'Account created', value: formatDate(account.createdAt) },
+              ]}
+            />
+
+            {can('profile:update') ? (
+              <div className="flex flex-col gap-4 border-t border-border/80 pt-5">
+                <SubsectionHeading title="Change Password" description="Your other signed-in sessions will be logged out." />
                 <ChangePasswordForm />
-              </CardContent>
-            </Card>
-          ) : null}
-        </div>
-      ) : null}
+              </div>
+            ) : null}
+          </div>
+        </ProfileSection>
+      </div>
     </>
   )
 }

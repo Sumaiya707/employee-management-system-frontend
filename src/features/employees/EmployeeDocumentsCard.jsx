@@ -3,6 +3,8 @@
 // My Personnel Information (the employee's own record).
 //   employeeId  the employee record the documents belong to
 //   canDelete   true for HR and Super Admin (employees can view and upload, never delete)
+//   embedded    true inside another card (My Personnel Information): renders the
+//               document controls and list without its own Card wrapper
 // The backend decides who may see and change what; this card only shows the buttons.
 import { DownloadIcon, EyeIcon, FileTextIcon, Loader2Icon, Trash2Icon, UploadIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -37,7 +39,7 @@ function fileSizeText(bytes) {
   return Math.max(1, Math.round(bytes / 1024)) + ' KB'
 }
 
-export function EmployeeDocumentsCard({ employeeId, canDelete = false }) {
+export function EmployeeDocumentsCard({ employeeId, canDelete = false, embedded = false }) {
   const documents = useListEmployeeDocumentsQuery(employeeId)
   const [uploadDocument, uploadState] = useUploadEmployeeDocumentMutation()
   const [deleteDocument, deleteState] = useDeleteEmployeeDocumentMutation()
@@ -166,6 +168,53 @@ export function EmployeeDocumentsCard({ employeeId, canDelete = false }) {
     )
   }
 
+  const body = (
+    <div className="flex flex-col gap-4">
+      {/* Upload: choose the category first, then the file. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <NativeSelect aria-label="Document category" className="w-auto" value={category} onChange={(event) => setCategory(event.target.value)}>
+          {Object.keys(CATEGORY_LABELS).map((key) => (
+            <option key={key} value={key}>
+              {CATEGORY_LABELS[key]}
+            </option>
+          ))}
+        </NativeSelect>
+        <input ref={fileInputRef} type="file" accept={DOCUMENT_ACCEPT} className="hidden" onChange={handleFileChosen} />
+        <Button variant="outline" size="sm" disabled={uploadState.isLoading} onClick={() => fileInputRef.current.click()}>
+          {uploadState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
+          Upload document
+        </Button>
+      </div>
+      {content}
+    </div>
+  )
+
+  const confirmDialog = (
+    <ConfirmDialog
+      open={Boolean(deleteTarget)}
+      onOpenChange={(open) => {
+        if (!open) {
+          setDeleteTarget(null)
+        }
+      }}
+      title={deleteTarget ? 'Delete "' + deleteTarget.fileName + '"?' : ''}
+      description="The document is removed permanently from the employee's record."
+      confirmText="Delete"
+      destructive
+      isWorking={deleteState.isLoading}
+      onConfirm={confirmDelete}
+    />
+  )
+
+  if (embedded) {
+    return (
+      <>
+        {body}
+        {confirmDialog}
+      </>
+    )
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -174,38 +223,8 @@ export function EmployeeDocumentsCard({ employeeId, canDelete = false }) {
           <CardDescription>CV, certificates and employment documents. PDF, JPG or PNG, at most 10 MB each. Identity documents are not collected.</CardDescription>
         </div>
       </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {/* Upload: choose the category first, then the file. */}
-        <div className="flex flex-wrap items-center gap-2">
-          <NativeSelect aria-label="Document category" className="w-auto" value={category} onChange={(event) => setCategory(event.target.value)}>
-            {Object.keys(CATEGORY_LABELS).map((key) => (
-              <option key={key} value={key}>
-                {CATEGORY_LABELS[key]}
-              </option>
-            ))}
-          </NativeSelect>
-          <input ref={fileInputRef} type="file" accept={DOCUMENT_ACCEPT} className="hidden" onChange={handleFileChosen} />
-          <Button variant="outline" size="sm" disabled={uploadState.isLoading} onClick={() => fileInputRef.current.click()}>
-            {uploadState.isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <UploadIcon aria-hidden="true" />}
-            Upload document
-          </Button>
-        </div>
-        {content}
-      </CardContent>
-      <ConfirmDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={(open) => {
-          if (!open) {
-            setDeleteTarget(null)
-          }
-        }}
-        title={deleteTarget ? 'Delete "' + deleteTarget.fileName + '"?' : ''}
-        description="The document is removed permanently from the employee's record."
-        confirmText="Delete"
-        destructive
-        isWorking={deleteState.isLoading}
-        onConfirm={confirmDelete}
-      />
+      <CardContent>{body}</CardContent>
+      {confirmDialog}
     </Card>
   )
 }

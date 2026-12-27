@@ -39,10 +39,11 @@ const SCHEDULE_PAGE = { to: '/schedule', label: 'My Schedule', permission: 'rost
 const HOLIDAYS_PAGE = { to: '/holidays', label: 'Holidays', permission: 'leave:request' }
 const MY_ROSTER_PAGE = { to: '/shifts', label: 'My Roster', permission: 'roster:view', scopes: ['self', 'department'] }
 
-// The views of Attendance (chosen from the sidebar; kept in ?view=).
-const ATTENDANCE_DAILY_PAGE = { to: '/attendance?view=daily', label: 'Daily status', permission: 'attendance:view' }
-const ATTENDANCE_RECORDS_PAGE = { to: '/attendance?view=records', label: 'Records and history', permission: 'attendance:view' }
-const ATTENDANCE_MINE_PAGE = { to: '/attendance?view=mine', label: 'My attendance', permission: 'attendance:view', requiresEmployee: true }
+// The views of Attendance for HR (chosen from the sidebar; kept in ?view=).
+// Records and History includes only four compact daily summary metrics; there is
+// no separate Daily Status page. The Super Admin has Records and History only.
+const ATTENDANCE_RECORDS_PAGE = { to: '/attendance?view=records', label: 'Records and History', permission: 'attendance:view' }
+const ATTENDANCE_MINE_PAGE = { to: '/attendance?view=mine', label: 'My Attendance', permission: 'attendance:view', requiresEmployee: true, notSuperAdmin: true }
 
 // The views of Leave (chosen from the sidebar; kept in ?view=).
 const LEAVE_INBOX_PAGE = { to: '/leave?view=inbox', label: 'To decide', allPermissions: ['leave:view', 'leave:approve'] }
@@ -59,15 +60,12 @@ const SHIFTS_MINE_PAGE = { to: '/shifts?view=mine', label: 'My roster', permissi
 // first page they may open.
 const MY_WORK_ITEMS = [
   { label: 'Dashboard', icon: LayoutDashboardIcon, pages: [{ to: '/dashboard', permission: 'dashboard:view' }] },
-  // My Personnel Information: details, documents and account (tabs moved here).
+  // My Personnel Information: one profile page for every role (all sections on
+  // the same page; employee-only sections are hidden when there is no record).
   {
     label: 'My Personnel Information',
     icon: IdCardIcon,
-    pages: [
-      { to: '/profile', label: 'My details', permission: 'profile:view', requiresEmployee: true },
-      { to: '/profile?view=documents', label: 'Documents', permission: 'profile:view', requiresEmployee: true },
-      { to: '/profile?view=account', label: 'Account & password', permission: 'profile:view' },
-    ],
+    pages: [{ to: '/profile', permission: 'profile:view' }],
   },
   // HR finds their own records inside Attendance and Leave below.
   { label: 'My Attendance', icon: CalendarClockIcon, scopes: ['self'], pages: [{ to: '/attendance', permission: 'attendance:view' }] },
@@ -100,8 +98,14 @@ const COMPANY_ITEMS = [
   {
     label: 'Attendance',
     icon: CalendarClockIcon,
-    scopes: ['all'],
-    pages: [ATTENDANCE_DAILY_PAGE, ATTENDANCE_RECORDS_PAGE, ATTENDANCE_MINE_PAGE],
+    roleKeys: ['hr'],
+    pages: [ATTENDANCE_RECORDS_PAGE, ATTENDANCE_MINE_PAGE],
+  },
+  {
+    label: 'Records and History',
+    icon: CalendarClockIcon,
+    superAdminOnly: true,
+    pages: [ATTENDANCE_RECORDS_PAGE],
   },
   {
     label: 'Leave',

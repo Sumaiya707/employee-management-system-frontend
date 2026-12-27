@@ -29,7 +29,7 @@ export function AppLayout() {
         <main
           id="main-content"
           tabIndex={-1}
-          className={cn('w-full flex-1 outline-none', isChat ? '' : 'mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8')}
+          className={cn('w-full flex-1 outline-none', isChat ? '' : 'mx-auto max-w-[1400px] px-4 pt-4 pb-6 sm:px-6 lg:px-8 lg:pt-5 lg:pb-8')}
         >
           <Suspense fallback={<LoadingBlock />}>
             <Outlet />

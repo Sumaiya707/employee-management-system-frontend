@@ -10,16 +10,14 @@
 // notification link like /tasks?view=mine&open=<id> opens the right task.
 //
 // Layout, top to bottom:
-//   header         title and short description; storage status (Super Admin, HR)
-//                  and Create task (managers) on the right
-//   summary        overview (open tasks, completion, status bar) + "needs attention"
+//   header         compact title and Create task (managers) on the right
 //   list card      status tabs with Clear / List-Cards switch / Filters in the same
 //                  row → filter panel (collapsible) → column titles and task rows,
 //                  or a grid of task cards → pages
 //
 // The page always opens in the card view; the List / Cards switch changes it
 // until the page is left.
-import { InboxIcon, PlusIcon } from 'lucide-react'
+import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import { Pagination } from '@/components/Pagination'
@@ -37,7 +35,6 @@ import { TaskFilterBar, TaskFilterPanel } from './TaskFilters'
 import { TaskFormDialog } from './TaskFormDialog'
 import { TaskPageHeader } from './TaskPageHeader'
 import { TaskStatusTabs } from './TaskStatusTabs'
-import { TaskSummaryStrip } from './TaskSummaryStrip'
 import { useGetTaskSummaryQuery, useListTaskAssigneesQuery, useListTasksQuery } from './tasksApi'
 
 const PAGE_SIZE = 12
@@ -128,19 +125,6 @@ export default function TasksPage({ personal = false }) {
     setSearchParams(next)
   }
 
-  // A summary chip sets the status and the deadline filter together.
-  function pickSummary(nextStatus, nextDeadline) {
-    const next = new URLSearchParams(searchParams)
-    next.set('status', nextStatus)
-    if (nextDeadline) {
-      next.set('deadline', nextDeadline)
-    } else {
-      next.delete('deadline')
-    }
-    next.delete('page')
-    setSearchParams(next)
-  }
-
   function setPage(nextPage) {
     const next = new URLSearchParams(searchParams)
     next.set('page', String(nextPage))
@@ -166,15 +150,12 @@ export default function TasksPage({ personal = false }) {
     setSearchResetCount((count) => count + 1)
   }
 
-  // The page title and description for each view.
+  // The page title for each view.
   let title = 'My Tasks'
-  let description = 'Work assigned to you. Open a task to move it through its stages and submit it for review.'
   if (!isMine && isHead) {
     title = 'Team Tasks'
-    description = 'Give work to your team, follow each stage and review what they submit.'
   } else if (!isMine) {
     title = 'Task Management'
-    description = 'Assign work to employees, follow each stage and review the tasks in review.'
   }
 
   // The choices for the employee and department filters.
@@ -220,7 +201,7 @@ export default function TasksPage({ personal = false }) {
     listContent = <EmptyState title="No tasks" text={emptyText} filtered={hasFilters} />
   } else if (layout === 'cards') {
     listContent = (
-      <ul className={cn('grid gap-4 bg-muted/30 p-4 transition-opacity sm:grid-cols-2 sm:p-5 lg:grid-cols-3 xl:grid-cols-4', tasks.isFetching && 'opacity-60')}>
+      <ul className={cn('grid gap-3 bg-muted/20 p-3 transition-opacity sm:grid-cols-2 sm:p-4 lg:grid-cols-3 xl:grid-cols-4', tasks.isFetching && 'opacity-60')}>
         {tasks.data.items.map((task) => (
           <TaskGridCard key={task.id} task={task} showEmployee={!isMine} onOpen={() => openTask(task.id)} />
         ))}
@@ -240,23 +221,18 @@ export default function TasksPage({ personal = false }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1280px]">
+    <div className="w-full">
       <TaskPageHeader
         title={title}
-        description={description}
         actions={
           !isMine ? (
-            <>
-              <Button onClick={() => setIsCreating(true)}>
-                <PlusIcon aria-hidden="true" />
-                Create task
-              </Button>
-            </>
+            <Button onClick={() => setIsCreating(true)}>
+              <PlusIcon aria-hidden="true" />
+              Create task
+            </Button>
           ) : null
         }
       />
-
-      <TaskSummaryStrip summary={summary.data || null} isMine={isMine} filters={{ status: status, deadline: deadline }} onPick={pickSummary} />
 
       <Card className="overflow-hidden">
         <div className="flex flex-col border-b sm:flex-row sm:items-center">
@@ -280,13 +256,6 @@ export default function TasksPage({ personal = false }) {
 
         {tasks.data ? <Pagination meta={tasks.data.meta} onPageChange={setPage} isFetching={tasks.isFetching} /> : null}
       </Card>
-
-      {isMine ? (
-        <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <InboxIcon className="size-3.5" aria-hidden="true" />
-          You get a notification when a task is assigned, due soon, overdue or returned.
-        </p>
-      ) : null}
 
       {openTaskId && !editingTask ? <TaskDetailsDialog key={openTaskId} taskId={openTaskId} onEdit={(task) => setEditingTask(task)} onClose={closeTask} /> : null}
       {editingTask ? <TaskFormDialog task={editingTask} onClose={() => setEditingTask(null)} /> : null}

@@ -5,10 +5,10 @@
 // The chat fills the whole space under the header; only its messages scroll.
 // Wide screens: the conversation list on the left, the chat on the right.
 // Smaller screens: the chat, with a button that opens the list.
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useParams } from 'react-router'
+import { PageHeader } from '@/components/PageHeader'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { pageTitle } from '@/config/brand'
 import { ChatPanel } from './ChatPanel'
 import { ConversationList } from './ConversationList'
 
@@ -16,22 +16,22 @@ export default function AssistantPage() {
   const { conversationId } = useParams()
   const [chatsOpen, setChatsOpen] = useState(false)
 
-  useEffect(() => {
-    document.title = pageTitle('AI Assistant')
-  }, [])
-
   return (
     <>
-      <h1 className="sr-only">AI Assistant</h1>
-
-      {/* 3.75rem is the height of the app header above. */}
-      <div className="flex h-[calc(100svh-3.75rem)]">
-        <aside className="hidden w-56 shrink-0 border-r bg-sidebar xl:block">
-          <ConversationList activeId={conversationId} />
-        </aside>
-        <div className="min-w-0 flex-1">
-          {/* A new key for every conversation: the chat starts fresh when another one is opened. */}
-          <ChatPanel key={conversationId || 'new'} conversationId={conversationId || null} onShowChats={() => setChatsOpen(true)} />
+      {/* 3.75rem is the height of the app header above. The page header sits in
+          the same padded top area as every other page; the chat fills the rest. */}
+      <div className="flex h-[calc(100svh-3.75rem)] flex-col">
+        <div className="shrink-0 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-5">
+          <PageHeader title="AI Assistant" />
+        </div>
+        <div className="flex min-h-0 flex-1">
+          <aside className="hidden w-56 shrink-0 border-r bg-sidebar xl:block">
+            <ConversationList activeId={conversationId} />
+          </aside>
+          <div className="min-w-0 flex-1">
+            {/* A new key for every conversation: the chat starts fresh when another one is opened. */}
+            <ChatPanel key={conversationId || 'new'} conversationId={conversationId || null} onShowChats={() => setChatsOpen(true)} />
+          </div>
         </div>
       </div>
 

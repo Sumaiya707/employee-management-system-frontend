@@ -17,14 +17,12 @@ import { useListDesignationsQuery } from '@/features/designations/designationsAp
 import { useListEmployeesQuery } from '@/features/employees/employeesApi'
 import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
-import { addDays, todayInBangladesh } from '@/lib/calendarDates'
 import { designationLabel, formatDate, formatMinutes, formatTime, fullName } from '@/lib/format'
-import { useListAttendanceQuery } from './attendanceApi'
+import { useGetDailyStatusQuery, useListAttendanceQuery } from './attendanceApi'
 import { CorrectAttendanceDialog } from './CorrectAttendanceDialog'
-import { DailyStatusBoard } from './DailyStatusBoard'
 import { TodayAttendanceCard } from './TodayAttendanceCard'
 
-const DEFAULTS = { search: '', from: '', to: '', status: '', employeeId: '', departmentId: '', designationId: '', sort: '-workDate' }
+const DEFAULTS = { search: '', from: '', to: '', status: '', employeeId: '', departmentId: '', designationId: '' }
 
 function DateFilter({ id, label, value, onChange }) {
   return (
@@ -61,7 +59,7 @@ function AttendanceNote({ record, showDate = false }) {
 // personal = true: the page shows only the logged-in person's own attendance
 // (/my-attendance, used by Department Heads).
 export default function AttendancePage({ personal = false }) {
-  const { can, scope } = useSession()
+  const { can, scope, isSuperAdmin } = useSession()
   const own = useOwnEmployee()
   const { params, searchParams, setSearchParams } = useListParams(DEFAULTS)
   const [correcting, setCorrecting] = useState(null)
@@ -80,26 +78,23 @@ export default function AttendancePage({ personal = false }) {
     ownEmployeeId = own.employee.id
   }
 
-  // HR / Super Admin switch between these views. The choice is in the address
-  // bar (?view=daily), so links can open a view and reloading keeps it.
-  //   "records" - the history (HR / Super Admin: everyone's records)
-  //   "mine"    - only the own records (needs an employee record)
-  //   "daily"   - one status per employee for one day (HR / Super Admin)
+  // HR switches between these views. The choice is in the address bar
+  // (?view=mine), so links can open a view and reloading keeps it.
+  //   "records" - Records and History (HR / Super Admin: everyone's records,
+  //               with four compact today summary metrics at the top)
+  //   "mine"    - only the own records (HR, with an employee record, and the
+  //               personal page used by Department Heads)
+  // The Super Admin only has Records and History: My Attendance is not exposed.
   const viewInAddress = searchParams.get('view')
   let tab = 'records'
   if (personal) {
     tab = 'mine'
-  } else if (organisation && viewInAddress === 'daily') {
-    tab = 'daily'
-  } else if (organisation && viewInAddress === 'mine' && !(own.known && ownEmployeeId === null)) {
+  } else if (organisation && !isSuperAdmin && viewInAddress === 'mine' && !(own.known && ownEmployeeId === null)) {
     tab = 'mine'
-  } else if (organisation && searchParams.size === 0) {
-    // The page starts with today's status. (A link with filters opens the records.)
-    tab = 'daily'
   }
-  // The people filters chosen on the Organisation tab: search, employee,
-  // department and designation. "Mine" always shows only the own records,
-  // so it uses the own employee id and none of the other people filters.
+  // The people filters chosen on the Records view: search, employee, department
+  // and designation. "Mine" always shows only the own records, so it uses the
+  // own employee id and none of the other people filters.
   let employeeIdFilter = params.employeeId
   let departmentIdFilter = params.departmentId
   let designationIdFilter = params.designationId
@@ -117,15 +112,40 @@ export default function AttendancePage({ personal = false }) {
   // "Mine" must never show other people's records, so it waits for the own id.
   const waitsForOwnId = tab === 'mine' && ownEmployeeId === null
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const attendance = useListAttendanceQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId || tab === 'daily' })
+  const attendance = useListAttendanceQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId })
 
-  // Search and Employee: HR / Super Admin only (Organisation tab).
+  // Search and Employee: HR / Super Admin only (Records view).
   // Department and Designation: also only HR / Super Admin.
   const showPeopleFilters = organisation && tab === 'records'
   // The Employee filter choices are everyone (HR / Super Admin).
   const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode' }, { skip: !organisation })
   const departments = useListDepartmentsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('departments:view') })
   const designations = useListDesignationsQuery({ limit: 100, sort: 'name' }, { skip: !organisation || !can('designations:view') })
+
+  // The four compact summary metrics show today's status for everyone. The
+  // existing daily status endpoint computes the statuses (the same rules as the
+  // attendance records); Away is approved leave only.
+  const dailySummary = useGetDailyStatusQuery({ limit: 100 }, { skip: !showPeopleFilters })
+  const summaryCounts = { notClockedIn: 0, missingClockOut: 0, clockedIn: 0, away: 0 }
+  if (dailySummary.data) {
+    for (const row of dailySummary.data.items) {
+      if (row.status === 'not_clocked_in' || row.status === 'absent') {
+        summaryCounts.notClockedIn += 1
+      } else if (row.status === 'incomplete') {
+        summaryCounts.missingClockOut += 1
+      } else if (row.status === 'clocked_in' || row.status === 'late' || row.status === 'present') {
+        summaryCounts.clockedIn += 1
+      } else if (row.status === 'on_leave') {
+        summaryCounts.away += 1
+      }
+    }
+  }
+  const summaryMetrics = [
+    { label: 'Not clocked in', count: dailySummary.data ? summaryCounts.notClockedIn : '—' },
+    { label: 'Missing clock-out', count: dailySummary.data ? summaryCounts.missingClockOut : '—' },
+    { label: 'Clocked in', count: dailySummary.data ? summaryCounts.clockedIn : '—' },
+    { label: 'Away', count: dailySummary.data ? summaryCounts.away : '—' },
+  ]
 
   // Choices for the Employee filter: "All employees", then every employee (up to 100).
   const employeeOptions = [{ value: '', label: 'All employees' }]
@@ -155,26 +175,6 @@ export default function AttendancePage({ personal = false }) {
   // Clocking in is personal: never on the organisation's views.
   const canClock = can('attendance:clock') && Boolean(own.employee) && (!seesOthers || tab === 'mine')
   const filtered = Boolean(params.search || params.from || params.to || params.status || params.employeeId || params.departmentId || params.designationId)
-
-  // Sets From and To together.
-  function chooseDates(from, to) {
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current)
-        next.set('from', from)
-        next.set('to', to)
-        next.delete('page')
-        return next
-      },
-      { replace: true },
-    )
-  }
-
-  // This month: from the 1st to today. Last month: from the 1st to its last day.
-  const today = todayInBangladesh()
-  const thisMonthStart = today.slice(0, 8) + '01'
-  const lastMonthEnd = addDays(thisMonthStart, -1)
-  const lastMonthStart = lastMonthEnd.slice(0, 8) + '01'
 
   // Sets one filter and stays on this view (without "view" in the address, removing
   // the last filter would open the first view again).
@@ -227,7 +227,7 @@ export default function AttendancePage({ personal = false }) {
 
   let pageHeading = 'My Attendance'
   if (organisation && tab !== 'mine') {
-    pageHeading = 'Attendance'
+    pageHeading = 'Records and History'
   }
 
   return (
@@ -240,7 +240,16 @@ export default function AttendancePage({ personal = false }) {
         </div>
       ) : null}
 
-      {seesOthers && tab === 'daily' ? <DailyStatusBoard /> : null}
+      {showPeopleFilters ? (
+        <div role="group" aria-label="Today's attendance summary" className="mb-5 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border/90 bg-border/80 sm:grid-cols-4">
+          {summaryMetrics.map((metric) => (
+            <div key={metric.label} className="flex items-baseline justify-between gap-3 bg-card px-3.5 py-2">
+              <span className="text-xs text-muted-foreground">{metric.label}</span>
+              <span className="text-sm font-semibold tabular-nums">{metric.count}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {tab === 'records' || tab === 'mine' ? (
         <Card>
@@ -250,12 +259,6 @@ export default function AttendancePage({ personal = false }) {
             ) : null}
             <DateFilter id="from" label="From" value={params.from} onChange={(value) => setFilter('from', value)} />
             <DateFilter id="to" label="To" value={params.to} onChange={(value) => setFilter('to', value)} />
-            <Button variant="outline" onClick={() => chooseDates(thisMonthStart, today)}>
-              This month
-            </Button>
-            <Button variant="outline" onClick={() => chooseDates(lastMonthStart, lastMonthEnd)}>
-              Last month
-            </Button>
             <Button variant="ghost" aria-expanded={showMore} onClick={() => setShowMore(!showMore)}>
               <SlidersHorizontalIcon aria-hidden="true" />
               {showMore ? 'Fewer filters' : 'More filters'}
@@ -301,25 +304,16 @@ export default function AttendancePage({ personal = false }) {
                 options={designationOptions}
               />
             ) : null}
-            <FilterSelect
-              id="attendance-sort"
-              label="Sort order"
-              value={params.sort}
-              onChange={(value) => setFilter('sort', value)}
-              options={[
-                { value: '-workDate', label: 'Newest first' },
-                { value: 'workDate', label: 'Oldest first' },
-              ]}
-              className="sm:ml-auto"
-            />
             {/* Attendance Report: the same filters as the list (the backend keeps
                 Employees and Department Heads to their own records). */}
-            <ExportButtons
-              path="/attendance/export"
-              params={{ ...params, ...peopleFilters }}
-              fileName="attendance-report"
-              disabled={rangeInvalid || waitsForOwnId}
-            />
+            <div className="sm:ml-auto">
+              <ExportButtons
+                path="/attendance/export"
+                params={{ ...params, ...peopleFilters }}
+                fileName="attendance-report"
+                disabled={rangeInvalid || waitsForOwnId}
+              />
+            </div>
           </ListToolbar>
 
           {rangeInvalid ? <EmptyState filtered title="Check the dates" text="The From date must be on or before the To date." /> : null}

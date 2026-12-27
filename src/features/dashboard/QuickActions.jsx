@@ -41,7 +41,7 @@ function buildActions(data, user, can) {
     // HR
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)
     add(can('leave:view'), '/leave?status=pending', 'Review leave', InboxIcon)
-    add(can('attendance:view'), '/attendance?view=daily', 'Daily attendance', ClipboardCheckIcon)
+    add(can('attendance:view'), '/attendance?view=records', 'Attendance', ClipboardCheckIcon)
   } else if (dataScope(user) === 'department') {
     // Department Head: personal self-service and Team Tasks.
     add(canRequestLeave, myLeavePath(user) + '?new=1', 'Request leave', PlusIcon)

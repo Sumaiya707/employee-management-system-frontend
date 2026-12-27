@@ -32,7 +32,7 @@ export function TaskStatusTabs({ value, summary, isMine, onChange }) {
   const tabs = buildTabs(summary, isMine)
   return (
     <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
-      <div role="group" aria-label="Task status" className="flex min-w-max px-2">
+      <div role="group" aria-label="Task status" className="flex min-w-max px-1.5">
         {tabs.map((tab) => {
           const isActive = tab.value === value
           return (
@@ -42,9 +42,9 @@ export function TaskStatusTabs({ value, summary, isMine, onChange }) {
               aria-pressed={isActive}
               onClick={() => onChange(tab.value)}
               className={cn(
-                'relative inline-flex h-12 items-center gap-2 px-3 text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
+                'relative inline-flex h-10 items-center gap-1.5 px-2.5 text-[13px] whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset',
                 // The underline of the active tab.
-                'after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full',
+                'after:absolute after:inset-x-2.5 after:bottom-0 after:h-0.5 after:rounded-full',
                 isActive ? 'font-semibold text-foreground after:bg-accent' : 'font-medium text-muted-foreground after:bg-transparent hover:text-foreground',
               )}
             >

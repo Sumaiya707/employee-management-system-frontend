@@ -62,7 +62,7 @@ export function TodayAtAGlance({ data }) {
         </div>
         {can('attendance:view') ? (
           <div className="ml-auto">
-            <ViewAllLink to="/attendance?view=daily">See who</ViewAllLink>
+            <ViewAllLink to="/attendance?view=records">See who</ViewAllLink>
           </div>
         ) : null}
       </CardHeader>
