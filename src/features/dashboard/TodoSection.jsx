@@ -65,7 +65,7 @@ export function TodoSection({ title }) {
 
   let leaveLink = null
   if (pendingCount > 0) {
-    leaveLink = <ViewAllLink to="/leave?status=pending">Review leave</ViewAllLink>
+    leaveLink = <ViewAllLink to="/leave?view=history&status=pending">Review leave</ViewAllLink>
   }
 
   return (
@@ -83,7 +83,7 @@ export function TodoSection({ title }) {
           {leaveItems.map((leave) => (
             <TodoRow
               key={leave.id}
-              to="/leave?status=pending"
+              to="/leave?view=history&status=pending"
               title={fullName(leave.employee)}
               text={leaveText(leave)}
               badge={<LeaveStatusBadge status={leave.status} />}

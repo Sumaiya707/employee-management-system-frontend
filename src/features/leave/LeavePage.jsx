@@ -1,5 +1,5 @@
 import { ChevronRightIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
 import { FilterSelect, ListToolbar, SearchBox } from '@/components/ListToolbar'
 import { PageHeader } from '@/components/PageHeader'
@@ -21,7 +21,6 @@ import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { useListParams } from '@/hooks/useListParams'
 import { LEAVE_STATUS_LABELS, formatDate, fullName } from '@/lib/format'
 import { LeaveDetailsDialog } from './LeaveDetailsDialog'
-import { LeaveInbox } from './LeaveInbox'
 import { LeaveRequestDialog } from './LeaveRequestDialog'
 import { MyLeaveList } from './MyLeaveList'
 import { MyLeaveSummary } from './MyLeaveSummary'
@@ -84,7 +83,7 @@ function LeaveRow({ leave, canReview, isOwn, onOpen }) {
   return (
     <TableRow className="group cursor-pointer hover:bg-accent-soft/40 dark:hover:bg-accent-soft/50" onClick={onOpen}>
       <TableCell>
-        {/* The person's initials in a small circle, like in the "To decide" list. */}
+        {/* The person's initials in a small circle. */}
         <div className="flex items-start gap-3">
           <UserAvatar person={leave.employee} className="mt-0.5 hidden sm:flex" />
           <div className="min-w-0">
@@ -176,6 +175,24 @@ export default function LeavePage({ personal = false }) {
   // "More filters" starts open when one of them is in use.
   const [showMore, setShowMore] = useState(Boolean(params.from || params.to || params.departmentId || params.leaveType))
 
+  // Old "To decide" links (?view=inbox) now open All requests → Pending.
+  const legacyInbox = !personal && searchParams.get('view') === 'inbox'
+  useEffect(() => {
+    if (!legacyInbox) {
+      return
+    }
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.set('view', 'history')
+        next.set('status', 'pending')
+        next.delete('page')
+        return next
+      },
+      { replace: true },
+    )
+  }, [legacyInbox, setSearchParams])
+
   // Who sees more than their own requests?
   //   organisation - HR / Super Admin (scope "all"): everyone's requests
   // Employees and Department Heads always see only their own requests.
@@ -187,23 +204,16 @@ export default function LeavePage({ personal = false }) {
 
   // The views, kept in the address bar (?view=history) and chosen from the
   // sidebar dropdown:
-  //   "inbox"   - HR and Super Admin: the requests to decide
   //   "history" - every request (Employees: their own)
   //   "mine"    - only the own requests: the personal page, or HR / Super Admin
   //               with their own employee record
   const canApprove = can('leave:approve')
-  const hasInbox = seesOthers && canApprove
   const viewInAddress = searchParams.get('view')
-  // A link with other filters (e.g. one employee) opens the history.
-  const hasFilters = Boolean(params.search || params.from || params.to || params.employeeId || params.departmentId || params.leaveType)
-  const isOnlyPending = !hasFilters && (params.status === '' || params.status === 'pending')
   let view = 'history'
   if (personal) {
     view = 'mine'
   } else if (organisation && viewInAddress === 'mine' && ownEmployeeId) {
     view = 'mine'
-  } else if (hasInbox && (viewInAddress === 'inbox' || (viewInAddress === null && isOnlyPending))) {
-    view = 'inbox'
   }
 
   // Search and Employee: HR / Super Admin, on All requests. Department: also only
@@ -235,7 +245,7 @@ export default function LeavePage({ personal = false }) {
   // "Mine" must never show other people's requests, so it waits for the own id.
   const waitsForOwnId = personal && ownEmployeeId === null
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const leaves = useListLeavesQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId || view === 'inbox' })
+  const leaves = useListLeavesQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId })
 
   // The status tabs with their numbers. The backend counts every request that
   // matches the other filters (and the user's scope), whatever status is chosen,
@@ -310,11 +320,6 @@ export default function LeavePage({ personal = false }) {
     setSearchResetCount((count) => count + 1)
   }
 
-  function clearInboxSearch() {
-    setFilter('search', '')
-    setSearchResetCount((count) => count + 1)
-  }
-
   // Is any filter in use? (Shows "Clear filters" and the "no matching" texts.)
   const employeeChosen = showEmployeeFilter && Boolean(params.employeeId)
   const otherFiltered = Boolean(params.from || params.to || params.leaveType || searchFilter || departmentIdFilter) || employeeChosen
@@ -369,8 +374,8 @@ export default function LeavePage({ personal = false }) {
 
   // "Request leave": everyone with an employee record.
   const showRequestButton = canRequest
-  // The report of everyone's balances: HR / Super Admin, on "To decide" and
-  // "All requests" (never on their own "My leave").
+  // The report of everyone's balances: HR / Super Admin, on "All requests"
+  // (never on their own "My leave").
   const showBalanceReport = organisation && view !== 'mine'
 
   // Look the selected request up in the current list, so the dialog shows fresh data.
@@ -410,17 +415,7 @@ export default function LeavePage({ personal = false }) {
       <PageHeader title={pageHeading} actions={headerActions} />
       {/* My leave: a short summary first, then the requests. */}
       {isMyLeave ? <MyLeaveSummary employeeId={ownEmployeeId} /> : null}
-      {view === 'inbox' ? (
-        <LeaveInbox
-          ownEmployeeId={ownEmployeeId}
-          search={params.search}
-          onSearchChange={(value) => setFilter('search', value)}
-          searchResetCount={searchResetCount}
-          onClearSearch={clearInboxSearch}
-        />
-      ) : null}
-      {view !== 'inbox' ? (
-        <Card>
+      <Card>
           {isMyLeave ? (
             <CardHeader>
               <CardTitle>My Leave Requests</CardTitle>
@@ -574,8 +569,6 @@ export default function LeavePage({ personal = false }) {
             </div>
           ) : null}
         </Card>
-      ) : null}
-
 
       <LeaveDetailsDialog
         leave={selected}

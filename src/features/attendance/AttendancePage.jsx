@@ -80,11 +80,11 @@ export default function AttendancePage({ personal = false }) {
 
   // HR switches between these views. The choice is in the address bar
   // (?view=mine), so links can open a view and reloading keeps it.
-  //   "records" - Records and History (HR / Super Admin: everyone's records,
+  //   "records" - Attendance History (HR / Super Admin: everyone's records,
   //               with four compact today summary metrics at the top)
   //   "mine"    - only the own records (HR, with an employee record, and the
   //               personal page used by Department Heads)
-  // The Super Admin only has Records and History: My Attendance is not exposed.
+  // The Super Admin only has Attendance History: My Attendance is not exposed.
   const viewInAddress = searchParams.get('view')
   let tab = 'records'
   if (personal) {
@@ -227,7 +227,7 @@ export default function AttendancePage({ personal = false }) {
 
   let pageHeading = 'My Attendance'
   if (organisation && tab !== 'mine') {
-    pageHeading = 'Records and History'
+    pageHeading = 'Attendance History'
   }
 
   return (

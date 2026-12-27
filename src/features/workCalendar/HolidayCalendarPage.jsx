@@ -1,7 +1,7 @@
 // Company Holiday Calendar (read-only). Everyone with leave:request can open it
 // (Super Admin, HR and Employee). It READS the existing work calendar
 // (GET /api/work-calendar) and only shows it: holidays are managed on the Holiday
-// Calendar page under Leave Settings by HR and the Super Admin; the weekend days
+// Calendar page under Holiday Settings by HR and the Super Admin; the weekend days
 // section there is visible to the Super Admin only.
 // HR and the Super Admin (leave:manage) see every holiday. Everyone else sees only
 // their own holidays (everyone holidays and those of their religion): the backend
@@ -307,7 +307,7 @@ export default function HolidayCalendarPage() {
       </CalendarHeader>
 
       {!calendar.data.configured ? (
-        <Alert className="mb-4">The holiday calendar has not been set up yet. It is set up under Leave Settings.</Alert>
+        <Alert className="mb-4">The holiday calendar has not been set up yet. It is set up under Holiday Settings.</Alert>
       ) : null}
 
       <Card className="overflow-hidden">

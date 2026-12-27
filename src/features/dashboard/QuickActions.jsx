@@ -35,12 +35,12 @@ function buildActions(data, user, can) {
 
   if (data.layout === 'admin') {
     // Super Admin
-    add(can('leave:view'), '/leave?status=pending', 'Review leave', InboxIcon)
+    add(can('leave:view'), '/leave?view=history&status=pending', 'Review leave', InboxIcon)
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)
   } else if (data.layout === 'organisation') {
     // HR
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)
-    add(can('leave:view'), '/leave?status=pending', 'Review leave', InboxIcon)
+    add(can('leave:view'), '/leave?view=history&status=pending', 'Review leave', InboxIcon)
     add(can('attendance:view'), '/attendance?view=records', 'Attendance', ClipboardCheckIcon)
   } else if (dataScope(user) === 'department') {
     // Department Head: personal self-service and Team Tasks.

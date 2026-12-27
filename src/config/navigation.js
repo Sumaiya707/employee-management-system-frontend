@@ -2,7 +2,7 @@
 // item opens in its sidebar dropdown.
 //
 // Every item has a label, an icon and one or more pages. An item with more than
-// one page (for example "Leave": To decide, All requests, My leave) shows those
+// one page (for example "Leave": All requests, My leave) shows those
 // pages as a dropdown under the item in the sidebar. Every page keeps its own
 // address (a view such as /leave?view=history is a page too).
 //
@@ -40,13 +40,12 @@ const HOLIDAYS_PAGE = { to: '/holidays', label: 'Holidays', permission: 'leave:r
 const MY_ROSTER_PAGE = { to: '/shifts', label: 'My Roster', permission: 'roster:view', scopes: ['self', 'department'] }
 
 // The views of Attendance for HR (chosen from the sidebar; kept in ?view=).
-// Records and History includes only four compact daily summary metrics; there is
-// no separate Daily Status page. The Super Admin has Records and History only.
-const ATTENDANCE_RECORDS_PAGE = { to: '/attendance?view=records', label: 'Records and History', permission: 'attendance:view' }
+// Attendance History includes only four compact daily summary metrics; there is
+// no separate Daily Status page. The Super Admin has Attendance History only.
+const ATTENDANCE_RECORDS_PAGE = { to: '/attendance?view=records', label: 'Attendance History', permission: 'attendance:view' }
 const ATTENDANCE_MINE_PAGE = { to: '/attendance?view=mine', label: 'My Attendance', permission: 'attendance:view', requiresEmployee: true, notSuperAdmin: true }
 
 // The views of Leave (chosen from the sidebar; kept in ?view=).
-const LEAVE_INBOX_PAGE = { to: '/leave?view=inbox', label: 'To decide', allPermissions: ['leave:view', 'leave:approve'] }
 const LEAVE_HISTORY_PAGE = { to: '/leave?view=history', label: 'All requests', permission: 'leave:view' }
 const LEAVE_MINE_PAGE = { to: '/leave?view=mine', label: 'My leave', permission: 'leave:view', requiresEmployee: true }
 
@@ -102,7 +101,7 @@ const COMPANY_ITEMS = [
     pages: [ATTENDANCE_RECORDS_PAGE, ATTENDANCE_MINE_PAGE],
   },
   {
-    label: 'Records and History',
+    label: 'Attendance History',
     icon: CalendarClockIcon,
     superAdminOnly: true,
     pages: [ATTENDANCE_RECORDS_PAGE],
@@ -111,7 +110,7 @@ const COMPANY_ITEMS = [
     label: 'Leave',
     icon: CalendarDaysIcon,
     scopes: ['all'],
-    pages: [LEAVE_INBOX_PAGE, LEAVE_HISTORY_PAGE, LEAVE_MINE_PAGE],
+    pages: [LEAVE_HISTORY_PAGE, LEAVE_MINE_PAGE],
   },
   {
     label: 'Shifts',
@@ -130,7 +129,7 @@ const COMPANY_ITEMS = [
     ],
   },
   {
-    label: 'Leave Settings',
+    label: 'Holiday Settings',
     icon: CalendarCogIcon,
     pages: [
       { to: '/work-calendar', label: 'Holiday Calendar', permission: 'leave:manage' },

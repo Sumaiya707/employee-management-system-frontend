@@ -235,7 +235,7 @@ function ExcessFields({ leave, excess, onChange, balances }) {
 // One leave request with the actions the user may take on it:
 //   canReview  approve / reject (leave:approve, HR / Super Admin, never your own)
 //   canCancel  cancel own pending request (leave:request)
-//   inDialog   false in the leave inbox, where the same details are part of the page
+//   inDialog   false when the same details are shown as part of a page
 export function LeaveDetails({ leave, canReview, canCancel, inDialog = true, onClose }) {
   const { scope } = useSession()
   const [excess, setExcess] = useState({ treatment: 'unpaid', leaveType: '', employeeAgreed: false, medicalCertificate: '' })
