@@ -86,8 +86,8 @@ export const router = createBrowserRouter([
               { path: 'designations', element: guarded('designations:view', roleOnly(['super_admin', 'hr'], <DesignationsPage />)) },
               // Leave Types: Super Admin only (HR has leave:manage but may not open it).
               { path: 'leave-types', element: <RequireSuperAdmin><LeaveTypesPage /></RequireSuperAdmin> },
-              // Holiday Calendar: HR and the Super Admin manage holidays (leave:manage).
-              // Stored weekend days stay in the work calendar and remain Super Admin backend settings.
+              // Holiday Calendar: HR and the Super Admin manage holidays (leave:manage);
+              // only the Super Admin sees and changes the weekend days.
               { path: 'work-calendar', element: guarded('leave:manage', <WorkCalendarPage />) },
               { path: 'roles', element: guarded('roles:view', <RolesPage />) },
               { path: 'roles/new', element: guarded('roles:manage', <RoleFormPage />) },
