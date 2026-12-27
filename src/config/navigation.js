@@ -130,10 +130,10 @@ const COMPANY_ITEMS = [
     ],
   },
   {
-    label: 'Calendar & Leave Rules',
+    label: 'Leave Settings',
     icon: CalendarCogIcon,
     pages: [
-      { to: '/work-calendar', label: 'Work Calendar', permission: 'leave:manage' },
+      { to: '/work-calendar', label: 'Holiday Calendar', permission: 'leave:manage' },
       { to: '/leave-types', label: 'Leave Types', permission: 'leave:manage', superAdminOnly: true },
     ],
   },

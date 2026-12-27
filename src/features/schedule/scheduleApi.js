@@ -1,7 +1,7 @@
 // Personal Work Schedule (backend: routes/schedule.routes.js), read-only.
 //   roster:view -> the LOGGED-IN person's own schedule. There is no employee
 //                  parameter: nobody can ask for someone else's schedule.
-// It is refreshed when the roster, leave or Work Calendar change (same tags).
+// It is refreshed when the roster, leave or Holiday Calendar change (same tags).
 import { baseApi, toQueryString } from '@/api/baseApi'
 
 export const scheduleApi = baseApi.injectEndpoints({

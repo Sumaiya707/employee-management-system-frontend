@@ -1,18 +1,17 @@
-// Work calendar page (GET and PUT /api/work-calendar).
-// The company's weekly weekend days and holidays. Leave requests count only the
-// other days (working days), and employees cannot request leave until the Super
-// Admin has saved the weekend days at least once.
+// Holiday Calendar page (GET and PUT /api/work-calendar).
+// The company's annual and company holidays. Leave requests count only days that
+// are not a weekend day and not one of the employee's holidays.
 //
-// Who may change what (the backend checks the same rules):
-//   Super Admin   weekend days and holidays
-//   HR            holidays only (the weekend days are shown read-only)
+// Who may change holidays (the backend checks the same rules):
+//   HR and the Super Admin (leave:manage) add, edit and delete holidays.
 //
 // Saving: there is one save request for the whole calendar. Adding, editing or
-// deleting a holiday builds the new holiday list here and saves it right away.
-// Every save also sends updatedAt, the version of the calendar this page loaded;
-// if someone else saved in the meantime, the backend refuses it (409) and the page
-// loads the latest calendar, so nobody's change is lost.
-import { PencilIcon, PlusIcon, Trash2Icon, Loader2Icon } from 'lucide-react'
+// deleting a holiday builds the new holiday list here and saves it right away,
+// sending the stored weekend days back unchanged. Every save also sends updatedAt,
+// the version of the calendar this page loaded; if someone else saved in the
+// meantime, the backend refuses it (409) and the page loads the latest calendar,
+// so nobody's change is lost.
+import { PencilIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -21,17 +20,13 @@ import { ErrorState, LoadingBlock } from '@/components/QueryState'
 import { Alert } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { SegmentedTabs } from '@/components/ui/tabs'
-import { useSession } from '@/features/auth/useSession'
 import { normalizeError } from '@/lib/apiError'
 import { longDateText, MONTH_NAMES, todayInBangladesh } from '@/lib/calendarDates'
 import { HOLIDAY_APPLIES_TO_LABELS, HOLIDAY_CATEGORY_LABELS, HOLIDAY_DATE_RULE_LABELS } from '@/lib/format'
 import { HolidayFormDialog } from './HolidayFormDialog'
 import { useGetWorkCalendarQuery, useSaveWorkCalendarMutation } from './workCalendarApi'
-
-// The days of the week; the position is the day number the backend uses (0 = Sunday).
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 // One holiday of the list.
 function HolidayRow({ holiday, isBusy, onEdit, onDelete }) {
@@ -73,88 +68,7 @@ function HolidayRow({ holiday, isBusy, onEdit, onDelete }) {
   )
 }
 
-// The weekend days card. The Super Admin ticks the days and saves them; HR only sees them.
-function WeekendDaysCard({ calendar, canEdit, isBusy, onSave }) {
-  // The ticked days while editing. Nothing is saved until "Save weekend days".
-  const [weekendDays, setWeekendDays] = useState(calendar.weekendDays)
-  const [error, setError] = useState(null)
-
-  // Ticks or unticks one weekday. React state is never changed directly: we build a
-  // NEW list and give it to setWeekendDays, and React draws the checkboxes again.
-  function toggleWeekday(day) {
-    if (weekendDays.includes(day)) {
-      const remaining = []
-      for (const weekendDay of weekendDays) {
-        if (weekendDay !== day) {
-          remaining.push(weekendDay)
-        }
-      }
-      setWeekendDays(remaining)
-    } else {
-      setWeekendDays([...weekendDays, day])
-    }
-  }
-
-  async function save() {
-    setError(null)
-    if (weekendDays.length === 7) {
-      setError('At least one day of the week must be a working day.')
-      return
-    }
-    // The holidays are sent back unchanged: only the weekend days change here.
-    const problem = await onSave(weekendDays, calendar.holidays, 'Weekend days saved')
-    if (problem) {
-      setError(problem)
-    }
-  }
-
-  // HR: the stored weekend days as text, e.g. "Saturday, Sunday".
-  const names = []
-  for (const day of calendar.weekendDays) {
-    names.push(WEEKDAYS[day])
-  }
-
-  return (
-    <Card>
-      <CardHeader>
-        <div>
-          <CardTitle>Weekly weekend days</CardTitle>
-          <CardDescription>
-            {canEdit
-              ? 'Tick the days the company does not work every week. Leave the box empty if the company works every day.'
-              : 'Only the Super Admin can change the weekend days.'}
-          </CardDescription>
-        </div>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-4">
-        {error ? <Alert variant="danger">{error}</Alert> : null}
-        {canEdit ? (
-          <>
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              {WEEKDAYS.map((name, day) => (
-                <label key={name} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" className="size-4" checked={weekendDays.includes(day)} onChange={() => toggleWeekday(day)} />
-                  {name}
-                </label>
-              ))}
-            </div>
-            <div className="flex justify-end">
-              <Button onClick={save} disabled={isBusy}>
-                {isBusy ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
-                Save weekend days
-              </Button>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm">{names.length > 0 ? names.join(', ') : 'No weekend days: the company works every day.'}</p>
-        )}
-      </CardContent>
-    </Card>
-  )
-}
-
 export default function WorkCalendarPage() {
-  const { isSuperAdmin } = useSession()
   const calendar = useGetWorkCalendarQuery()
   const [saveCalendar, saveState] = useSaveWorkCalendarMutation()
 
@@ -238,7 +152,7 @@ export default function WorkCalendarPage() {
     setForm({ open: true, index: index })
   }
 
-  const header = <PageHeader title="Work Calendar" description="Weekend days and holidays. Leave is counted in working days only." />
+  const header = <PageHeader title="Holiday Calendar" description="Manage company holidays throughout the year." />
 
   if (calendar.isLoading) {
     return (
@@ -289,16 +203,7 @@ export default function WorkCalendarPage() {
     <>
       {header}
       <div className="flex flex-col gap-6">
-        {!data.configured ? (
-          <Alert variant="warning">
-            {isSuperAdmin
-              ? 'The work calendar has not been set up yet. Save the weekend days first; then holidays can be added. Employees cannot request leave until then.'
-              : 'The work calendar has not been set up yet. The Super Admin must save the weekend days first.'}
-          </Alert>
-        ) : null}
-
-        {/* A new card (key) after each save, so the ticks show the saved days. */}
-        <WeekendDaysCard key={data.updatedAt || 'new'} calendar={data} canEdit={isSuperAdmin} isBusy={isBusy} onSave={saveWholeCalendar} />
+        {!data.configured ? <Alert variant="warning">The holiday calendar has not been set up yet.</Alert> : null}
 
         {data.configured ? (
           <Card>
@@ -368,7 +273,7 @@ export default function WorkCalendarPage() {
           }
         }}
         title={'Delete ' + deleteName + '?'}
-        description="The holiday is removed from the work calendar. Leave requests that were already sent keep their number of days."
+        description="The holiday is removed from the holiday calendar. Leave requests that were already sent keep their number of days."
         confirmText="Delete"
         destructive
         isWorking={saveState.isLoading}

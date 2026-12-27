@@ -1,6 +1,7 @@
-// Work calendar: weekend days and holidays (backend: routes/workCalendar.routes.js).
+// Holiday Calendar API: weekend days and holidays (backend: routes/workCalendar.routes.js).
 // leave:request reads it (the leave form counts working days with it);
-// leave:manage (HR and the Super Admin) saves it; only the Super Admin may change the weekend days.
+// leave:manage (HR and the Super Admin) saves holidays; only the Super Admin may change the
+// weekend days in the backend.
 // (query, mutation, transformResponse and tags are explained in
 // src/features/leaveTypes/leaveTypesApi.js.)
 import { baseApi } from '@/api/baseApi'
