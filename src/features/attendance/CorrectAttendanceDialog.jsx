@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
 import { applyFieldErrors, normalizeError } from '@/lib/apiError'
+import { COMPANY_TIME_ZONE, dateTextOf } from '@/lib/calendarDates'
 import { formatDate, formatDateTime, fullName, toDateTimeInput } from '@/lib/format'
 import { fieldA11y } from '@/lib/form'
 import { useCorrectAttendanceMutation } from './attendanceApi'
@@ -24,6 +25,20 @@ const schema = z
     path: ['clockOut'],
     message: 'Clock-out must be after clock-in',
   })
+  .refine(
+    (data) => {
+      if (!data.clockIn || !data.clockOut) return true
+      const clockIn = new Date(data.clockIn)
+      const clockOut = new Date(data.clockOut)
+      if (Number.isNaN(clockIn.getTime()) || Number.isNaN(clockOut.getTime())) return true
+      if (clockOut.getTime() <= clockIn.getTime()) return true
+      return dateTextOf(clockIn, COMPANY_TIME_ZONE) === dateTextOf(clockOut, COMPANY_TIME_ZONE)
+    },
+    {
+      path: ['clockOut'],
+      message: 'Clock-out must be on the same calendar day as clock-in (company time zone)',
+    },
+  )
 
 function CorrectionForm({ record, onDone, onCancel }) {
   const [correct] = useCorrectAttendanceMutation()
@@ -65,7 +80,7 @@ function CorrectionForm({ record, onDone, onCancel }) {
       <DialogHeader>
         <DialogTitle>Correct attendance</DialogTitle>
         <DialogDescription>
-          {fullName(record.employee)} · {formatDate(record.workDate)}. Times are in your local time zone; clock-in must stay on this working day.
+          {fullName(record.employee)} · {formatDate(record.workDate)}. Times are in your local time zone. Clock-in must stay on this working day; clock-out must be on the same calendar day as clock-in (company time zone).
         </DialogDescription>
       </DialogHeader>
       <DialogBody className="flex min-h-0 flex-1 flex-col gap-4">

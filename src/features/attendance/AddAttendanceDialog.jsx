@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input, Textarea } from '@/components/ui/input'
 import { normalizeError } from '@/lib/apiError'
+import { COMPANY_TIME_ZONE, dateTextOf } from '@/lib/calendarDates'
 import { fieldA11y } from '@/lib/form'
 import { formatDate } from '@/lib/format'
 import { useAddAttendanceMutation } from './attendanceApi'
@@ -30,8 +31,12 @@ function AddForm({ employee, date, onClose, onAdded }) {
     }
     if (clockOut === '') {
       found.clockOut = 'Clock-out is required'
-    } else if (clockOut <= clockIn) {
-      found.clockOut = 'Clock-out must be after clock-in'
+    } else if (clockIn !== '') {
+      if (clockOut <= clockIn) {
+        found.clockOut = 'Clock-out must be after clock-in'
+      } else if (dateTextOf(new Date(clockIn), COMPANY_TIME_ZONE) !== dateTextOf(new Date(clockOut), COMPANY_TIME_ZONE)) {
+        found.clockOut = 'Clock-out must be on the same calendar day as clock-in (company time zone)'
+      }
     }
     if (note.trim().length < 3) {
       found.note = 'Write the reason (at least 3 characters)'
@@ -69,7 +74,7 @@ function AddForm({ employee, date, onClose, onAdded }) {
       <DialogHeader>
         <DialogTitle>Add attendance</DialogTitle>
         <DialogDescription>
-          {employee.name} · {formatDate(date)}. Use the real times; they are in your local time zone.
+          {employee.name} · {formatDate(date)}. Use the real times; they are in your local time zone. Clock-out must be on the same calendar day as clock-in (company time zone).
         </DialogDescription>
       </DialogHeader>
       <DialogBody className="flex min-h-0 flex-1 flex-col gap-4">

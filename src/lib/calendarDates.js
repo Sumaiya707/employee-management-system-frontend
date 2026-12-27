@@ -12,7 +12,7 @@ export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thurs
 export const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 // The company's time zone: the dates of shifts, leave and holidays are Bangladesh dates.
-const COMPANY_TIME_ZONE = 'Asia/Dhaka'
+export const COMPANY_TIME_ZONE = 'Asia/Dhaka'
 
 // A number as two digits: 5 -> "05".
 export function twoDigits(number) {
