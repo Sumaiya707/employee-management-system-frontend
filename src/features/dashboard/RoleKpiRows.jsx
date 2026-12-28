@@ -1,9 +1,9 @@
 // KPI row for the HR and Super Admin dashboards.
-// It uses the same KpiCard design as the Employee Dashboard: three equal cards
-// in one row, each with a small icon, a big value and a short hint.
-import { CalendarDaysIcon, Clock3Icon, UsersIcon } from 'lucide-react'
-import { useSession } from '@/features/auth/useSession'
-import { useListLeavesQuery } from '@/features/leave/leaveApi'
+// It uses the same KpiCard design as the Employee Dashboard: equal cards in one
+// row, each with a small icon, a big value and a short hint.
+// Pending leave is not a small card here: HR keeps its actionable "To do" card,
+// and the Super Admin puts "Waiting for your decision" in the first slot.
+import { Clock3Icon, UsersIcon } from 'lucide-react'
 import { KpiCard } from './KpiCard'
 
 // All current employees: the sum of the per-department counts.
@@ -15,34 +15,9 @@ function countEmployees(departments) {
   return total
 }
 
-// HR and Super Admin: pending leave, company attendance and workforce size.
-export function OrganisationKpiRow({ data }) {
-  const { can } = useSession()
-  const canLeave = can('leave:view')
-
-  // Same query arguments as the sections below, so RTK Query shares one answer.
-  const leaves = useListLeavesQuery({ status: 'pending', limit: 5 }, { skip: !canLeave })
-
-  let leaveValue = '—'
-  let leaveHint = 'Requests waiting for a decision'
-  if (!canLeave) {
-    leaveHint = 'Leave is not available'
-  } else if (leaves.isLoading) {
-    leaveHint = 'Loading…'
-  } else if (leaves.isError) {
-    leaveHint = 'Could not load'
-  } else if (leaves.data) {
-    const pending = leaves.data.meta.total
-    leaveValue = String(pending)
-    if (pending === 0) {
-      leaveHint = 'No pending requests'
-    } else if (pending === 1) {
-      leaveHint = 'Request waiting for a decision'
-    } else {
-      leaveHint = 'Requests waiting for a decision'
-    }
-  }
-
+// HR and Super Admin: company attendance and workforce size.
+// lead: optional panel shown in the first slot (the Super Admin's decision panel).
+export function OrganisationKpiRow({ data, lead = null }) {
   const today = data.todayAttendance
   let todayValue = '—'
   let todayHint = 'Attendance is not available'
@@ -66,8 +41,8 @@ export function OrganisationKpiRow({ data }) {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-      <KpiCard title="Pending leave" value={leaveValue} hint={leaveHint} icon={CalendarDaysIcon} surface="amber" />
+    <div className={lead ? 'grid grid-cols-1 gap-5 sm:grid-cols-3' : 'grid grid-cols-1 gap-5 sm:grid-cols-2'}>
+      {lead}
       <KpiCard title="Clocked in today" value={todayValue} hint={todayHint} icon={Clock3Icon} surface="sage" />
       <KpiCard title="Current employees" value={employeesValue} hint={employeesHint} icon={UsersIcon} surface="glacier" />
     </div>

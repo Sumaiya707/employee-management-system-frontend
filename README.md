@@ -38,12 +38,12 @@
 | Employees | List with search, filters (incl. department), sorting, pagination; details; create (with login account); edit, incl. department (required, chosen first; "Company level" for a company-level position such as Chief Executive Officer) and designation (required: the position, only the designations of the chosen department or company level; there is no separate job title) and job status (Active, Resigned or Terminated: Resigned and Terminated block login); On leave shown automatically from approved leave; reset password |
 | Departments, Designations | The six departments (Multimedia, Marketing, Management, Production, Administration, IT); list with search and status filter (Designations also by department or Company level, shown as "Department — Designation" / "Company — Designation"); Super Admin and HR: add, edit, activate / deactivate and delete records that nothing uses. Employees with the view permission see a read-only list |
 | Attendance | Clock in / out (employees with a record, never blocked by shifts); own records (Employees and Department Heads see only their own, including incomplete records and date filters) or organisation records for HR / Super Admin with the shift of the day and Present / Late, Clocked in / Incomplete badges; HR correction with note; HR / Super Admin "Daily status" tab with one status per employee for a chosen day (Present, Late, Clocked in, Incomplete, On leave, Holiday, Not scheduled, Absent, Not clocked in yet) |
-| Shifts and roster | HR / Super Admin: Shifts tab (add, edit, activate / deactivate regular shifts: name, start / end time, working days, grace period; the company's regular shifts are Morning 09:00–17:00 and Evening 14:00–22:00) and Roster tab (assign a shift to an employee for a date range; edit; delete future entries). Employees and Department Heads: "My Roster", their own entries read-only, and "Today's shift" on the dashboard |
+| Shifts and roster | HR / Super Admin: Week roster tab (assign a shift to an employee for a date range; edit) and Shift types tab (add, edit, activate / deactivate regular shifts: name, start / end time, working days, grace period; the company's regular shifts are Morning 09:00–17:00 and Evening 14:00–22:00). Employees and Department Heads: My Schedule and "Today's shift" on the dashboard |
 | Leave | Request with an active leave type (its payment type and allowance are shown), counted in working days; cancel own pending request; Employees and Department Heads see only their own leave; HR / Super Admin review (approve / reject with note) |
 | Leave balances | Table with allowance, used, pending and remaining per leave type and year (last / this / next year) on My Leave and, for HR / Super Admin, on the employee details page. The request form shows the available days and disables Submit when the request needs more days than are left, or a "per year" request crosses two years. The review dialog shows the balance and disables Approve when approved + pending days are over the current allowance (Reject stays available) |
 | Leave Types | Super Admin only (HR and employees do not see it and get Forbidden by URL): add, edit, activate / deactivate leave types (paid / unpaid, allowance rule), and delete a leave type that no request uses (active or inactive) |
 | Holiday Calendar | Under Holiday Settings. HR and the Super Admin (`leave:manage`; employees get Forbidden by URL): add, edit and delete holidays (category, who it is for, how the date is decided, tentative / confirmed). Only the Super Admin sees and changes the weekly weekend days. Leave cannot be requested until the work calendar is saved |
-| Workforce accounts | No separate User Accounts page: every employee is created on Employees → New Employee (one Save = one record + one linked login account). The Super Admin chooses the login role (Employee, HR or Department Head) and changes it on Edit; HR creates Employee accounts. Details shows the login role; Edit and Reset password are hidden for your own record and, for HR users, for HR people. HR staff with a record get "My workday" on the dashboard and Mine / Organisation (or My roster) views on Attendance, Leave and Shifts |
+| Workforce accounts | No separate User Accounts page: every employee is created on Employees → New Employee (one Save = one record + one linked login account). The Super Admin chooses the login role (Employee, HR or Department Head) and changes it on Edit; HR creates Employee accounts. Details shows the login role; Edit and Reset password are hidden for your own record and, for HR users, for HR people. HR staff with a record get "My workday" on the dashboard and Mine / Organisation views on Attendance and Leave |
 | Roles & Permissions | Super Admin: list, create custom roles, edit permissions and data scope, activate / deactivate custom roles |
 | My Schedule | Everyone with `roster:view` (My Calendar → My Schedule, `/schedule`): their OWN shifts, days off, holidays and leave on a Month view (Monday-first grid) or a Week view (seven day columns, Monday to Sunday), with Previous / Today / Next and a legend. Approved leave (green) and pending leave (dashed, "pending") are shown on every date of the request. Dates are Bangladesh-local. A user without an employee record sees a short notice instead |
 | AI Assistant | Everyone (`dashboard:view`): one read-only assistant (Google Gemini, called only by the backend) that answers from the user's own permitted PeopleDesk data. Conversation list with New chat, open / continue / rename / delete own conversations, 25 exchanges at a time with "Load earlier messages", Thinking indicator, error message with Try again (the question stays in the box), questions left today, historical-answer label. Answers are shown as plain text |
@@ -173,12 +173,11 @@ src/
 │   ├── employees/           list, details, create/edit form, employeesApi
 │   ├── leave/               LeavePage, request and review dialogs
 │   ├── leaveTypes/          LeaveTypesPage, leaveTypesApi
-│   ├── lunch/               lunchApi, lunch timer pieces
 │   ├── notifications/       NotificationBell, notificationsApi (header bell)
 │   ├── profile/             ProfilePage, profileApi, useOwnEmployee
 │   ├── roles/               RolesPage, RoleFormPage
 │   ├── schedule/            SchedulePage, MonthView, WeekView, ScheduleItem, scheduleApi (My Schedule)
-│   ├── shifts/              ShiftsPage (Shifts + Roster tabs, My Roster), shift and roster dialogs, shiftsApi
+│   ├── shifts/              ShiftsPage (Week roster + Shift types), shift and roster dialogs, shiftsApi
 │   ├── tasks/               TasksPage, dialogs and task API (My Tasks, Team Tasks, Task Management)
 │   └── workCalendar/        WorkCalendarPage, HolidayCalendar, holiday dialogs and API
 ├── components/              Shared pieces (forms, tables, states, dialogs) and ui/ (shadcn-style)
@@ -195,11 +194,11 @@ Run backend and frontend, then for **each role** (Super Admin, HR, Department He
 
 1. Log in → lands on the dashboard for that role; reload the page → still logged in.
 2. The sidebar shows only that role's pages; opening another page's address shows "Access denied".
-3. Employee: clock in / out (with and without a shift), see My Roster and today's shift, request and cancel leave, edit contact details, view own tasks.
-   Department Head: see personal-only My Attendance and My Leave (own records, date filters and incomplete records), My Roster, personal dashboard and Team Tasks.
+3. Employee: clock in / out (with and without a shift), see My Schedule and today's shift, request and cancel leave, edit contact details, view own tasks.
+   Department Head: see personal-only My Attendance and My Leave (own records, date filters and incomplete records), My Schedule, personal dashboard and Team Tasks.
 4. HR: create an employee → log in as that employee → must set a new password first.
 5. HR: review leave, correct attendance, set an employee to Resigned (login blocked) and back to Active (login restored).
 6. HR: create a shift, assign it in the roster, try an overlapping entry (refused), open the Daily status tab.
-7. Super Admin: create an HR person on New Employee (login role HR) → log in as them → change the temporary password → clock in, request leave, open My roster; set them to Terminated and back to Active; edit a role, deactivate a custom role.
+7. Super Admin: create an HR person on New Employee (login role HR) → log in as them → change the temporary password → clock in, request leave, open My Schedule; set them to Terminated and back to Active; edit a role, deactivate a custom role.
 8. Log out → back on the login page; the browser back button does not reopen the app.
 9. Switch light / dark mode; try a phone-sized window.

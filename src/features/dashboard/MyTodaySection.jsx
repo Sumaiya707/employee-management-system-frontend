@@ -1,12 +1,10 @@
-// "My workday": the logged-in person's own clock in / clock out, today's shift and
-// the lunch timer, in one card. Used on the HR and personal dashboards;
-// it follows the Employee Dashboard's "My workday" card: deep-teal status band
-// with the lunch line in the footer.
+// "My workday": the logged-in person's own clock in / clock out and today's
+// shift, in one card. Used on the HR and personal dashboards; it follows the
+// Employee Dashboard's "My workday" card: deep-teal status band.
 import { Link } from 'react-router'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { TodayAttendanceCard } from '@/features/attendance/TodayAttendanceCard'
 import { useSession } from '@/features/auth/useSession'
-import { LunchTimer } from '@/features/lunch/LunchTimer'
 import { shiftTimeText } from '@/lib/format'
 
 export function MyTodaySection({ data }) {
@@ -33,9 +31,6 @@ export function MyTodaySection({ data }) {
     return (
       <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <TodayAttendanceCard title="My workday" shift={shift} variant="workday" />
-        <div className="mt-auto border-t border-border/80 bg-muted/20 px-5 py-3.5 sm:px-6">
-          <LunchTimer embedded />
-        </div>
       </Card>
     )
   }
@@ -51,7 +46,7 @@ export function MyTodaySection({ data }) {
       <CardHeader>
         <div className="min-w-0">
           <CardTitle>My workday</CardTitle>
-          <CardDescription>Today's attendance and lunch break</CardDescription>
+          <CardDescription>Today's attendance</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">{message}</CardContent>

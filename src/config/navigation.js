@@ -37,7 +37,6 @@ import { dataScope } from '@/lib/permissions'
 
 const SCHEDULE_PAGE = { to: '/schedule', label: 'My Schedule', permission: 'roster:view' }
 const HOLIDAYS_PAGE = { to: '/holidays', label: 'Holidays', permission: 'leave:request' }
-const MY_ROSTER_PAGE = { to: '/shifts', label: 'My Roster', permission: 'roster:view', scopes: ['self', 'department'] }
 
 // The views of Attendance for HR (chosen from the sidebar; kept in ?view=).
 // Attendance History includes only four compact daily summary metrics; there is
@@ -51,9 +50,7 @@ const LEAVE_MINE_PAGE = { to: '/leave?view=mine', label: 'My leave', permission:
 
 // The views of Shifts for HR / Super Admin (chosen from the sidebar; kept in ?view=).
 const SHIFTS_WEEK_PAGE = { to: '/shifts?view=week', label: 'Week roster', permission: 'roster:view' }
-const SHIFTS_ENTRIES_PAGE = { to: '/shifts?view=entries', label: 'Roster entries', permission: 'roster:view' }
 const SHIFTS_TYPES_PAGE = { to: '/shifts?view=types', label: 'Shift types', permission: 'roster:view' }
-const SHIFTS_MINE_PAGE = { to: '/shifts?view=mine', label: 'My roster', permission: 'roster:view', requiresEmployee: true }
 
 // Everyone's own things. The order matters: after login, users land on the
 // first page they may open.
@@ -81,12 +78,11 @@ const MY_WORK_ITEMS = [
     notSuperAdmin: true,
     pages: [
       SCHEDULE_PAGE,
-      MY_ROSTER_PAGE,
       HOLIDAYS_PAGE,
     ],
   },
-  // The Super Admin normally has no work schedule, so the holidays come first.
-  { label: 'Calendar', icon: CalendarRangeIcon, superAdminOnly: true, pages: [HOLIDAYS_PAGE, SCHEDULE_PAGE] },
+  // The Super Admin has no personal work schedule, so Calendar holds the holidays only.
+  { label: 'Calendar', icon: CalendarRangeIcon, superAdminOnly: true, pages: [HOLIDAYS_PAGE] },
   { label: 'AI Assistant', icon: BotIcon, pages: [{ to: '/assistant', permission: 'dashboard:view' }] },
 ]
 
@@ -116,7 +112,7 @@ const COMPANY_ITEMS = [
     label: 'Shifts',
     icon: Clock3Icon,
     scopes: ['all'],
-    pages: [SHIFTS_WEEK_PAGE, SHIFTS_ENTRIES_PAGE, SHIFTS_TYPES_PAGE, SHIFTS_MINE_PAGE],
+    pages: [SHIFTS_WEEK_PAGE, SHIFTS_TYPES_PAGE],
   },
   { label: 'Task Management', icon: ClipboardListIcon, roleKeys: ['super_admin', 'hr'], pages: [{ to: '/tasks', permission: 'dashboard:view' }] },
   {

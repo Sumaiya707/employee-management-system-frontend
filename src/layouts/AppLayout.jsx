@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { LoadingBlock } from '@/components/QueryState'
-import { LunchBreakModal } from '@/features/lunch/LunchBreakModal'
 import { cn } from '@/lib/utils'
 import { Header } from './Header'
 import { Sidebar } from './Sidebar'
@@ -36,8 +35,6 @@ export function AppLayout() {
           </Suspense>
         </main>
       </div>
-      {/* The running lunch break, in the middle of the screen on every page. */}
-      <LunchBreakModal />
     </div>
   )
 }

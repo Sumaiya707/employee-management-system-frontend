@@ -114,7 +114,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
   }
 
   // Employee Dashboard "My workday": status band, shift, metrics and clock
-  // button. The lunch line sits below in the parent card.
+  // button.
   if (variant === 'workday') {
     const loaded = !today.isLoading && !today.isError && Boolean(today.data)
 

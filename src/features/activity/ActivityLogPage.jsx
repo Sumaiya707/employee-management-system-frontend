@@ -71,7 +71,7 @@ const MODULES = [
   {
     value: 'shifts',
     label: 'Shifts',
-    actions: ['shift.create', 'shift.update', 'shift.activate', 'shift.deactivate', 'roster.create', 'roster.update', 'roster.delete'],
+    actions: ['shift.create', 'shift.update', 'shift.activate', 'shift.deactivate', 'roster.create', 'roster.update'],
   },
   { value: 'users', label: 'Users', actions: ['user.create', 'user.update', 'user.role_change', 'user.password_reset'] },
 ]

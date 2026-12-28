@@ -47,7 +47,7 @@ export function FocusCard({ title, description, count, action, children }) {
 //   └────────────────────────────┴─────────────────┘
 //
 // On smaller screens everything is one column, in this order: sideTop, main, side.
-// So "My day" (clock in and lunch), given as sideTop, comes first on a phone.
+// So "My day" (clock in / out), given as sideTop, comes first on a phone.
 // main, sideTop and side may each hold several sections; sideTop and side are optional.
 export function DashboardColumns({ main, sideTop, side }) {
   // Without sideTop, the side column starts at the top, next to main.

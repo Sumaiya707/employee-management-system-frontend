@@ -1,9 +1,8 @@
 // Regular shifts and the shift roster (backend: routes/shift.routes.js).
 //   shifts:view   -> list shifts (HR, Super Admin)
-//   shifts:manage -> create, edit, activate/deactivate shifts, and assign / edit /
-//                    delete roster entries (HR, Super Admin)
-//   roster:view   -> list roster entries (HR / Super Admin see everyone;
-//                    Employees and Department Heads only their own)
+//   shifts:manage -> create, edit, activate/deactivate shifts, and assign / edit
+//                    roster entries (HR, Super Admin)
+//   roster:view   -> list roster entries for the week roster
 // Shifts are never deleted, only deactivated.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
@@ -35,13 +34,6 @@ export const shiftsApi = baseApi.injectEndpoints({
       query: ({ id, isActive }) => ({ url: '/shifts/' + id + '/status', method: 'PATCH', body: { isActive: isActive } }),
       transformResponse: (response) => response.data.shift,
       invalidatesTags: ['Shift', 'Roster'],
-    }),
-
-    // GET /api/shifts/roster?page&limit&employeeId&date
-    listRoster: build.query({
-      query: (params) => '/shifts/roster' + toQueryString(params),
-      transformResponse: listResult,
-      providesTags: ['Roster'],
     }),
 
     // Every roster entry that touches one week. The backend answers one day at a
@@ -85,12 +77,6 @@ export const shiftsApi = baseApi.injectEndpoints({
       transformResponse: (response) => response.data.entry,
       invalidatesTags: ['Roster', 'Shift', 'Dashboard'],
     }),
-
-    // DELETE /api/shifts/roster/:id (future entries only)
-    deleteRosterEntry: build.mutation({
-      query: (id) => ({ url: '/shifts/roster/' + id, method: 'DELETE' }),
-      invalidatesTags: ['Roster', 'Shift', 'Dashboard'],
-    }),
   }),
 })
 
@@ -99,9 +85,7 @@ export const {
   useCreateShiftMutation,
   useUpdateShiftMutation,
   useSetShiftStatusMutation,
-  useListRosterQuery,
   useGetRosterWeekQuery,
   useCreateRosterEntryMutation,
   useUpdateRosterEntryMutation,
-  useDeleteRosterEntryMutation,
 } = shiftsApi

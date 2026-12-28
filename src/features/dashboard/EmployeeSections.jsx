@@ -12,7 +12,6 @@ import { useSession } from '@/features/auth/useSession'
 import { LeaveBalanceBars } from '@/features/leave/LeaveBalanceBars'
 import { useListLeavesQuery } from '@/features/leave/leaveApi'
 import { RecentLeaveList } from '@/features/leave/RecentLeaveList'
-import { LunchTimer } from '@/features/lunch/LunchTimer'
 import { ScheduleItem } from '@/features/schedule/ScheduleItem'
 import { useGetMyScheduleQuery } from '@/features/schedule/scheduleApi'
 import { DueDateText, TaskStatusBadge } from '@/features/tasks/TaskBadges'
@@ -156,8 +155,9 @@ export function EmployeeKpiRow({ data }) {
 
 // ---- Row 2: My workday (8 cols) + My leave (4 cols) ----
 
-// The employee's own clock in / out and lunch timer, in one card with the deep-teal
-// status band. The same permission and employee-record rules as MyTodaySection.
+// The employee's own clock in / out and today's shift, in one card with the
+// deep-teal status band. The same permission and employee-record rules as
+// MyTodaySection.
 export function MyWorkdaySection({ data }) {
   const { can } = useSession()
 
@@ -165,13 +165,13 @@ export function MyWorkdaySection({ data }) {
   if (data.me.todayShift) {
     shiftText = data.me.todayShift.name + ' · ' + shiftTimeText(data.me.todayShift)
   }
-  // "Roster" link only for users who may open the roster.
+  // "Schedule" link only for users who may open the schedule.
   const shift = (
     <span className="flex flex-wrap items-center gap-x-2">
       {shiftText}
       {can('roster:view') ? (
-        <Link to="/shifts" className="text-accent underline-offset-4 hover:underline">
-          Roster
+        <Link to="/schedule" className="text-accent underline-offset-4 hover:underline">
+          Schedule
         </Link>
       ) : null}
     </span>
@@ -188,7 +188,7 @@ export function MyWorkdaySection({ data }) {
         <CardHeader>
           <div className="min-w-0">
             <CardTitle>My workday</CardTitle>
-            <CardDescription>Today's attendance and lunch break</CardDescription>
+            <CardDescription>Today's attendance</CardDescription>
           </div>
         </CardHeader>
         <CardContent className="flex flex-1 flex-col">{message}</CardContent>
@@ -199,9 +199,6 @@ export function MyWorkdaySection({ data }) {
   return (
     <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <TodayAttendanceCard title="My workday" shift={shift} variant="workday" />
-      <div className="mt-auto border-t border-border/80 bg-muted/20 px-5 py-3.5 sm:px-6">
-        <LunchTimer embedded />
-      </div>
     </Card>
   )
 }
