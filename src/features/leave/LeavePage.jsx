@@ -216,6 +216,14 @@ export default function LeavePage({ personal = false }) {
     view = 'mine'
   }
 
+  // My Leave: only the own requests, with the own balance above them. Employees
+  // and Department Heads always see this; HR and Super Admin on their "My leave" tab.
+  const isMyLeave = !seesOthers || view === 'mine'
+
+  // My Leave always shows the newest submitted request first. All requests keeps
+  // the chosen sort order.
+  const listSort = isMyLeave ? '-createdAt' : params.sort
+
   // Search and Employee: HR / Super Admin, on All requests. Department: also only
   // HR / Super Admin.
   const showEmployeeFilter = organisation && view === 'history'
@@ -245,7 +253,7 @@ export default function LeavePage({ personal = false }) {
   // "Mine" must never show other people's requests, so it waits for the own id.
   const waitsForOwnId = personal && ownEmployeeId === null
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
-  const leaves = useListLeavesQuery({ ...params, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId })
+  const leaves = useListLeavesQuery({ ...params, sort: listSort, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId })
 
   // The status tabs with their numbers. The backend counts every request that
   // matches the other filters (and the user's scope), whatever status is chosen,
@@ -337,10 +345,6 @@ export default function LeavePage({ personal = false }) {
     emptyText = 'Requests you submit will appear here.'
   }
 
-  // My Leave: only the own requests, with the own balance above them. Employees
-  // and Department Heads always see this; HR and Super Admin on their "My leave" tab.
-  const isMyLeave = !seesOthers || view === 'mine'
-
   // Approve / reject (leave:approve): HR / Super Admin may decide any request
   // except their own. The backend checks the same rule.
   function canReviewRow(leave) {
@@ -413,8 +417,8 @@ export default function LeavePage({ personal = false }) {
   return (
     <>
       <PageHeader title={pageHeading} actions={headerActions} />
-      {/* My leave: a short summary first, then the requests. */}
-      {isMyLeave ? <MyLeaveSummary employeeId={ownEmployeeId} /> : null}
+      {/* My leave: the optional leave balance toggle first, then the requests. */}
+      {isMyLeave ? <MyLeaveSummary /> : null}
       <Card>
           {isMyLeave ? (
             <CardHeader>
@@ -423,34 +427,37 @@ export default function LeavePage({ personal = false }) {
           ) : null}
           {/* The list controls in fixed lines, so opening "More filters" never moves
               the lines above it:
-                line 1  status tabs ............... sort order, Export leave requests
+                line 1  status tabs ............... sort order (All requests), Export leave requests
                 line 2  search, employee, More filters
                 line 3  From, To, department, leave type (only with More filters)
               "Clear filters" (while a filter is in use) is the short line under them. */}
           <ListToolbar onClear={clearFilters} showClear={filtered}>
             <div className="col-span-2 flex flex-wrap items-center gap-3 sm:basis-full">
               <SegmentedTabs label="Filter by status" size="sm" options={statusTabs} value={params.status} onChange={(value) => setFilter('status', value)} />
-              {/* Phones: sort and export share a line when there is room, otherwise
-                  the export goes under the sort order. */}
+              {/* Phones: on All requests the sort and export share a line when there
+                  is room, otherwise the export goes under the sort order. My Leave
+                  has no sort; its export stays on the right (newest submitted first). */}
               <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
-                <FilterSelect
-                  id="leave-sort"
-                  label="Sort order"
-                  value={params.sort}
-                  onChange={(value) => setFilter('sort', value)}
-                  options={[
-                    { value: '-createdAt', label: 'Newest submitted' },
-                    { value: 'createdAt', label: 'Oldest submitted' },
-                    { value: 'startDate', label: 'Start date (soonest)' },
-                    { value: '-startDate', label: 'Start date (latest)' },
-                  ]}
-                  className="min-w-40 flex-1 sm:flex-none"
-                />
+                {!isMyLeave ? (
+                  <FilterSelect
+                    id="leave-sort"
+                    label="Sort order"
+                    value={params.sort}
+                    onChange={(value) => setFilter('sort', value)}
+                    options={[
+                      { value: '-createdAt', label: 'Newest submitted' },
+                      { value: 'createdAt', label: 'Oldest submitted' },
+                      { value: 'startDate', label: 'Start date (soonest)' },
+                      { value: '-startDate', label: 'Start date (latest)' },
+                    ]}
+                    className="min-w-40 flex-1 sm:flex-none"
+                  />
+                ) : null}
                 {/* Leave Requests Report: the same filters as the list (the backend
                     keeps Employees and Department Heads to their own requests). */}
                 <ExportButtons
                   path="/leaves/export"
-                  params={{ ...params, ...peopleFilters }}
+                  params={{ ...params, sort: listSort, ...peopleFilters }}
                   fileName="leave-requests-report"
                   disabled={rangeInvalid || waitsForOwnId}
                   label="Export leave requests"
@@ -458,7 +465,7 @@ export default function LeavePage({ personal = false }) {
               </div>
             </div>
             {/* Wide screens: the search fills the free space, so the employee and
-                "More filters" end at the right edge, under sort and export.
+                "More filters" end at the right edge, under the right-hand actions.
                 Phones: the search on its own line, then the employee next to "More filters". */}
             <div className="col-span-2 flex flex-wrap items-center gap-3 sm:basis-full">
               {showEmployeeFilter ? (

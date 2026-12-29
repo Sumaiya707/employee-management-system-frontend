@@ -1,4 +1,4 @@
-// Import Provider to make the Redux store available to all components in the application.
+// Import Provider to make the Redux store available to all components in the application.        MAIN SETUP
 import { Provider } from 'react-redux'
 
 // Import RouterProvider to display the correct page based on the current URL.

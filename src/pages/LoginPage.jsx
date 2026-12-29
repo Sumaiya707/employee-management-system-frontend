@@ -103,8 +103,8 @@ export default function LoginPage() {              //Displays the login pages an
     <div className="grid min-h-svh bg-card lg:grid-cols-2">
       {/* Left section: workplace photograph and company branding. */}
       <section className="relative hidden overflow-hidden bg-[#050505] lg:block dark:bg-[#0b1713]" aria-label={BRAND.name}>
-        <img src={workplaceImage} alt="" className="absolute inset-0 size-full object-cover object-[center_45%]" />  //display workplace image as background
-        <div aria-hidden="true" className="absolute inset-0 bg-[#050505]/60 dark:bg-[#07120f]/60" />  //add a dark overlay to image
+        <img src={workplaceImage} alt="" className="absolute inset-0 size-full object-cover object-[center_45%]" />  {/*display workplace image as background */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[#050505]/60 dark:bg-[#07120f]/60" />  {/*add a dark overlay to image*/}
         <div className="relative flex h-full items-center justify-center px-12 xl:px-20">  
           <div className="w-full max-w-md"> 
             <BrandMark inverted showDescription />
@@ -118,7 +118,7 @@ export default function LoginPage() {              //Displays the login pages an
       {/* Right section: login form and account information. */}
       <section className="flex min-h-svh flex-col">     
         <div className="flex items-center justify-between px-6 py-5 sm:px-10">
-          <div className="lg:invisible"> 
+          <div className="lg:invisible">
             <BrandMark />
           </div>
           <ThemeToggle />

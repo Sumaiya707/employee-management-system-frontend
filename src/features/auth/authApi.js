@@ -2,12 +2,12 @@
 import { baseApi } from '@/api/baseApi'
 
 export const authApi = baseApi.injectEndpoints({
-  endpoints: (build) => ({
+  endpoints: (build) => ({  
     // GET /api/auth/me → { data: { user } }. Restores the session after a reload.
-    getMe: build.query({
-      query: () => '/auth/me',
+    getMe: build.query({  
+      query: () => '/auth/me',   
       transformResponse: (response) => response.data.user,
-      providesTags: ['Session'],
+      providesTags: ['Session'],   
     }),
 
     // POST /api/auth/login { email, password } → { data: { user } } + Set-Cookie
