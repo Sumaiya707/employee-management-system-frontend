@@ -1,21 +1,13 @@
+//THIS manages and applies Light Mode / Dark Mode across the entire website.
+
 import { useEffect, useMemo, useState } from 'react'
-import { applyTheme, readThemeChoice, resolveTheme, saveThemeChoice } from '@/lib/theme'
+import { applyTheme, readThemeChoice, saveThemeChoice } from '@/lib/theme'
 import { ThemeContext } from './themeContext'
 
-export function ThemeProvider({ children }) {
-  const [choice, setChoiceState] = useState(readThemeChoice)
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches)
+export function ThemeProvider({ children }) {          // Provides theme settings to all child components.
+  const [choice, setChoiceState] = useState(readThemeChoice)   // Reads the user's previously saved theme preference.
 
-  // Follow the operating system setting while "system" is chosen.
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-color-scheme: dark)')
-    const onChange = (event) => setSystemDark(event.matches)
-    query.addEventListener('change', onChange)
-    return () => query.removeEventListener('change', onChange)
-  }, [])
-
-  const resolved = choice === 'system' ? (systemDark ? 'dark' : 'light') : resolveTheme(choice)
-
+  const resolved = choice
   useEffect(() => {
     applyTheme(resolved)
   }, [resolved])

@@ -1,36 +1,53 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="PeopleDesk, the Employee Management System workplace portal." />
+    <meta
+      name="description"
+      content="PeopleDesk, the Employee Management System workplace portal."
+    />
     <meta name="theme-color" content="#063a31" />
     <title>PeopleDesk | Workplace Portal</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Manrope:wght@400..800&display=swap"
       rel="stylesheet"
     />
+
     <script>
       // Apply the saved light/dark choice before the page paints (no flash).
       // Same storage key and logic as src/lib/theme.js.
       (function () {
-        var choice = 'system';
+        var choice = 'light';
+
         try {
-          choice = localStorage.getItem('peopledesk-theme') || 'system';
+          var saved = localStorage.getItem('peopledesk-theme');
+
+          if (saved === 'light' || saved === 'dark') {
+            choice = saved;
+          }
         } catch (error) {
-          choice = 'system';
+          choice = 'light';
         }
-        var dark = choice === 'dark' || (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+        var dark = choice === 'dark';
+
         document.documentElement.classList.toggle('dark', dark);
-        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = choice;
       })();
     </script>
   </head>
+
   <body>
-    <div id="root"></div>   //this is where REACT will render the app.
-    <script type="module" src="/src/main.jsx"></script>  //this is where the main REACT code will be loaded from.
+    <div id="root"></div>
+    <!-- This is where React will render the app. -->
+
+    <script type="module" src="/src/main.jsx"></script>
+    <!-- This loads the main React code. -->
   </body>
 </html>
