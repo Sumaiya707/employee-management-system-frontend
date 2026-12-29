@@ -1,32 +1,32 @@
-// Light / dark theme preference is kept in localStorage.
-// Nothing about the login session is stored there.
-// index.html applies the same theme before React starts to avoid a flash.
+// Light / dark theme preference is stored in the browser.
+export const THEME_STORAGE_KEY = 'peopledesk-theme'    // Name used to save the theme in localStorage.
+export const THEME_CHOICES = ['light', 'dark']         // Available theme options.
 
-export const THEME_STORAGE_KEY = 'peopledesk-theme'
-export const THEME_CHOICES = ['light', 'dark']
-
-export function readThemeChoice() {
+export function readThemeChoice() { // Reads the previously saved theme.
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
-    if (THEME_CHOICES.includes(saved)) {
-      return saved
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY) // Gets the saved theme from the browser.
+
+    if (THEME_CHOICES.includes(saved)) {                     // Checks if the saved theme is valid.
+      return saved                                          // Returns light or dark.
     }
   } catch {
-        // Storage can be blocked; fall back to light theme.
+                                                           // Storage can be blocked; use light theme instead.
   }
-  return 'light'
+
+  return 'light'                                          // Default theme when nothing valid is saved.
 }
 
-export function saveThemeChoice(choice) {
+export function saveThemeChoice(choice) {                  // Saves the user's selected theme.
   try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, choice)
+    window.localStorage.setItem(THEME_STORAGE_KEY, choice) // Stores the selected theme in the browser.
   } catch {
-    // Not saved; the choice still applies until the page is reloaded.
+                                                           // Theme still works temporarily if saving fails.
   }
 }
 
-export function applyTheme(resolved) {
-  const root = document.documentElement
-  root.classList.toggle('dark', resolved === 'dark')
-  root.style.colorScheme = resolved
+export function applyTheme(resolved) { // Applies the selected theme to the website.
+  const root = document.documentElement // Gets the main HTML root element.
+
+  root.classList.toggle('dark', resolved === 'dark')      // Adds dark class for dark mode; removes it for light mode.
+  root.style.colorScheme = resolved                       // Sets the browser's active color scheme.
 }

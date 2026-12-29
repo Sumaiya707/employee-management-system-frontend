@@ -3,7 +3,7 @@ import { useTheme } from '@/app/themeContext'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
-export function ThemeToggle({ variant = 'ghost' }) {
+export function ThemeToggle({ variant = 'ghost' }) {  //এখানে ThemeToggle হলো button ও dropdown তৈরি করা component
   const { choice, resolved, setChoice } = useTheme()
   return (
     <DropdownMenu>
@@ -14,7 +14,10 @@ export function ThemeToggle({ variant = 'ghost' }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-40">
         <DropdownMenuLabel>Appearance</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={choice} onValueChange={setChoice}>
+      
+        {/*এখানে Light অথবা Dark নির্বাচন করলে setChoice function কাজ করে */}
+
+        <DropdownMenuRadioGroup value={choice} onValueChange={setChoice}>  
           <DropdownMenuRadioItem value="light">
             <SunIcon aria-hidden="true" />
             Light
