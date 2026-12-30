@@ -1,3 +1,4 @@
+// Main purpose: dialog form to create or edit a department.
 // Create (POST /api/departments) or edit (PATCH /api/departments/:id) a department.
 // A new department is always active; the list page activates/deactivates it.
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -27,6 +28,7 @@ function DepartmentForm({ department, onDone, onCancel }) {
   const [updateDepartment] = useUpdateDepartmentMutation()
   const [formError, setFormError] = useState(null)
 
+  // Sets the starting values and labels for create or edit mode.
   let startValues = { name: '', description: '' }
   let title = 'New department'
   let submitText = 'Create department'
@@ -43,6 +45,7 @@ function DepartmentForm({ department, onDone, onCancel }) {
     formState: { errors, dirtyFields, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: startValues })
 
+  // Saves the department and shows a success or error message.
   async function onSubmit(values) {
     setFormError(null)
     try {
@@ -64,6 +67,7 @@ function DepartmentForm({ department, onDone, onCancel }) {
       }
       onDone()
     } catch (error) {
+      // Puts backend field errors under the matching inputs, or shows a form error.
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['name', 'description'])
       if (!shown) {
@@ -79,6 +83,7 @@ function DepartmentForm({ department, onDone, onCancel }) {
         <DialogDescription>Departments group employees by the part of the organisation they work in.</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
+        {/* Error alert and the form fields. */}
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
         <FormField id="department-name" label="Department name" error={errors.name && errors.name.message} required>
           <Input autoComplete="off" {...fieldA11y('department-name', errors.name)} {...register('name')} />
@@ -88,6 +93,7 @@ function DepartmentForm({ department, onDone, onCancel }) {
         </FormField>
       </DialogBody>
       <DialogFooter>
+        {/* Cancel and submit buttons; both are disabled while saving. */}
         <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>
@@ -105,6 +111,7 @@ export function DepartmentFormDialog({ open, department, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
+        {/* Mounts the form only while the dialog is open, with fresh state. */}
         {open ? (
           <DepartmentForm
             key={department ? department.id : 'new'}

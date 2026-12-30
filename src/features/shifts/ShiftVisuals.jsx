@@ -1,3 +1,4 @@
+// Main purpose: Small visual components for shift working days and hours.
 // Small pictures of a shift: its working days and its hours.
 import { WEEKDAY_SHORT, shiftTimeText, workingDaysText } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -6,6 +7,7 @@ import { cn } from '@/lib/utils'
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0]
 
 // Seven small letters; the working days are filled in.
+// Highlights the working days and reads the full list for screen readers.
 export function WorkingDays({ days }) {
   return (
     <span className="flex gap-1">
@@ -27,6 +29,7 @@ export function WorkingDays({ days }) {
   )
 }
 
+// Converts a time into its position on the day bar.
 // "06:00" -> 25 (percent of the day).
 function percentOfDay(time) {
   const hours = Number(time.slice(0, 2))
@@ -35,6 +38,7 @@ function percentOfDay(time) {
 }
 
 // The shift's hours on a bar from 0:00 to 24:00.
+// Draws the shift time on a 24-hour bar.
 export function HoursBar({ shift }) {
   const start = percentOfDay(shift.startTime)
   const end = percentOfDay(shift.endTime)

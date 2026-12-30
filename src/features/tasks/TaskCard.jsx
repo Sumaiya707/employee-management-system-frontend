@@ -1,3 +1,4 @@
+// Main purpose: Shows a task as a list row or a card in the task grid.
 // One task in the list: a clickable row with the most important facts.
 //   Wide screens (1280px+)  a table row: Task · Assigned to · Status · Priority · Stage · Due
 //   Smaller screens         the same facts stacked: title and status, the person,
@@ -84,6 +85,7 @@ function Person({ task, showEmployee, stacked }) {
   )
 }
 
+// Shows the priority name with a coloured flag.
 function Priority({ priority }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-foreground/85">
@@ -125,6 +127,7 @@ function DueDate({ task, stacked }) {
   )
 }
 
+// Shows how many comments and updates the task has.
 function CommentCount({ count }) {
   if (count === 0) {
     return null
@@ -138,6 +141,7 @@ function CommentCount({ count }) {
   )
 }
 
+// A clickable task row that opens the task details.
 export function TaskCard({ task, showEmployee, onOpen }) {
   return (
     <li>

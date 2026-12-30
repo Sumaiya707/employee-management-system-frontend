@@ -1,3 +1,4 @@
+// Main purpose: Show the main page heading with optional description, badges, avatar, and actions.
 import { useEffect } from 'react'
 import { pageTitle } from '@/config/brand'
 
@@ -9,6 +10,7 @@ import { pageTitle } from '@/config/brand'
 // (used by the Employee details page).
 export function PageHeader({ title, documentTitle, description, actions, avatar, badges, children }) {
   const tabTitle = documentTitle || title
+  // Keep the browser tab title in sync with the current page.
   useEffect(() => {
     document.title = pageTitle(tabTitle)
   }, [tabTitle])
@@ -25,6 +27,7 @@ export function PageHeader({ title, documentTitle, description, actions, avatar,
 
   return (
     <div className="mb-5">
+      {/* Optional content shown above the page heading. */}
       {children ? <div>{children}</div> : null}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
@@ -38,6 +41,7 @@ export function PageHeader({ title, documentTitle, description, actions, avatar,
             heading
           )}
         </div>
+        {/* Page actions sit on the right on larger screens. */}
         {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2 sm:justify-end">{actions}</div> : null}
       </div>
     </div>

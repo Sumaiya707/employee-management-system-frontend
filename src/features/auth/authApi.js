@@ -1,6 +1,8 @@
+// Main purpose: API calls for login, session, logout and password changes.
 // Authentication endpoints (backend: routes/auth.routes.js).
 import { baseApi } from '@/api/baseApi'
 
+// Define authentication requests and session-related cache updates.
 export const authApi = baseApi.injectEndpoints({
   endpoints: (build) => ({  
     // GET /api/auth/me → { data: { user } }. Restores the session after a reload.
@@ -19,6 +21,7 @@ export const authApi = baseApi.injectEndpoints({
     // POST /api/auth/logout → always 200; clears the cookie and ends the session.
     logout: build.mutation({
       query: () => ({ url: '/auth/logout', method: 'POST' }),
+      // Clear all cached data after the server confirms logout.
       async onQueryStarted(arg, { dispatch, queryFulfilled }) {
         try {
           await queryFulfilled

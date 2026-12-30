@@ -1,3 +1,5 @@
+// Main purpose: Provides the shared class-name merging helper.
+
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
 

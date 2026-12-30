@@ -1,9 +1,11 @@
+// Main purpose: API hooks for listing, viewing and managing departments.
 // Departments (backend: routes/department.routes.js).
 // departments:view lists and views them; departments:manage (Super Admin and HR)
 // creates, edits, activates/deactivates, sets the head of and deletes them. The company has six
 // departments: Multimedia, Marketing, Management, Production, Administration, IT.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
+// Adds the department endpoints to the shared API.
 export const departmentsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // GET /api/departments?page&limit&search&status&sort
@@ -63,6 +65,7 @@ export const departmentsApi = baseApi.injectEndpoints({
   }),
 })
 
+// Exposes the generated query and mutation hooks.
 export const {
   useListDepartmentsQuery,
   useGetDepartmentQuery,

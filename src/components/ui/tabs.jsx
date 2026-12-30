@@ -1,7 +1,9 @@
+// Main purpose: Shows a row of tab buttons to switch between views.
 import { cn } from '@/lib/utils'
 
 // One row of tab buttons, used on every page that switches views.
 // options: [{ value, label }], value: the active option, onChange(value).
+// Highlights the selected tab and calls onChange when another tab is clicked.
 export function SegmentedTabs({ options, value, onChange, label, size = 'default', className }) {
   return (
     <div

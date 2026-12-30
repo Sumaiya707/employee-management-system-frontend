@@ -1,3 +1,4 @@
+// Main purpose: dialog form to create or edit a designation.
 // Create (POST /api/designations) or edit (PATCH /api/designations/:id) a designation.
 // A new designation is always active; the list page activates/deactivates it.
 // An ordinary designation belongs to one active department. "Company level" (sent
@@ -41,6 +42,7 @@ function DesignationForm({ designation, onDone, onCancel }) {
   // Only active departments can receive a designation.
   const departments = useListDepartmentsQuery({ status: 'active', limit: 100, sort: 'name' })
 
+  // Sets the starting values and labels for create or edit mode.
   let startValues = { department: '', name: '', description: '' }
   let title = 'New designation'
   let submitText = 'Create designation'
@@ -87,6 +89,7 @@ function DesignationForm({ designation, onDone, onCancel }) {
     formState: { errors, dirtyFields, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: startValues })
 
+  // Saves the designation and shows a success or error message.
   async function onSubmit(values) {
     setFormError(null)
     // The backend expects null for "Company level".
@@ -116,6 +119,7 @@ function DesignationForm({ designation, onDone, onCancel }) {
       }
       onDone()
     } catch (error) {
+      // Puts backend field errors under the matching inputs, or shows a form error.
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['department', 'name', 'description'])
       if (!shown) {
@@ -131,6 +135,7 @@ function DesignationForm({ designation, onDone, onCancel }) {
         <DialogDescription>Designations are official job positions. Each one belongs to one department, or to the whole company (Company level).</DialogDescription>
       </DialogHeader>
       <DialogBody className="flex flex-col gap-4">
+        {/* Error alert and the form fields. */}
         {formError ? <Alert variant="danger">{formError}</Alert> : null}
         <FormField id="designation-department" label="Department" error={errors.department && errors.department.message} hint={departmentHint} required>
           {departmentLocked ? (
@@ -179,6 +184,7 @@ export function DesignationFormDialog({ open, designation, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
+        {/* Mounts the form only while the dialog is open, with fresh state. */}
         {open ? (
           <DesignationForm
             key={designation ? designation.id : 'new'}

@@ -1,3 +1,4 @@
+// Main purpose: Display the logged-in employee's own leave requests as a simple list.
 // The own leave requests as a simple list (My Leave).
 import { BanIcon, CheckIcon, ChevronRightIcon, Clock3Icon, XIcon } from 'lucide-react'
 import { LeaveStatusBadge } from '@/components/StatusBadges'
@@ -61,6 +62,7 @@ function LeaveItem({ leave, onOpen }) {
   )
 }
 
+// Renders the list header and one row for each leave request.
 export function MyLeaveList({ leaves, onOpen }) {
   return (
     <div>

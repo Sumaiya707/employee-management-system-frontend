@@ -1,3 +1,4 @@
+// Main purpose: Question input area for the AI Assistant chat.
 // The question box at the bottom of the AI Assistant chat, with the messages
 // about the daily limit and a failed question.
 //   text, onTextChange  the typed question
@@ -13,7 +14,9 @@ import { Textarea } from '@/components/ui/input'
 // The same limit as the backend (models/AiMessage.js).
 const QUESTION_MAX_LENGTH = 2000
 
+// Main input component that shows limits, errors and the send button.
 export function ChatComposer({ text, onTextChange, onSend, isAsking, usage, askError }) {
+  // Sending is allowed only when setup, quota, loading and text are ready.
   const isConfigured = !usage || usage.isConfigured
   const noQuestionsLeft = Boolean(usage && usage.remaining === 0)
   const canSend = isConfigured && !noQuestionsLeft && !isAsking && text.trim().length > 0

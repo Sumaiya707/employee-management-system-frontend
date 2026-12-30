@@ -1,3 +1,5 @@
+// Main purpose: Maps URLs to pages and applies login, role, and permission guards.
+
 // This file connects each URL with its page and controls who can access it.
 
 import { createBrowserRouter } from 'react-router' // Used to create routes and decide which page opens at each URL.

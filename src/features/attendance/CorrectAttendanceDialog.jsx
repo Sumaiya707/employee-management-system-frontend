@@ -1,3 +1,4 @@
+// Main purpose: Dialog for HR to correct attendance times and add a note.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
@@ -15,6 +16,7 @@ import { formatDate, formatDateTime, fullName, toDateTimeInput } from '@/lib/for
 import { fieldA11y } from '@/lib/form'
 import { useCorrectAttendanceMutation } from './attendanceApi'
 
+// Validate correction times and require a short note.
 const schema = z
   .object({
     clockIn: z.string().min(1, 'Clock-in is required'),
@@ -40,6 +42,7 @@ const schema = z
     },
   )
 
+// Form component that submits only the changed times and note.
 function CorrectionForm({ record, onDone, onCancel }) {
   const [correct] = useCorrectAttendanceMutation()
   const [formError, setFormError] = useState(null)

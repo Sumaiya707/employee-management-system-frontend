@@ -1,3 +1,4 @@
+// Main purpose: Shows the activity log as a read-only timeline with filters.
 // Activity Log page (GET /api/activity). Read-only: entries are never edited or deleted.
 // Super Admin and HR (scope "all") see everyone's entries; a user with scope "self"
 // sees only their own, so the Person search is hidden for them.
@@ -29,6 +30,7 @@ import { addDays, dateTextOf, getToday, longDateText } from '@/lib/calendarDates
 import { activityLabel, formatTime, fullName } from '@/lib/format'
 import { useListActivityLogsQuery } from './activityApi'
 
+// Default filter values kept in the address bar.
 const DEFAULTS = { search: '', module: '', action: '', from: '', to: '' }
 
 // The modules that write log entries, with the actions each one logs
@@ -257,6 +259,7 @@ function DateFilter({ id, label, value, onChange }) {
   )
 }
 
+// Main page component that loads filtered activity entries.
 export default function ActivityLogPage() {
   const { scope } = useSession()
   const organisation = scope === 'all'

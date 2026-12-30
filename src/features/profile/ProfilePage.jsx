@@ -1,3 +1,4 @@
+// Main purpose: Show the logged-in user's profile, photo controls, job details and account security.
 import { CameraIcon, Trash2Icon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -31,6 +32,7 @@ function PhotoUploadButton({ hasPhoto }) {
   // The hidden file input; the visible button "clicks" it.
   const fileInputRef = useRef(null)
 
+  // Check the chosen image, then upload it as the profile photo.
   async function handleFileChosen(event) {
     const file = event.target.files[0]
     // Empty the input, so choosing the same file again also works.
@@ -38,18 +40,22 @@ function PhotoUploadButton({ hasPhoto }) {
     if (!file) {
       return
     }
+    // Reject unsupported image types before uploading.
     if (!PHOTO_TYPES.includes(file.type)) {
       toast.error('Photo not uploaded', { description: 'Please choose a JPG, PNG or WebP image.' })
       return
     }
+    // Reject photos larger than 2 MB before uploading.
     if (file.size > MAX_PHOTO_BYTES) {
       toast.error('Photo not uploaded', { description: 'The photo must be at most 2 MB.' })
       return
     }
     try {
+      // Upload the file and confirm whether it was added or replaced.
       await uploadPhoto(file).unwrap()
       toast.success(hasPhoto ? 'Profile photo replaced' : 'Profile photo uploaded')
     } catch (error) {
+      // Show the backend error without changing the current photo.
       toast.error('Photo not uploaded', { description: normalizeError(error).message })
     }
   }
@@ -78,6 +84,7 @@ function PhotoRemoveButton() {
   const [removePhoto, removeState] = useRemovePhotoMutation()
   const [isAsking, setIsAsking] = useState(false)
 
+  // Remove the photo, close the dialog and show the result.
   async function handleConfirm() {
     try {
       await removePhoto().unwrap()

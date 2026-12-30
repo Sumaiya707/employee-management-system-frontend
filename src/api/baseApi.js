@@ -1,3 +1,5 @@
+// Main purpose: Configures shared API requests and session handling.
+
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { passwordChangeRequired, sessionEnded } from '@/features/auth/sessionActions'
 

@@ -1,3 +1,5 @@
+/* Main purpose: Provides styles for the default starter demo UI. */
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
@@ -17,6 +19,7 @@
   }
 }
 
+/* Styles the layered logo illustration in the demo hero section. */
 .hero {
   position: relative;
 

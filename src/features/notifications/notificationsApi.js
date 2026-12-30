@@ -1,3 +1,4 @@
+// Main purpose: Define backend requests for loading and marking in-app notifications as read.
 // Backend requests for in-app notifications (backend: routes/notification.routes.js).
 // Every user only ever receives their OWN notifications.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
@@ -9,6 +10,7 @@ export const notificationsApi = baseApi.injectEndpoints({
     listNotifications: build.query({
       query: (params) => '/notifications' + toQueryString(params),
       transformResponse: listResult,
+      // Refresh notification queries when read state changes.
       providesTags: ['Notification'],
     }),
 

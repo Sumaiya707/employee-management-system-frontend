@@ -1,3 +1,4 @@
+// Main purpose: API requests for listing, creating, editing, and changing leave types.
 // Leave types (backend: routes/leaveType.routes.js).
 // Only the Super Admin lists, creates, edits and activates/deactivates them;
 // leave:request reads the active ones for the leave request form.
@@ -63,6 +64,7 @@ export const leaveTypesApi = baseApi.injectEndpoints({
   }),
 })
 
+// Hooks used by the leave type pages to read data and send changes.
 export const {
   useListLeaveTypesQuery,
   useListActiveLeaveTypesQuery,

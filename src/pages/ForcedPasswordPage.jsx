@@ -1,3 +1,5 @@
+// Main purpose: Forces users with a temporary password to choose a new one.
+
 import { KeyRoundIcon, Loader2Icon } from 'lucide-react'
 import { useEffect } from 'react'
 import { Navigate, useNavigate } from 'react-router'
@@ -20,6 +22,7 @@ export default function ForcedPasswordPage() {
   const navigate = useNavigate()
   const [logout, { isLoading: isLoggingOut }] = useLogoutMutation()
 
+  // Sets the browser tab title for this page.
   useEffect(() => {
     document.title = pageTitle('Set a new password')
   }, [])

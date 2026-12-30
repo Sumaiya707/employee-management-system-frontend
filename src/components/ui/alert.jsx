@@ -1,6 +1,8 @@
+// Main purpose: Shows a short status or error message box.
 import { cva } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
+// Defines the color styles for each alert tone.
 const alertVariants = cva('flex gap-3 rounded-lg border px-4 py-3.5 text-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.2)] dark:shadow-none [&>svg]:mt-0.5 [&>svg]:size-4 [&>svg]:shrink-0', {
   variants: {
     variant: {

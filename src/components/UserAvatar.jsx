@@ -1,3 +1,4 @@
+// Main purpose: Show a person's profile photo, or their initials when no photo is available.
 import { useState } from 'react'
 import { API_BASE_URL } from '@/api/baseApi'
 import { initials } from '@/lib/format'
@@ -14,10 +15,12 @@ export function UserAvatar({ person, className, photoPath, photoVersion }) {
   const [failedSrc, setFailedSrc] = useState(null)
 
   let src = null
+  // Build the photo address with a version so a replaced photo reloads.
   if (photoPath && photoVersion) {
     src = API_BASE_URL + photoPath + '?v=' + encodeURIComponent(photoVersion)
   }
 
+  // Show the photo when it exists and has not failed to load.
   if (src && src !== failedSrc) {
     return (
       <img
@@ -30,6 +33,7 @@ export function UserAvatar({ person, className, photoPath, photoVersion }) {
     )
   }
 
+  // Fall back to the person's initials.
   return (
     <span
       aria-hidden="true"

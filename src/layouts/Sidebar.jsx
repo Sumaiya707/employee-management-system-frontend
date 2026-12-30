@@ -1,3 +1,5 @@
+// Main purpose: Builds the permission-based sidebar navigation and account link.
+
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react'
 import { useId, useState } from 'react'
 import { Link, useLocation } from 'react-router'
@@ -9,6 +11,7 @@ import { useOwnEmployee } from '@/features/profile/useOwnEmployee'
 import { fullName } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
+// Shared class names for sidebar links and icons.
 const itemBase =
   'group flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm transition-[color,background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-sidebar-foreground/60 focus-visible:outline-none'
 

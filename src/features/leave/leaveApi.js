@@ -1,3 +1,4 @@
+// Main purpose: API requests for leave requests, balances, and supporting documents.
 // Leave requests (backend: routes/leave.routes.js).
 // Flow: pending → approved / rejected (reviewer), or pending → cancelled (owner).
 // Every change to a request also changes leave balances, so 'LeaveBalance' is
@@ -73,6 +74,7 @@ export const leaveApi = baseApi.injectEndpoints({
   }),
 })
 
+// Hooks used by the leave pages to read data and send changes.
 export const {
   useListLeavesQuery,
   useGetLeaveBalancesQuery,

@@ -1,3 +1,4 @@
+// Main purpose: Shows pop-up dialogs and slide-in panels.
 import { XIcon } from 'lucide-react'
 import { Dialog as DialogPrimitive } from 'radix-ui'
 import { cn } from '@/lib/utils'
@@ -43,22 +44,27 @@ export function DialogContent({ className, children, showClose = true, ...props 
   )
 }
 
+// Top area of a dialog that holds the title and description.
 export function DialogHeader({ className, ...props }) {
   return <div className={cn('flex flex-col gap-1.5 border-b border-border/80 px-5 py-4 pr-12', className)} {...props} />
 }
 
+// Scrollable middle area of a dialog.
 export function DialogBody({ className, ...props }) {
   return <div className={cn('overflow-y-auto px-5 py-4', className)} {...props} />
 }
 
+// Bottom area of a dialog, usually holding action buttons.
 export function DialogFooter({ className, ...props }) {
   return <div className={cn('flex flex-col-reverse gap-2 border-t border-border/80 bg-muted/30 px-5 py-3.5 sm:flex-row sm:justify-end', className)} {...props} />
 }
 
+// Main heading shown at the top of a dialog.
 export function DialogTitle({ className, ...props }) {
   return <DialogPrimitive.Title className={cn('font-display text-lg leading-snug font-semibold tracking-[-0.015em]', className)} {...props} />
 }
 
+// Short supporting text shown under a dialog title.
 export function DialogDescription({ className, ...props }) {
   return <DialogPrimitive.Description className={cn('text-small leading-relaxed text-muted-foreground', className)} {...props} />
 }

@@ -1,3 +1,5 @@
+// Main purpose: Renders the top header with navigation, notifications, theme toggle, and user menu.
+
 import { ChevronDownIcon, IdCardIcon, Loader2Icon, LogOutIcon, MenuIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -16,6 +18,7 @@ import { normalizeError } from '@/lib/apiError'
 import { fullName } from '@/lib/format'
 import { SidebarAccount, SidebarNav } from './Sidebar'
 
+// Shows the signed-in user's profile shortcut and logout action.
 function UserMenu() {
   const { user, can } = useSession()
   const navigate = useNavigate()

@@ -1,3 +1,4 @@
+// Main purpose: Shows the employee's job details in one short line.
 // One line with the person's job details, in the dashboard header under the greeting.
 //   employee  data.me.employee (null when no employee record is linked)
 import { Link } from 'react-router'
@@ -6,11 +7,14 @@ import { useSession } from '@/features/auth/useSession'
 import { EMPLOYMENT_TYPE_LABELS, formatDate, labelFor } from '@/lib/format'
 
 export function EmploymentLine({ employee }) {
+  // Permission check decides whether the profile link is shown.
   const { can } = useSession()
+  // Explain when the account has no linked employee record.
   if (!employee) {
     return <p className="text-sm text-muted-foreground">No employee record is linked to your account.</p>
   }
 
+  // Build the employee details line from the available job fields.
   const details = ['ID #' + employee.employeeCode]
   if (employee.designation) {
     details.push(employee.designation.name)

@@ -1,3 +1,4 @@
+// Main purpose: Manage leave types with search, filters, and create, edit, status, and delete actions.
 // Leave types list (GET /api/leave-types). Only the Super Admin can open this
 // page (RequireSuperAdmin in src/routes/router.jsx), so every action is shown.
 // Delete is shown for every leave type (active or inactive). The backend refuses
@@ -60,6 +61,7 @@ function LeaveTypeRow({ leaveType, onEdit, onStatus, onDelete }) {
   )
 }
 
+// Page for the Super Admin to manage all leave types.
 export default function LeaveTypesPage() {
   const { params, setParam, clear } = useListParams(DEFAULTS)
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
@@ -68,6 +70,7 @@ export default function LeaveTypesPage() {
   const [setStatus, statusState] = useSetLeaveTypeStatusMutation()
   const [deleteLeaveType, deleteState] = useDeleteLeaveTypeMutation()
 
+  // State for the create/edit dialog and the activate/deactivate confirmation.
   const [formState, setFormState] = useState({ open: false, leaveType: null })
   const [statusTarget, setStatusTarget] = useState(null)
   // The leave type waiting for the "Delete permanently?" confirmation, or null.
@@ -75,6 +78,7 @@ export default function LeaveTypesPage() {
 
   const filtered = Boolean(params.search || params.status)
 
+  // Remove the search and status filters, then reset the search box.
   function clearFilters() {
     clear(['search', 'status'])
     setSearchResetCount((count) => count + 1)
@@ -94,6 +98,7 @@ export default function LeaveTypesPage() {
     dialogButtonText = 'Activate'
   }
 
+  // Activate or deactivate the chosen leave type.
   async function confirmStatus() {
     try {
       const updated = await setStatus({ id: statusTarget.id, isActive: !statusTarget.isActive }).unwrap()
@@ -120,6 +125,7 @@ export default function LeaveTypesPage() {
     }
   }
 
+  // Button that opens the form dialog for a new leave type.
   const addButton = (
     <Button onClick={() => setFormState({ open: true, leaveType: null })}>
       <PlusIcon aria-hidden="true" />
@@ -177,6 +183,7 @@ export default function LeaveTypesPage() {
         ) : null}
       </Card>
 
+      {/* Dialogs for creating/editing, changing status, and deleting a leave type. */}
       <LeaveTypeFormDialog
         open={formState.open}
         leaveType={formState.leaveType}

@@ -1,3 +1,5 @@
+// Main purpose: Normalizes API errors into safe user messages and form field errors.
+
 // Turns any RTK Query error into { status, message, fieldErrors } with a
 // message that is safe and understandable to show to a user.
 //
@@ -44,6 +46,7 @@ export function normalizeError(error) {  //normalizes on RTK Query error object 
   return { status: null, message: SERVER_ERROR_MESSAGE, fieldErrors: {} }
 }
 
+// Picks a clear fallback message for common HTTP status codes.
 function defaultMessageFor(status) {
   if (status === 401) return 'Please log in to continue.'
   if (status === 403) return 'You do not have permission to do this.'

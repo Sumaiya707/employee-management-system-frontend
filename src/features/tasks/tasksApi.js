@@ -1,3 +1,4 @@
+// Main purpose: Defines all API queries and mutations for task management.
 // Task Management (backend: routes/task.routes.js).
 // Stages: Assigned → Pending → Ongoing → In Review → Completed
 //   the assigned employee moves it forward (Pending may be skipped)
@@ -8,6 +9,7 @@
 // task, so the page only shows the buttons the user may really use.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
+// Task API endpoints shared by the task pages.
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // GET /api/tasks?view&status&priority&deadline&employeeId&departmentId&search&page&limit
@@ -85,6 +87,7 @@ export const tasksApi = baseApi.injectEndpoints({
   }),
 })
 
+// React hooks generated for each task endpoint.
 export const {
   useListTasksQuery,
   useGetTaskSummaryQuery,

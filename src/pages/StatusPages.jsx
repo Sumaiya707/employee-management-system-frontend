@@ -1,9 +1,12 @@
+// Main purpose: Provides status pages for forbidden, not found, and no-access states.
+
 import { CompassIcon, LockIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 
+// Shared centered card used by the status pages.
 function StatusCard({ icon: Icon, title, text, action }) {
   return (
     <Card className="mx-auto mt-6 flex max-w-lg flex-col items-center px-6 py-12 text-center">

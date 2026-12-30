@@ -1,3 +1,4 @@
+// Main purpose: Opens a dialog with all details, actions, comments and history of a task.
 // The details of one task in a dialog: the facts, the instructions, the
 // submitted work (when there is one), the actions, the comments and the status history.
 //   taskId   the task to show
@@ -40,6 +41,7 @@ function SubmissionSummary({ task }) {
   )
 }
 
+// Shows the full details of a loaded task.
 function TaskDetails({ task, onEdit }) {
   const employee = task.assignedTo
   return (
@@ -98,7 +100,9 @@ function TaskDetails({ task, onEdit }) {
   )
 }
 
+// Loads the task and shows it in a dialog.
 export function TaskDetailsDialog({ taskId, onEdit, onClose }) {
+  // Fetch the latest task details from the server.
   const query = useGetTaskQuery(taskId)
 
   let title = 'Task'

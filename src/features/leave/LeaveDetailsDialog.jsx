@@ -1,3 +1,4 @@
+// Main purpose: Show one leave request's details and let users review, cancel, or manage documents.
 import { CheckIcon, DownloadIcon, EyeIcon, FileTextIcon, Loader2Icon, PaperclipIcon, RefreshCwIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -35,11 +36,13 @@ function DocumentsSection({ leave, canChange }) {
   // The documents' summary (older requests have none).
   const attachments = leave.attachments || []
 
+  // Open the hidden file picker for a new document or for replacing one.
   function openPicker(documentId) {
     setReplacingId(documentId)
     fileInputRef.current.click()
   }
 
+  // Check the chosen file, then upload it as a new or replacement document.
   async function handleFileChosen(event) {
     const file = event.target.files[0]
     event.target.value = ''
@@ -52,6 +55,7 @@ function DocumentsSection({ leave, canChange }) {
       return
     }
     try {
+      // Replace the selected document, or add the file as a new document.
       if (replacingId) {
         await replaceDocument({ leaveId: leave.id, documentId: replacingId, file: file }).unwrap()
         toast.success('Document replaced')
@@ -237,6 +241,7 @@ function ExcessFields({ leave, excess, onChange, balances }) {
 //   canCancel  cancel own pending request (leave:request)
 //   inDialog   false when the same details are shown as part of a page
 export function LeaveDetails({ leave, canReview, canCancel, inDialog = true, onClose }) {
+  // Track the session, review form, note, and cancel confirmation state.
   const { scope } = useSession()
   const [excess, setExcess] = useState({ treatment: 'unpaid', leaveType: '', employeeAgreed: false, medicalCertificate: '' })
   const [review, reviewState] = useReviewLeaveMutation()
@@ -411,6 +416,7 @@ export function LeaveDetails({ leave, canReview, canCancel, inDialog = true, onC
         </div>
       )}
       <DialogBody className="flex flex-col gap-5">
+        {/* Show errors, request details, documents, balance warnings, and review fields. */}
         {actionError ? <Alert variant="danger">{actionError}</Alert> : null}
         <DetailList items={detailItems} />
         {/* Documents can be changed only by the owner (canCancel) while the request is pending. */}
@@ -476,6 +482,7 @@ export function LeaveDetails({ leave, canReview, canCancel, inDialog = true, onC
   )
 }
 
+// Dialog wrapper that renders the details only when a leave request is selected.
 export function LeaveDetailsDialog({ leave, canReview, canCancel, onOpenChange }) {
   return (
     <Dialog open={Boolean(leave)} onOpenChange={onOpenChange}>

@@ -1,3 +1,4 @@
+// Main purpose: Lists pending leave requests that need attention from HR or Super Admin.
 // What waits for HR or the Super Admin: pending leave requests. Nothing is
 // decided here: every row opens the page where the work is done.
 // Styled as the same dashboard card as the Employee Dashboard sections.
@@ -32,6 +33,7 @@ function TodoRow({ to, title, text, badge }) {
 
 // For example "Casual Leave ? 14 Dec 2026 ? 15 Dec 2026 ? 2 days".
 function leaveText(leave) {
+  // Add an end date only when the leave covers more than one day.
   let dates = formatDate(leave.startDate)
   if (leave.endDate !== leave.startDate) {
     dates = dates + ' ? ' + formatDate(leave.endDate)
@@ -40,10 +42,12 @@ function leaveText(leave) {
 }
 
 export function TodoSection({ title }) {
+  // Check leave permission before loading pending requests.
   const { can } = useSession()
   const seesLeave = can('leave:view')
   const leaves = useListLeavesQuery({ status: 'pending', limit: 5 }, { skip: !seesLeave })
 
+  // Show placeholder rows while the pending requests load.
   if (leaves.isLoading) {
     return (
       <SectionCard title={title} description="Pending leave requests">

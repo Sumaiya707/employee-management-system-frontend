@@ -1,3 +1,4 @@
+// Main purpose: Let employees edit their own contact, emergency and family information.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
@@ -23,6 +24,7 @@ const contactSchema = z.object({
   family: familyField,
 })
 
+// Build the form's starting values from the employee record.
 function contactDefaults(employee) {
   const contact = employee.emergencyContact || {}
   return {
@@ -47,8 +49,11 @@ export function ContactForm({ employee }) {
     formState: { errors, dirtyFields, isDirty },
   } = useForm({ resolver: zodResolver(contactSchema), defaultValues: contactDefaults(employee) })
 
+  // Send only fields that changed and show validation or server errors.
+  // Send only fields that changed and show validation or server errors.
   async function onSubmit(values) {
     setFormError(null)
+    // Collect changed fields so untouched values are not sent.
     const changes = {}
     if (dirtyFields.phone) changes.phone = values.phone
     if (dirtyFields.address) changes.address = values.address
@@ -70,6 +75,7 @@ export function ContactForm({ employee }) {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+      {/* Show a general save error above the form. */}
       {formError ? <Alert variant="danger">{formError}</Alert> : null}
       {/* Three sections, each with a heading and a dividing line (heading above the fields). */}
       <FormSection title="Contact" className="lg:grid-cols-1">

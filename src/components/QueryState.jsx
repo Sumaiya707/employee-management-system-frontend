@@ -1,9 +1,11 @@
+// Main purpose: Show loading, empty, and error states for data requests.
 import { CircleAlertIcon, InboxIcon, LockIcon, RefreshCwIcon, SearchXIcon, WifiOffIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { normalizeError } from '@/lib/apiError'
 import { cn } from '@/lib/utils'
 
+// Placeholder rows for a table or list while it loads.
 export function LoadingRows({ rows = 5, className }) {
   return (
     <div className={cn('space-y-3 p-5', className)} role="status" aria-live="polite">
@@ -27,6 +29,7 @@ export function LoadingCards({ cards = 8, className }) {
   )
 }
 
+// Placeholder cards and a larger panel for dashboard-style content.
 export function LoadingBlock({ className }) {
   return (
     <div className={cn('grid gap-4', className)} role="status" aria-live="polite">
@@ -41,6 +44,7 @@ export function LoadingBlock({ className }) {
   )
 }
 
+// Shared layout for empty and error messages with an optional action.
 function StateBox({ icon: Icon, title, text, action, className }) {
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
@@ -54,6 +58,7 @@ function StateBox({ icon: Icon, title, text, action, className }) {
   )
 }
 
+// Empty list message; filtered mode uses a search icon.
 export function EmptyState({ title = 'Nothing here yet', text, action, filtered = false, className }) {
   return <StateBox icon={filtered ? SearchXIcon : InboxIcon} title={title} text={text} action={action} className={className} />
 }
@@ -63,6 +68,7 @@ export function ErrorState({ error, onRetry, className }) {
   const problem = normalizeError(error)
   let icon = CircleAlertIcon
   let title = 'This could not be loaded'
+  // Choose an icon and title based on the kind of failure.
   if (problem.status === 'network' || problem.status === 502 || problem.status === 504) {
     icon = WifiOffIcon
     title = 'The server could not be reached'
@@ -73,6 +79,7 @@ export function ErrorState({ error, onRetry, className }) {
     icon = SearchXIcon
     title = 'Not found'
   }
+  // Retrying only makes sense for temporary failures.
   const canRetry = onRetry && problem.status !== 403 && problem.status !== 404
   return (
     <div role="alert">

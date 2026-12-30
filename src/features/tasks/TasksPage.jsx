@@ -1,3 +1,4 @@
+// Main purpose: Displays the task list page with filters, views and task dialogs.
 // Task Management: /tasks and /my-tasks
 //
 // One page, three views (the backend checks the same rules on every request):
@@ -37,6 +38,7 @@ import { TaskPageHeader } from './TaskPageHeader'
 import { TaskStatusTabs } from './TaskStatusTabs'
 import { useGetTaskSummaryQuery, useListTaskAssigneesQuery, useListTasksQuery } from './tasksApi'
 
+// Number of tasks to load on each page.
 const PAGE_SIZE = 12
 
 const PRIORITY_OPTIONS = [{ value: '', label: 'Any priority' }]
@@ -88,6 +90,7 @@ export default function TasksPage({ personal = false }) {
   const panelFilterCount = [priority, deadline, employeeId, departmentId].filter((value) => value !== '').length
   const [isFilterPanelOpen, setIsFilterPanelOpen] = useState(panelFilterCount > 0)
 
+  // Load the summary counts for the current scope.
   const scopeParams = { view: view, employeeId: employeeId, departmentId: departmentId }
   const summary = useGetTaskSummaryQuery(scopeParams)
   const tasks = useListTasksQuery({
@@ -125,6 +128,7 @@ export default function TasksPage({ personal = false }) {
     setSearchParams(next)
   }
 
+  // Moves to another page through the address bar.
   function setPage(nextPage) {
     const next = new URLSearchParams(searchParams)
     next.set('page', String(nextPage))
@@ -145,6 +149,7 @@ export default function TasksPage({ personal = false }) {
     setSearchParams(next)
   }
 
+  // Removes all filters and resets the search box.
   function clearFilters() {
     setSearchParams({})
     setSearchResetCount((count) => count + 1)
@@ -257,6 +262,7 @@ export default function TasksPage({ personal = false }) {
         {tasks.data ? <Pagination meta={tasks.data.meta} onPageChange={setPage} isFetching={tasks.isFetching} /> : null}
       </Card>
 
+      {/* Task details dialog and create/edit form dialogs. */}
       {openTaskId && !editingTask ? <TaskDetailsDialog key={openTaskId} taskId={openTaskId} onEdit={(task) => setEditingTask(task)} onClose={closeTask} /> : null}
       {editingTask ? <TaskFormDialog task={editingTask} onClose={() => setEditingTask(null)} /> : null}
       {isCreating ? <TaskFormDialog onClose={() => setIsCreating(false)} /> : null}

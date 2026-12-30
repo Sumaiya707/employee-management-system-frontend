@@ -1,6 +1,8 @@
+// Main purpose: Define backend requests for the user's own profile and profile photo.
 // My Profile (backend: routes/profile.routes.js).
 import { baseApi } from '@/api/baseApi'
 
+// Group profile requests with shared cache tags.
 export const profileApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // GET /api/profile (profile:view) → { account, employee } (employee is null
@@ -23,6 +25,7 @@ export const profileApi = baseApi.injectEndpoints({
     // employee pages are refreshed, so the new photo shows everywhere.
     uploadPhoto: build.mutation({
       query: (file) => ({ url: '/profile/photo', method: 'PUT', body: file, headers: { 'Content-Type': file.type } }),
+      // Refresh every place that shows the user's avatar.
       invalidatesTags: ['Profile', 'Session', 'Employee'],
     }),
 

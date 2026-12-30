@@ -1,3 +1,4 @@
+// Main purpose: Loads dashboard data and shows the layout for the signed-in user's role.
 // The /dashboard page.
 //
 // It does two things:
@@ -25,7 +26,7 @@ import { WelcomeBanner } from './WelcomeBanner'
 // PeopleDesk works in Bangladesh time, like the rest of the app.
 const OFFICE_TIME_ZONE = 'Asia/Dhaka'
 
-// "Good morning", "Good afternoon" or "Good evening", from the hour in Bangladesh.
+// "Good morning", "Good afternoon" or "Good evening", from the hour in Bangladesh.**************************************
 function getGreeting() {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: OFFICE_TIME_ZONE }).format(new Date()))
   if (hour < 12) {
@@ -37,12 +38,12 @@ function getGreeting() {
   return 'Good evening'
 }
 
-// Today's date in Bangladesh, in the same style as the dates on the cards, e.g. "Dec 14, 2026".
+// Today's date in Bangladesh, ****************in the same style as the dates on the cards, e.g. "Dec 14, 2026".
 function getTodayText() {
   return formatDate(todayInBangladesh())
 }
 
-// Picks the dashboard for the layout the backend sent.
+// Picks the dashboard for the layout the backend sent.****************************************
 function SelectedDashboard({ data }) {
   if (data.layout === 'admin') {
     return <AdminDashboard data={data} />
@@ -57,15 +58,16 @@ function SelectedDashboard({ data }) {
 }
 
 export default function DashboardPage() {
-  const { user } = useSession()
+  // Read the signed-in user for the greeting and role label.
+  const { user } = useSession()                    //useSession() gets the logged-in user's information.
 
   // refetchOnFocus: load fresh numbers when the user comes back to this browser tab.
-  const dashboard = useGetDashboardQuery(undefined, { refetchOnFocus: true })
+  const dashboard = useGetDashboardQuery(undefined, { refetchOnFocus: true })  //useGetDashboardQuery() requests the dashboard information.
 
   // Header line: today's date and the role, or the employee's designation.
   // e.g. "Dec 16, 2026 · HR" / "Dec 16, 2026 · Software Engineer".
   let meta = getTodayText()
-  const isPersonal = dashboard.data?.layout === 'personal'
+  const isPersonal = dashboard.data?.layout === 'personal' 
   const designation = isPersonal ? dashboard.data?.me?.employee?.designation?.name : null
   if (designation) {
     meta = meta + ' · ' + designation
@@ -83,12 +85,14 @@ export default function DashboardPage() {
   // the sections do not stretch.
   return (
     <div className="mx-auto w-full max-w-[1280px]">
+      {/* Compact header shows the greeting, date, role and quick actions. */}
       <WelcomeBanner
         title={getGreeting() + ', ' + user.firstName}
         documentTitle="Dashboard"
         meta={meta}
         actions={actions}
       />
+      {/* Show loading or error feedback while the dashboard loads. */}
       {dashboard.isLoading ? <LoadingBlock /> : null}
       {dashboard.isError ? <ErrorState error={dashboard.error} onRetry={dashboard.refetch} /> : null}
       {/* The sections fade in once when the data arrives (animation from src/index.css). */}

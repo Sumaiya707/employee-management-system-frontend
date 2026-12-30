@@ -1,3 +1,4 @@
+// Main purpose: Render one schedule item and the colour legend in a consistent style.
 // One item of a day in My Schedule: a shift, a holiday, leave or a day off.
 // This is the ONLY place that decides how each item type looks.
 //
@@ -60,6 +61,7 @@ function itemLook(item) {
 
 // compact = a small one-line label (month view); otherwise a larger card (week view).
 export function ScheduleItem({ item, compact, faded }) {
+  // Pick the icon, text and colours for this item type.
   const look = itemLook(item)
   const Icon = look.icon
   return (
@@ -80,6 +82,7 @@ export function ScheduleItem({ item, compact, faded }) {
 
 // The colour key shown under the calendar.
 export function ScheduleLegend() {
+  // Sample items for every type shown in the key.
   const examples = [
     { type: 'shift', name: 'Shift', startTime: '', endTime: '' },
     { type: 'holiday', name: 'Holiday' },
@@ -92,6 +95,7 @@ export function ScheduleLegend() {
       {examples.map((example) => (
         <ScheduleItem key={example.type + (example.status || '')} item={example} compact />
       ))}
+      {/* Show the marker used for today's date. */}
       <span className="flex items-center gap-1.5 text-muted-foreground">
         <span className="size-3.5 rounded-full bg-accent" aria-hidden="true" />
         Today

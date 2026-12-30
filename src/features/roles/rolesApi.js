@@ -1,3 +1,4 @@
+// Main purpose: Define backend requests for roles, permissions and role status changes.
 // Roles and the permission catalogue (backend: routes/role.routes.js,
 // routes/permission.routes.js). roles:view and roles:manage are Super Admin only.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
@@ -11,6 +12,7 @@ export const rolesApi = baseApi.injectEndpoints({
       providesTags: ['Role'],
     }),
 
+    // Load one role by id for viewing or editing.
     getRole: build.query({
       query: (id) => '/roles/' + id,
       transformResponse: (response) => response.data.role,
@@ -35,6 +37,7 @@ export const rolesApi = baseApi.injectEndpoints({
     updateRole: build.mutation({
       query: ({ id, changes }) => ({ url: '/roles/' + id, method: 'PATCH', body: changes }),
       transformResponse: (response) => response.data.role,
+      // Refresh role data, dashboard counts and the current user session.
       invalidatesTags: ['Role', 'Dashboard', 'Session'],
     }),
 

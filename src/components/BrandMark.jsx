@@ -1,3 +1,4 @@
+// Main purpose: Show the app brand mark with its monogram, name, and optional description.
 import { BRAND } from '@/config/brand'
 import { cn } from '@/lib/utils'
 
@@ -5,6 +6,7 @@ import { cn } from '@/lib/utils'
 export function BrandMark({ className, inverted = false, showDescription = false }) {
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
+      {/* Use inverted colours for dark sidebars and show the description only when asked. */}
       <span
         aria-hidden="true"
         className={cn(

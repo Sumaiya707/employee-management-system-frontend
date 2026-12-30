@@ -1,3 +1,5 @@
+// Main purpose: Starts the React app inside the HTML root element.
+
 // Import StrictMode from React. It helps find problems in our code during development.
 import { StrictMode } from 'react'
 

@@ -1,6 +1,8 @@
+// Main purpose: Provides reusable building blocks for data tables.
 import { cn } from '@/lib/utils'
 
 // The wrapper scrolls sideways on small screens instead of cutting content off.
+// Table container that wraps the HTML table element.
 export function Table({ className, ...props }) {
   return (
     <div data-slot="table-container" className="relative w-full overflow-x-auto">
@@ -14,10 +16,12 @@ export function TableHeader({ className, ...props }) {
   return <thead data-slot="table-header" className={cn('bg-muted dark:bg-muted/90 [&_tr]:border-b [&_tr]:border-border', className)} {...props} />
 }
 
+// Area that holds the main data rows.
 export function TableBody({ className, ...props }) {
   return <tbody data-slot="table-body" className={cn('[&_tr:last-child]:border-0', className)} {...props} />
 }
 
+// Single horizontal row in a table.
 export function TableRow({ className, ...props }) {
   return (
     <tr
@@ -28,6 +32,7 @@ export function TableRow({ className, ...props }) {
   )
 }
 
+// Header cell that labels a table column.
 export function TableHead({ className, ...props }) {
   return (
     <th
@@ -43,6 +48,7 @@ export function TableHead({ className, ...props }) {
   )
 }
 
+// Standard data cell inside a table row.
 export function TableCell({ className, ...props }) {
   // Phones: px-3 (12px) side padding, from 640px: px-4 as before.
   return <td data-slot="table-cell" className={cn('px-3 py-3.5 align-middle whitespace-nowrap sm:px-4', className)} {...props} />

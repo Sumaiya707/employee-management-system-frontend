@@ -1,3 +1,4 @@
+// Main purpose: Configures the Vite dev server, React plugin and API proxy.
 import process from 'node:process'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
@@ -15,11 +16,13 @@ import { defineConfig, loadEnv } from 'vite'
 // loadEnv reads them here (prefix '' = all variables, shell values win).
 
 // https://vite.dev/config/
+// Read the environment variables and choose the backend address to proxy to.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const apiTarget = env.EMS_API_TARGET || 'http://localhost:5000'
 
   return {
+    // Enable React and Tailwind CSS support.
     plugins: [react(), tailwindcss()],
     resolve: {
       // "@/..." means "src/..." (same alias as jsconfig.json and components.json).
@@ -27,6 +30,7 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
+    // Dev server settings and the /api proxy to the backend.
     server: {
       // The backend only accepts browser requests from its CLIENT_URL
       // (http://localhost:5173), so do not silently move to another port.

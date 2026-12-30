@@ -1,3 +1,5 @@
+// Main purpose: Formats labels, dates, names, and times for display.
+
 // Display helpers. Labels match the backend's allowed values exactly.
 
 export const EMPLOYMENT_TYPE_LABELS = {
@@ -181,6 +183,7 @@ export function shiftTimeText(shift) {
   return text
 }
 
+// Looks up a display label for a value, or shows a dash when empty.
 export function labelFor(labels, value) {
   if (value === null || value === undefined || value === '') {
     return '—'
@@ -188,6 +191,7 @@ export function labelFor(labels, value) {
   return labels[value] || value
 }
 
+// Joins a person's first and last name into a display name.
 export function fullName(person) {
   if (!person) {
     return ''

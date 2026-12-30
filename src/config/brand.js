@@ -1,3 +1,5 @@
+// Main purpose: Stores brand wording and page-title helpers in one place.
+
 // Application name and wording in one place, so the brand can be changed later
 // without searching through the pages. index.html has its own <title> and
 // description (static HTML cannot import this file); keep them in step.

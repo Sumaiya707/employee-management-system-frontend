@@ -1,3 +1,5 @@
+// Main purpose: Defines reusable Zod validation rules for forms.
+
 // Form rules that mirror the backend validators (backend: validators/*.js and
 // utils/password.js). The backend checks everything again; these rules only
 // give the user faster feedback.
@@ -16,6 +18,7 @@ export function passwordProblems(password) {
 
 export const PASSWORD_HINT = 'At least 12 characters with upper and lower case letters, a number and a symbol.'
 
+// Validates a new password with the same rules as the backend.
 export const strongPassword = z
   .string()
   .max(128, 'Password is too long')

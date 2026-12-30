@@ -1,3 +1,4 @@
+// Main purpose: departments page with a list on the left and details on the right.
 // Departments (GET /api/departments): the list on the left, and the chosen
 // department on the right with its head and employees (DepartmentDetails.jsx).
 // departments:manage (Super Admin and HR) shows the add, edit, status, head and
@@ -24,6 +25,7 @@ import { DepartmentFormDialog } from './DepartmentFormDialog'
 import { DepartmentHeadDialog } from './DepartmentHeadDialog'
 import { useDeleteDepartmentMutation, useGetDepartmentQuery, useListDepartmentsQuery, useSetDepartmentStatusMutation } from './departmentsApi'
 
+// Default filters when the address bar has none.
 const DEFAULTS = { search: '', status: '', department: '', sort: 'name' }
 
 // One department in the list on the left.
@@ -62,11 +64,13 @@ export default function DepartmentsPage() {
   const chosenId = params.department || null
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
+  // Loads the department list and the chosen department details.
   const departments = useListDepartmentsQuery({ search: params.search, status: params.status, sort: params.sort, page: params.page, limit: 15 })
   const chosen = useGetDepartmentQuery(chosenId, { skip: chosenId === null })
   const [setStatus, statusState] = useSetDepartmentStatusMutation()
   const [deleteDepartment, deleteState] = useDeleteDepartmentMutation()
 
+  // Dialog state: the form, status confirmation, delete confirmation and head dialog.
   const [formState, setFormState] = useState({ open: false, department: null })
   const [statusTarget, setStatusTarget] = useState(null)
   // The department waiting for the "Delete permanently?" confirmation, or null.
@@ -104,6 +108,7 @@ export default function DepartmentsPage() {
     changeAddress({ page: '', department: '', [key]: value })
   }
 
+  // Clears the search and status filters and resets the search box.
   function clearFilters() {
     clear(['search', 'status', 'department'])
     setSearchResetCount((count) => count + 1)
@@ -123,6 +128,7 @@ export default function DepartmentsPage() {
     dialogButtonText = 'Activate'
   }
 
+  // Activates or deactivates the chosen department.
   async function confirmStatus() {
     try {
       const updated = await setStatus({ id: statusTarget.id, isActive: !statusTarget.isActive }).unwrap()
@@ -150,6 +156,7 @@ export default function DepartmentsPage() {
     }
   }
 
+  // "New department" button is shown only to users who can manage departments.
   let addButton = null
   if (canManage) {
     addButton = (
@@ -180,6 +187,7 @@ export default function DepartmentsPage() {
       <PageHeader title="Departments" description="Each department, who leads it and who works in it." actions={addButton} />
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[20rem_minmax(0,1fr)]">
         <Card className={cn('min-w-0', chosenId !== null && 'hidden lg:block')}>
+        {/* Search and status filters. */}
         <ListToolbar showClear={filtered} onClear={clearFilters}>
           <SearchBox key={searchResetCount} value={params.search} onChange={(value) => setFilter('search', value)} placeholder="Search departments" label="Search departments" />
           <FilterSelect
@@ -195,6 +203,7 @@ export default function DepartmentsPage() {
           />
         </ListToolbar>
 
+        {/* Loading, error, empty and list states. */}
         {departments.isLoading ? <LoadingRows /> : null}
         {departments.isError ? <ErrorState error={departments.error} onRetry={departments.refetch} /> : null}
         {departments.data && departments.data.items.length === 0 && filtered ? (
@@ -242,6 +251,7 @@ export default function DepartmentsPage() {
         ) : null}
       </div>
 
+      {/* Dialogs for creating/editing, setting the head, status and deletion. */}
       <DepartmentFormDialog
         open={formState.open}
         department={formState.department}

@@ -1,3 +1,4 @@
+// Main purpose: Shows organisation-level KPI cards for HR and Super Admin dashboards.
 // KPI row for the HR and Super Admin dashboards.
 // It uses the same KpiCard design as the Employee Dashboard: equal cards in one
 // row, each with a small icon, a big value and a short hint.
@@ -18,6 +19,7 @@ function countEmployees(departments) {
 // HR and Super Admin: company attendance and workforce size.
 // lead: optional panel shown in the first slot (the Super Admin's decision panel).
 export function OrganisationKpiRow({ data, lead = null }) {
+  // Build the clocked-in card from attendance totals when available.
   const today = data.todayAttendance
   let todayValue = '—'
   let todayHint = 'Attendance is not available'
@@ -26,6 +28,7 @@ export function OrganisationKpiRow({ data, lead = null }) {
     todayHint = today.stillWorking + ' still working · ' + today.finished + ' finished'
   }
 
+  // Sum department counts for the current employees card.
   const departments = data.employeesByDepartment
   let employeesValue = '—'
   let employeesHint = 'Employee list is not available'

@@ -1,3 +1,4 @@
+// Main purpose: Message bubbles and welcome view for the AI Assistant.
 // The messages of the AI Assistant chat, and the welcome text of an empty chat.
 // User questions: a petrol bubble on the right. Answers: plain text on the left.
 // Messages are shown as plain text (never as HTML).
@@ -17,6 +18,7 @@ const EXAMPLES = [
 ]
 const ORGANISATION_EXAMPLES = ['How many active employees do we have?', 'Show me the pending leave requests.', 'Give me an overview of attendance today.']
 
+// Shows the user's question in a right-aligned bubble.
 export function QuestionBubble({ text }) {
   return (
     <div className="flex justify-end">
@@ -35,6 +37,7 @@ function AssistantAvatar() {
   )
 }
 
+// Shows one assistant answer with its time and history warning.
 export function AnswerBubble({ exchange }) {
   return (
     <div className="flex gap-3">

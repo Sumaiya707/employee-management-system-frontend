@@ -1,3 +1,4 @@
+// Main purpose: Shows a small pill with task file storage usage and warnings.
 // A small pill in the page header for Super Admin and HR: the state of the task
 // file storage. Secondary on purpose, but never hidden:
 //   not set up    amber pill "File storage not set up" (hover / screen readers
@@ -12,7 +13,9 @@ import { useGetTaskStorageUsageQuery } from './tasksApi'
 
 const PILL = 'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs whitespace-nowrap'
 
+// Loads storage usage and renders nothing until it is ready.
 export function TaskStorageUsage() {
+  // Load storage usage from the server.
   const usage = useGetTaskStorageUsageQuery()
   if (!usage.data) {
     return null

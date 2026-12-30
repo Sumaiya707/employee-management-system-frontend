@@ -1,6 +1,8 @@
+// Main purpose: Show coloured status badges for active, employment, leave, attendance, and day states.
 import { Badge } from '@/components/ui/badge'
 import { DAY_STATUS_LABELS, EMPLOYMENT_STATUS_LABELS, LEAVE_STATUS_LABELS, labelFor } from '@/lib/format'
 
+// Small pill showing whether a record is active.
 export function ActiveBadge({ isActive, activeText = 'Active', inactiveText = 'Inactive' }) {
   return (
     <Badge variant={isActive ? 'success' : 'neutral'} dot>
@@ -9,12 +11,15 @@ export function ActiveBadge({ isActive, activeText = 'Active', inactiveText = 'I
   )
 }
 
+// Map each employment status to a badge colour.
 const EMPLOYMENT_VARIANTS = { active: 'success', on_leave: 'warning', resigned: 'neutral', terminated: 'danger' }
 
+// Employment status badge with a readable label.
 export function EmploymentStatusBadge({ status }) {
   return <Badge variant={EMPLOYMENT_VARIANTS[status] || 'neutral'} dot>{labelFor(EMPLOYMENT_STATUS_LABELS, status)}</Badge>
 }
 
+// Map each leave status to a badge colour.
 const LEAVE_VARIANTS = { pending: 'warning', approved: 'success', rejected: 'danger', cancelled: 'neutral' }
 
 // Leave statuses use the same restrained pill language as other badges:
@@ -56,6 +61,7 @@ export function AttendanceStatusBadge({ record }) {
   )
 }
 
+// Map each attendance day status to a badge colour.
 const DAY_STATUS_VARIANTS = {
   present: 'success',
   late: 'warning',

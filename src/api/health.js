@@ -1,3 +1,5 @@
+// Main purpose: Checks backend health and reports connection or response errors.
+
 // Calls the EMS backend health check: GET /api/health
 //
 // API_BASE_URL is "/api" by default. In development Vite forwards /api to the

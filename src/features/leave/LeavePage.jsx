@@ -1,3 +1,4 @@
+// Main purpose: List leave requests with filters, exports, balances, and request dialogs.
 import { ChevronRightIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
@@ -253,6 +254,7 @@ export default function LeavePage({ personal = false }) {
   // "Mine" must never show other people's requests, so it waits for the own id.
   const waitsForOwnId = personal && ownEmployeeId === null
   const rangeInvalid = Boolean(params.from && params.to && params.from > params.to)
+  // Load the matching leave requests for the current view and filters.
   const leaves = useListLeavesQuery({ ...params, sort: listSort, limit: 15, ...peopleFilters }, { skip: rangeInvalid || waitsForOwnId })
 
   // The status tabs with their numbers. The backend counts every request that
@@ -323,6 +325,7 @@ export default function LeavePage({ personal = false }) {
     )
   }
 
+  // Remove every filter and reset the search box.
   function clearFilters() {
     setSearchParams({ view: view }, { replace: true })
     setSearchResetCount((count) => count + 1)
@@ -364,6 +367,7 @@ export default function LeavePage({ personal = false }) {
     pageHeading = 'Leave Requests'
   }
 
+  // Open or close the request dialog by updating the URL.
   function setRequestOpen(open) {
     setSearchParams(
       (current) => {
@@ -577,6 +581,7 @@ export default function LeavePage({ personal = false }) {
           ) : null}
         </Card>
 
+      {/* Dialogs for viewing one request and creating a new request. */}
       <LeaveDetailsDialog
         leave={selected}
         canReview={seesOthers && canApprove && !selectedIsOwn}

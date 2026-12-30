@@ -1,3 +1,4 @@
+// Main purpose: Builds the sections and KPI row for the personal employee dashboard.
 // Employee Dashboard section variants (the backend's "personal" layout only).
 // Every section here reuses the existing APIs, hooks and primitives; other role
 // dashboards keep using SharedSections and MyTodaySection.
@@ -26,8 +27,10 @@ import { KpiCard } from './KpiCard'
 
 // ---- Top row: four equal KPI cards ----
 
+// Shows today's status, monthly attendance, pending leave and open tasks.
 export function EmployeeKpiRow({ data }) {
   const { can } = useSession()
+  // Check permissions once before loading each card's data.
   const canClock = can('attendance:clock') && Boolean(data.me.employee)
   const canLeave = can('leave:view')
   const canTasks = can('dashboard:view')
@@ -37,6 +40,7 @@ export function EmployeeKpiRow({ data }) {
   const leaves = useListLeavesQuery({ status: 'pending', limit: 3 }, { skip: !canLeave })
   const taskSummary = useGetTaskSummaryQuery({ view: 'mine' }, { skip: !canTasks })
 
+  // Build the Today card text from leave, attendance and shift data.
   let todayValue = '—'
   let todayHint
   if (data.me.isOnLeaveToday) {

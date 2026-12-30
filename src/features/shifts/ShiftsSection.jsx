@@ -1,3 +1,4 @@
+// Main purpose: Shift types tab listing regular shifts with manage actions.
 import { PencilIcon, PlusIcon, PowerIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -14,6 +15,7 @@ import { HoursBar, WorkingDays } from './ShiftVisuals'
 import { useListShiftsQuery, useSetShiftStatusMutation } from './shiftsApi'
 
 // The "Shifts" tab: every regular shift, with its times, days and grace period.
+// Keeps the filters, page, and dialog state for the shifts list.
 export function ShiftsSection({ canManage }) {
   const [page, setPage] = useState(1)
   const [status, setStatus] = useState('')
@@ -21,8 +23,10 @@ export function ShiftsSection({ canManage }) {
   const [search, setSearch] = useState('')
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
+  // Loads shifts with the current page, status filter, and search text.
   const shifts = useListShiftsQuery({ page: page, limit: 15, status: status, search: search })
   const [setShiftStatus, statusState] = useSetShiftStatusMutation()
+  // formState controls the create/edit dialog; statusTarget controls the confirm dialog.
   const [formState, setFormState] = useState({ open: false, shift: null })
   const [statusTarget, setStatusTarget] = useState(null)
 
@@ -40,6 +44,7 @@ export function ShiftsSection({ canManage }) {
     dialogButtonText = 'Activate'
   }
 
+  // Activates or deactivates the chosen shift after confirmation.
   async function confirmStatus() {
     try {
       const updated = await setShiftStatus({ id: statusTarget.id, isActive: !statusTarget.isActive }).unwrap()
@@ -56,6 +61,7 @@ export function ShiftsSection({ canManage }) {
 
   const filtered = Boolean(status || search)
 
+  // Resets the status, search box, and page number.
   function clearFilters() {
     setStatus('')
     setSearch('')
@@ -63,8 +69,10 @@ export function ShiftsSection({ canManage }) {
     setPage(1)
   }
 
+  // Renders the filters, shift list, and dialogs.
   return (
     <Card>
+      {/* Search, status filter, and the new shift button. */}
       <ListToolbar showClear={filtered} onClear={clearFilters}>
         <SearchBox
           key={searchResetCount}
@@ -98,6 +106,7 @@ export function ShiftsSection({ canManage }) {
         ) : null}
       </ListToolbar>
 
+      {/* Show loading, error, empty, or list states for the shifts. */}
       {shifts.isLoading ? <LoadingRows /> : null}
       {shifts.isError ? <ErrorState error={shifts.error} onRetry={shifts.refetch} /> : null}
       {shifts.data && shifts.data.items.length === 0 ? (
@@ -159,6 +168,7 @@ export function ShiftsSection({ canManage }) {
         </div>
       ) : null}
 
+      {/* Dialogs for creating/editing a shift and changing its active status. */}
       <ShiftFormDialog
         open={formState.open}
         shift={formState.shift}

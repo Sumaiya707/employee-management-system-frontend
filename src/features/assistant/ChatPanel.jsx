@@ -1,3 +1,4 @@
+// Main purpose: Runs one AI Assistant chat, including sending and history.
 // One AI Assistant conversation: the messages, the question box, and the
 // conversation's three-dot menu (pin, rename, delete: see ConversationMenu.jsx).
 //
@@ -30,6 +31,7 @@ import { ChatComposer } from './ChatComposer'
 import { ConversationMenu } from './ConversationMenu'
 
 // onShowChats: opens the list of conversations (smaller screens)
+// Main chat component that loads, sends and scrolls messages.
 export function ChatPanel({ conversationId, onShowChats }) {
   const navigate = useNavigate()
   const usage = useGetAssistantUsageQuery()
@@ -75,6 +77,7 @@ export function ChatPanel({ conversationId, onShowChats }) {
 
   const isAsking = askRequest.isLoading
 
+  // Send a question, then open a new chat or append the answer.
   async function send(question) {
     const message = question.trim()
     if (!message || isAsking) {

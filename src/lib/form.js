@@ -1,3 +1,5 @@
+// Main purpose: Provides form accessibility and nested error lookup helpers.
+
 // Accessibility attributes that link an input to its label, hint and error
 // (used together with <FormField>).
 export function fieldA11y(id, error, hint) {

@@ -1,3 +1,4 @@
+// Main purpose: Provides shared dashboard cards, layout helpers and links.
 // Dashboard building blocks, shared by all four dashboards so they look alike:
 //   SectionCard       a titled section, with an optional count badge and action
 //                     (now in src/components/Section.jsx, shared with other pages;
@@ -11,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { SectionCard } from '@/components/Section'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
+// Re-export the shared section card for dashboard imports.
 export { SectionCard } 
 
 // The section that needs the user most (for example "Waiting for your decision").
@@ -64,6 +66,7 @@ export function DashboardColumns({ main, sideTop, side }) {
   )
 }
 
+// Small link button placed in section headers.
 export function ViewAllLink({ to, children = 'View all' }) {
   return (
     <Button asChild variant="ghost" size="sm" className="-mt-1.5 -mr-2 text-muted-foreground">

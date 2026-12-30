@@ -1,3 +1,4 @@
+// Main purpose: Page layout for the AI Assistant and its conversations.
 // AI Assistant page: /assistant (a new chat) and /assistant/:conversationId.
 //
 // One assistant for every role. What it can answer depends only on the user's
@@ -12,7 +13,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { ChatPanel } from './ChatPanel'
 import { ConversationList } from './ConversationList'
 
+// Main page component that shows the active chat and conversation list.
 export default function AssistantPage() {
+  // Read the selected conversation id from the address bar.
   const { conversationId } = useParams()
   const [chatsOpen, setChatsOpen] = useState(false)
 

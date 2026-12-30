@@ -1,3 +1,5 @@
+// Main purpose: Shows a friendly fallback when a page fails to load.
+
 import { CircleAlertIcon, RefreshCwIcon } from 'lucide-react'
 import { BrandMark } from '@/components/BrandMark'
 import { Button } from '@/components/ui/button'
@@ -13,6 +15,7 @@ export function RouteErrorPage() {
         <p className="font-medium">Something went wrong</p>
         <p className="mt-1 text-sm text-muted-foreground">This page could not be displayed. Reload the page to try again.</p>
       </div>
+      {/* Reloads the page to try loading it again. */}
       <Button variant="outline" onClick={() => window.location.reload()}>
         <RefreshCwIcon aria-hidden="true" />
         Reload page

@@ -1,3 +1,4 @@
+// Main purpose: Shows the compact welcome header at the top of every dashboard.
 // The compact welcome header at the top of the dashboard (all four roles).
 //
 //   Good morning, Sumaiya                        [quick actions]
@@ -11,6 +12,7 @@
 //   actions        optional quick action buttons
 import { PageHeader } from '@/components/PageHeader'
 
+// Render the shared page header with the dashboard greeting details.
 export function WelcomeBanner({ title, documentTitle, meta, actions }) {
   return <PageHeader title={title} documentTitle={documentTitle} description={meta} actions={actions} />
 }

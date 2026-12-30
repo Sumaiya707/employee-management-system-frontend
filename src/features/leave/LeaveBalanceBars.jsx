@@ -1,3 +1,4 @@
+// Main purpose: Show leave balances as simple horizontal bars on the dashboard.
 // Leave balance as bars (GET /api/leaves/balances): the own balance on the dashboard
 // (employeeId is optional; the backend checks who may see it).
 // The full table with other years and exports is on the Leave page.
@@ -24,11 +25,14 @@ function remainingText(row) {
   return row.remainingDays + ' of ' + row.allowanceDays + ' days left'
 }
 
+// Shows one leave type with its remaining text and a two-color usage bar.
 function BalanceRow({ row }) {
+  // Build the "used" summary and add pending days when they exist.
   let usedText = row.approvedDays + ' used'
   if (row.pendingDays > 0) {
     usedText = usedText + ', ' + row.pendingDays + ' waiting for a decision'
   }
+  // Calculate bar widths so used and pending parts never exceed the full bar.
   const usedPercent = percentOf(row.approvedDays, row.allowanceDays)
   const pendingPercent = Math.min(100 - usedPercent, percentOf(row.pendingDays, row.allowanceDays))
   const isOver = row.remainingDays !== null && row.remainingDays < 0
@@ -52,8 +56,10 @@ function BalanceRow({ row }) {
 
 //   compact  optional: true for the Employee Dashboard card (slightly tighter rows)
 export function LeaveBalanceBars({ employeeId, compact = false }) {
+  // Load this year's balances; the backend decides whose balance may be seen.
   const balances = useGetLeaveBalancesQuery({ employeeId: employeeId, year: new Date().getFullYear() })
 
+  // Show loading, error, or helpful empty messages before the bars.
   if (balances.isLoading) {
     return <LoadingRows rows={3} className="p-0" />
   }

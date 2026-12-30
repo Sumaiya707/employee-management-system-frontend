@@ -1,3 +1,4 @@
+// Main purpose: Shows task comments, comment form and status history.
 // The communication on a task: comments, progress updates and submissions
 // (newest last, with their files), a box to add a comment, and the status history.
 import { Loader2Icon, SendIcon } from 'lucide-react'
@@ -12,10 +13,12 @@ import { TASK_STATUS_LABELS } from './taskLabels'
 import { TaskFileList } from './TaskFileList'
 import { useAddTaskCommentMutation } from './tasksApi'
 
+// Lists comments and lets the user add a new one.
 export function TaskComments({ task }) {
   const [addComment, commentState] = useAddTaskCommentMutation()
   const [text, setText] = useState('')
 
+  // Sends a non-empty comment and clears the text box.
   async function handleSend(event) {
     event.preventDefault()
     if (text.trim() === '') {
@@ -66,6 +69,7 @@ export function TaskComments({ task }) {
   )
 }
 
+// Lists the status changes of the task in order.
 export function TaskHistory({ history }) {
   return (
     <section>

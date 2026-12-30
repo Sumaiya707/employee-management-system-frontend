@@ -1,3 +1,4 @@
+// Main purpose: Draw the month grid for My Schedule with each day's items.
 // My Schedule, month view: whole weeks, Monday first, like the Holiday Calendar.
 // Each date cell shows that day's items as small labels.
 import { COLUMN_HEADINGS } from '@/lib/calendarDates'
@@ -5,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { ScheduleItem } from './ScheduleItem'
 
 // true when one of the items has this type.
+// Check whether any item on the day has the given type.
 function hasType(items, type) {
   return items.some((item) => item.type === type)
 }
@@ -49,11 +51,13 @@ export function MonthView({ cells, daysByDate, today }) {
     // gap-px leaves a 1-pixel gap between the cells; the grid's border colour
     // shows through it, which draws one thin line between all cells.
     <div className="grid grid-cols-7 gap-px border-b bg-border">
+      {/* Weekday headings from Monday to Sunday. */}
       {COLUMN_HEADINGS.map((heading) => (
         <div key={heading} className="bg-card py-2 text-center text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
           {heading}
         </div>
       ))}
+      {/* Draw each calendar cell with its items. */}
       {cells.map((cell) => (
         <DayCell key={cell.dateText} cell={cell} items={daysByDate[cell.dateText] || []} isToday={cell.dateText === today} />
       ))}

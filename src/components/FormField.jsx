@@ -1,3 +1,4 @@
+// Main purpose: Show a form field with its label, input, hint, and validation error.
 import { CircleAlertIcon } from 'lucide-react'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
@@ -10,6 +11,7 @@ export function FormField({ id, label, error, hint, required = false, className,
       {label ? (
         <Label htmlFor={id}>
           {label}
+          {/* Required fields get a red asterisk next to the label. */}
           {required ? (
             <span className="text-danger" aria-hidden="true">
               {' '}
@@ -19,16 +21,19 @@ export function FormField({ id, label, error, hint, required = false, className,
         </Label>
       ) : null}
       {children}
+      {/* Show the hint as normal text unless an error replaces it. */}
       {hint && !error ? (
         <p id={id + '-hint'} className="text-xs leading-relaxed text-muted-foreground">
           {hint}
         </p>
       ) : null}
+      {/* Keep the hint available to screen readers while an error is shown. */}
       {hint && error ? (
         <p id={id + '-hint'} className="sr-only">
           {hint}
         </p>
       ) : null}
+      {/* Show the validation message with an alert icon. */}
       {error ? (
         <p id={id + '-error'} className="flex items-start gap-1.5 text-xs text-danger">
           <CircleAlertIcon className="mt-px size-3.5 shrink-0" aria-hidden="true" />

@@ -1,3 +1,4 @@
+// Main purpose: Shows the personal dashboard for employees and department heads.
 // Personal dashboard (the backend sends layout "personal" for Employees and
 // Department Heads): my day, my month, my leave, my tasks and what is coming up.
 // (The compact greeting header is in DashboardPage.)
@@ -18,6 +19,7 @@ import {
 
 // data = the "data" part of the GET /api/dashboard answer.
 export function EmployeeDashboard({ data }) {
+  // Arrange the personal sections in a responsive grid.
   return (
     <div className="flex flex-col gap-5">
       <EmployeeKpiRow data={data} />

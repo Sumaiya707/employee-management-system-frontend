@@ -1,3 +1,4 @@
+// Main purpose: Provide shared section and section card layouts with consistent titles.
 // Shared section building blocks, so every page divides its content the same way
 // and every section title looks the same.
 //
@@ -54,6 +55,7 @@ export function Section({ title, headingLevel = 'h3', inset = false, sideTitle =
   const titleId = useId()
   const Heading = headingLevel
 
+  // Choose spacing for an inset card section or a plain section.
   let spacing = 'py-4 first:pt-0'
   if (inset) {
     spacing = 'px-4 py-5 sm:px-5'

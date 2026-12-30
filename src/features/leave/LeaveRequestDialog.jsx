@@ -1,3 +1,4 @@
+// Main purpose: Let an employee submit a new leave request with optional supporting documents.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2Icon, PaperclipIcon, XIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
@@ -36,6 +37,7 @@ const schema = z
 // The code of Sick Leave: the only leave type that may be sent above the balance (HR reviews it).
 const SICK_LEAVE_CODE = 'sick_leave'
 
+// Form for choosing dates, leave type, reason, and optional documents.
 function RequestForm({ onDone, onCancel }) {
   const [submitLeave] = useSubmitLeaveMutation()
   const [addLeaveDocument] = useAddLeaveDocumentMutation()
@@ -175,6 +177,7 @@ function RequestForm({ onDone, onCancel }) {
     event.target.value = ''
     setFileError(null)
 
+    // Check each chosen file and keep it only if it is valid and under the limit.
     const list = files.slice()
     for (const file of chosen) {
       const problem = documentProblem(file)
@@ -331,6 +334,7 @@ function RequestForm({ onDone, onCancel }) {
         </div>
       </DialogBody>
       <DialogFooter>
+        {/* Disable actions while the request is being submitted. */}
         <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>
@@ -344,6 +348,7 @@ function RequestForm({ onDone, onCancel }) {
 }
 
 // POST /api/leaves (leave:request, own employee record only)
+// Dialog wrapper that mounts a fresh request form each time it opens.
 export function LeaveRequestDialog({ open, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

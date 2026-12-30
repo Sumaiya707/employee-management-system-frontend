@@ -1,3 +1,4 @@
+// Main purpose: Renders the task list search, layout switch and filter panel.
 // The filter controls of the task list.
 //   TaskFilterBar    Clear filters, the List / Cards switch and the Filters
 //                    button (with the number of filters in use); sits next to
@@ -43,6 +44,7 @@ function LayoutSwitch({ value, onChange }) {
   )
 }
 
+// Search box, clear button, layout switch and Filters button.
 export function TaskFilterBar({
   isOpen,
   onToggle,

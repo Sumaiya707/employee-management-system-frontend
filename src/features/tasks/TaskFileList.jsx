@@ -1,3 +1,4 @@
+// Main purpose: Lists files attached to a task with view and download buttons.
 // The files saved with a progress update or a submission (work evidence).
 //   View      PDF, pictures, TXT and MP4/WebM up to 100 MB open in a new tab
 //   Download  every file; the browser saves it straight from the server, so even
@@ -10,10 +11,12 @@ import { viewFile } from '@/lib/download'
 import { VIEW_MAX_BYTES, fileSizeText, taskFileUrl } from './taskFileUpload'
 
 export function TaskFileList({ taskId, files }) {
+  // Nothing to show when no files are attached.
   if (!files || files.length === 0) {
     return null
   }
 
+  // Opens a file in a new browser tab.
   async function handleView(file) {
     try {
       await viewFile('/tasks/' + taskId + '/files/' + file.id)
@@ -34,6 +37,7 @@ export function TaskFileList({ taskId, files }) {
               <EyeIcon aria-hidden="true" />
             </Button>
           ) : null}
+          {/* Downloads the file directly from the server. */}
           <Button variant="row" size="icon-sm" className="px-0" asChild aria-label={'Download ' + file.fileName} title="Download">
             <a href={taskFileUrl(taskId, file.id, true)} download={file.fileName}>
               <DownloadIcon aria-hidden="true" />

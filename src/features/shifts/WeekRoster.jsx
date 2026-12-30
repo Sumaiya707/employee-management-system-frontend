@@ -1,3 +1,4 @@
+// Main purpose: Week roster showing each employee's shift for every day of a week.
 // The week roster: who works which shift on each day of one week.
 //   HR / Super Admin (Shifts page): everyone; with shifts:manage a cell opens the
 //     form to assign a shift or change an entry.
@@ -21,6 +22,7 @@ import { useGetRosterWeekQuery } from './shiftsApi'
 // Each shift of the week gets one of these colours (the name is always written too).
 const SHIFT_COLORS = ['bg-chart-1', 'bg-chart-4', 'bg-chart-3', 'bg-chart-2']
 
+// Gives each shift a stable colour based on its time and name.
 // { shiftId: colour class }, so a shift has the same colour in the whole week.
 function chooseColors(entries) {
   const shifts = {}
@@ -60,6 +62,7 @@ function DayCell({ entry, cell, color, employee, onAssign, onEdit }) {
     return <p className="flex h-12 items-center justify-center text-xs text-muted-foreground">No shift</p>
   }
 
+  // A roster entry shows "Day off" when the shift does not work that weekday.
   const isDayOff = !entry.shift.workingDays.includes(cell.weekday)
   let content
   if (isDayOff) {
@@ -100,6 +103,7 @@ function DayCell({ entry, cell, color, employee, onAssign, onEdit }) {
   )
 }
 
+// Shows the employee's name, code, and designation.
 function PersonName({ employee }) {
   return (
     <>
@@ -111,6 +115,7 @@ function PersonName({ employee }) {
   )
 }
 
+// Manages week navigation, filters, roster loading, and cell actions.
 export function WeekRoster({ canManage }) {
   const { can, scope } = useSession()
   const today = todayInBangladesh()
@@ -125,6 +130,7 @@ export function WeekRoster({ canManage }) {
   const cells = buildWeekCells(referenceDate)
   const dates = cells.map((cell) => cell.dateText)
 
+  // Loads active employees for the list and roster entries for the shown week.
   const employees = useListEmployeesQuery({ search: search, departmentId: departmentId, employmentStatus: 'active', sort: 'employeeCode', page: page, limit: 15 })
   const roster = useGetRosterWeekQuery(dates)
 
@@ -138,11 +144,13 @@ export function WeekRoster({ canManage }) {
     }
   }
 
+  // Combine loading and error states, then prepare roster entries and colours.
   const isLoading = employees.isLoading || roster.isFetching
   const failed = employees.isError ? employees : roster
   const entries = roster.data || []
   const colors = chooseColors(entries)
 
+  // Adds click handlers only when the user can manage and the day is editable.
   function renderCell(employee, cell) {
     const entry = findEntry(entries, employee.id, cell.dateText)
     let onAssign
@@ -156,6 +164,7 @@ export function WeekRoster({ canManage }) {
     return <DayCell entry={entry} cell={cell} color={entry ? colors[entry.shift.id] : ''} employee={employee} onAssign={onAssign} onEdit={onEdit} />
   }
 
+  // Pick the right view: error, loading, empty list, or roster.
   let content
   if (employees.isError || roster.isError) {
     content = <ErrorState error={failed.error} onRetry={failed.refetch} />
@@ -246,6 +255,7 @@ export function WeekRoster({ canManage }) {
   return (
     <>
       <Card>
+        {/* Week navigation, search, department filter, and assign button. */}
         <div className="flex flex-wrap items-center gap-2 border-b p-4">
           <Button variant="outline" size="icon" aria-label="Previous week" onClick={() => setReferenceDate(addDays(referenceDate, -7))}>
             <ChevronLeftIcon aria-hidden="true" />
@@ -291,6 +301,7 @@ export function WeekRoster({ canManage }) {
         Planned shifts only: holidays and approved leave are not shown here.
         {canManage ? ' Choose a day to assign a shift or change it.' : ''}
       </p>
+      {/* Opens the form to assign or edit a roster entry. */}
       <RosterFormDialog
         open={formState.open}
         entry={formState.entry}

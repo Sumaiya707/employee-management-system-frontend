@@ -1,3 +1,5 @@
+// Main purpose: Provides the signed-in app shell with sidebar, header, and page outlet.
+
 import { Suspense } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { LoadingBlock } from '@/components/QueryState'
@@ -16,6 +18,7 @@ export function AppLayout() {
 
   return (
     <div className="app-shell min-h-svh">
+      {/* Lets keyboard users jump straight to the main page content. */}
       <a
         href="#main-content"
         className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"

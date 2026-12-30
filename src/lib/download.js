@@ -1,3 +1,5 @@
+// Main purpose: Downloads and opens backend files such as reports and attachments.
+
 // Downloads or opens a file from the backend: report exports (CSV or PDF) and
 // leave supporting documents. The backend checks the permission and the data scope;
 // these functions only ask for the file (with the login cookie) and save or show it.

@@ -1,3 +1,4 @@
+// Main purpose: Shows attendance history, today's summary and clock controls.
 import { PencilIcon, SlidersHorizontalIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ExportButtons } from '@/components/ExportButtons'
@@ -22,6 +23,7 @@ import { useGetDailyStatusQuery, useListAttendanceQuery } from './attendanceApi'
 import { CorrectAttendanceDialog } from './CorrectAttendanceDialog'
 import { TodayAttendanceCard } from './TodayAttendanceCard'
 
+// Default list filters stored in the address bar.
 const DEFAULTS = { search: '', from: '', to: '', status: '', employeeId: '', departmentId: '', designationId: '' }
 
 function DateFilter({ id, label, value, onChange }) {
@@ -58,6 +60,7 @@ function AttendanceNote({ record, showDate = false }) {
 
 // personal = true: the page shows only the logged-in person's own attendance
 // (/my-attendance, used by Department Heads).
+// Main attendance page for personal and organisation views.
 export default function AttendancePage({ personal = false }) {
   const { can, scope, isSuperAdmin } = useSession()
   const own = useOwnEmployee()

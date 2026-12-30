@@ -1,3 +1,4 @@
+// Main purpose: Shifts page that chooses between the week roster and shift types.
 // Shifts page.
 //   HR / Super Admin (organisation scope with shifts:view) see these views:
 //     "Week roster"    - who works which shift this week (assign, edit)
@@ -11,11 +12,13 @@ import { useSession } from '@/features/auth/useSession'
 import { ShiftsSection } from './ShiftsSection'
 import { WeekRoster } from './WeekRoster'
 
+// Reads the user's permissions and the selected tab from the URL.
 export default function ShiftsPage() {
   const { can, scope } = useSession()
   const [searchParams] = useSearchParams()
   const canManage = can('shifts:manage')
 
+  // Users outside HR or without view access go to My Schedule instead.
   if (scope !== 'all' || !can('shifts:view')) {
     return <Navigate to="/schedule" replace />
   }
@@ -33,6 +36,7 @@ export default function ShiftsPage() {
     }
   }
 
+  // Show the selected tab and pass the manage permission to it.
   return (
     <>
       <PageHeader title="Shifts" description="Who works when, and the shifts they can be given." />

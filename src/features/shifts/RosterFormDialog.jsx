@@ -1,3 +1,4 @@
+// Main purpose: Dialog form to assign a shift for a date range or change a roster entry.
 // Assign a shift for a date range (POST /api/shifts/roster) or change a roster
 // entry (PATCH /api/shifts/roster/:id).
 //
@@ -23,6 +24,7 @@ import { fieldA11y } from '@/lib/form'
 import { formatDate, fullName, shiftTimeText } from '@/lib/format'
 import { useCreateRosterEntryMutation, useListShiftsQuery, useUpdateRosterEntryMutation } from './shiftsApi'
 
+// Checks the form fields and makes sure the end date is not before the start date.
 const schema = z
   .object({
     employeeId: z.string().min(1, 'Select an employee'),
@@ -49,6 +51,7 @@ function RosterForm({ entry, startWith, onDone, onCancel }) {
   const employees = useListEmployeesQuery({ limit: 100, sort: 'employeeCode', employmentStatus: 'active' }, { skip: isEdit })
   const shifts = useListShiftsQuery({ limit: 100, status: 'active' })
 
+  // Fill the form with empty values, pre-set values, or the entry being edited.
   let startValues = { employeeId: '', shiftId: '', startDate: '', endDate: '' }
   if (startWith) {
     startValues.employeeId = startWith.employee.id
@@ -69,6 +72,7 @@ function RosterForm({ entry, startWith, onDone, onCancel }) {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: startValues })
 
+  // Saves the new or changed roster entry and shows the result message.
   async function onSubmit(values) {
     setFormError(null)
     try {
@@ -96,6 +100,7 @@ function RosterForm({ entry, startWith, onDone, onCancel }) {
       }
       onDone()
     } catch (error) {
+      // Put server field errors on their fields, or show a general message.
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['employeeId', 'shiftId', 'startDate', 'endDate'])
       if (!shown) {
@@ -178,6 +183,7 @@ function RosterForm({ entry, startWith, onDone, onCancel }) {
     )
   }
 
+  // Shows the form fields, validation messages, and action buttons.
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <DialogHeader>
@@ -224,6 +230,7 @@ function RosterForm({ entry, startWith, onDone, onCancel }) {
   )
 }
 
+// Opens the dialog only when needed and resets the form for each entry.
 // entry: null → assign a new shift; a roster entry → change it.
 // startWith: optional first values of a new entry ({ employee, startDate }).
 export function RosterFormDialog({ open, entry, startWith, onOpenChange }) {

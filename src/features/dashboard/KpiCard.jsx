@@ -1,3 +1,4 @@
+// Main purpose: Renders a reusable KPI card with a coloured surface.
 // Shared KPI card for all four dashboards: a small icon, a big value and a
 // short hint. Light mode uses the bold dashboard surfaces; dark mode keeps the
 // per-surface colour identity in deeper, calmer tones.
@@ -59,7 +60,9 @@ const SURFACES = {
 
 //   surface       sage | amber | glacier | stone | earth | signal
 export function KpiCard({ title, value, hint, icon: Icon, surface = 'stone' }) {
+  // Fall back to the neutral surface when the name is unknown.
   const tone = SURFACES[surface] || SURFACES.stone
+  // Render the card using the selected surface colours.
   return (
     <Card className={cn('flex h-full min-w-0 flex-col p-5', tone.card)}>
       <div className="flex items-start justify-between gap-3">

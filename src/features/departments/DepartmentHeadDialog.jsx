@@ -1,3 +1,4 @@
+// Main purpose: dialog to assign or remove the head of a department.
 // Set or remove the head of one department (PATCH /api/departments/:id/head).
 // Only users with departments:manage (Super Admin and HR) open this dialog.
 //
@@ -50,6 +51,7 @@ function HeadForm({ department, onDone, onCancel }) {
   if (department.head) {
     currentHeadId = department.head.id
   }
+  // Tracks the employee selected in the dropdown.
   const [chosenId, setChosenId] = useState(currentHeadId)
 
   // The active employees of this department (at most 100, the page limit).
@@ -97,6 +99,7 @@ function HeadForm({ department, onDone, onCancel }) {
   // Save is possible only when a different person is chosen.
   const canSave = chosenId !== '' && chosenId !== currentHeadId && department.isActive
 
+  // Chooses what the dialog body shows: loading, error, no candidates or the dropdown.
   let content
   if (employees.isLoading) {
     content = <p className="text-sm text-muted-foreground">Loading the employees of this department…</p>
@@ -144,6 +147,7 @@ function HeadForm({ department, onDone, onCancel }) {
         {content}
       </DialogBody>
       <DialogFooter>
+        {/* Offers removal only when a head exists, then cancel and save. */}
         {department.head ? (
           <Button variant="outline" className="sm:mr-auto" onClick={() => save(null)} disabled={busy}>
             {busy && clickedRemove ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : null}
@@ -167,6 +171,7 @@ export function DepartmentHeadDialog({ department, onOpenChange }) {
   return (
     <Dialog open={Boolean(department)} onOpenChange={onOpenChange}>
       <DialogContent>
+        {/* Mounts the form only for an open dialog and resets it per department. */}
         {department ? <HeadForm key={department.id} department={department} onDone={() => onOpenChange(false)} onCancel={() => onOpenChange(false)} /> : null}
       </DialogContent>
     </Dialog>

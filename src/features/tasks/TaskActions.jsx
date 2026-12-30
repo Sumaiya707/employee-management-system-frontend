@@ -1,3 +1,4 @@
+// Main purpose: Shows the action buttons and status update panel for an open task.
 // The buttons on an open task. Only the actions in task.allowedActions are shown
 // (the backend sends them and checks them again on every click).
 //
@@ -56,6 +57,7 @@ export function TaskActions({ task, onEdit }) {
   const stageText = STAGE_TEXTS[stage]
   const hasUploads = panel === 'status' && actions.uploadFiles
 
+  // Opens a panel with empty input and no uploaded files.
   function openPanel(name) {
     setPanel(name)
     setStage(actions.stages[0] || '')
@@ -64,6 +66,7 @@ export function TaskActions({ task, onEdit }) {
     setFiles({ fileIds: [], busy: false })
   }
 
+  // Checks the required text, then saves the status or action change.
   async function handleConfirm() {
     const required = panel === 'status' ? stageText.required : true
     if (required && text.trim().length < 3) {
@@ -90,6 +93,7 @@ export function TaskActions({ task, onEdit }) {
     }
   }
 
+  // Hide the whole area when the user has no actions.
   const hasButtons = actions.stages.length > 0 || actions.return || actions.edit || actions.cancel
   if (!hasButtons) {
     return null

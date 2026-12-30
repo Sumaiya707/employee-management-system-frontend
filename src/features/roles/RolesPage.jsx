@@ -1,3 +1,4 @@
+// Main purpose: List roles with filters and let permitted users create, view or toggle roles.
 import { ChevronRightIcon, PlusIcon, PowerIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -32,6 +33,7 @@ function scopeText(role) {
 
 // One role; the row opens it. onStatus: undefined = no Activate / Deactivate button.
 function RoleRow({ role, onStatus }) {
+  // Build short summaries for permissions and assigned users.
   const permissionsText = role.isSuperAdmin ? 'All permissions' : role.permissions.length + ' permissions'
   const usersText = role.userCount + (role.userCount === 1 ? ' user' : ' users')
 
@@ -72,13 +74,16 @@ function RoleRow({ role, onStatus }) {
   )
 }
 
+// List roles with search, status filter, pagination and status controls.
 export default function RolesPage() {
   const { can } = useSession()
   const { params, setParam, clear } = useListParams(DEFAULTS)
   // Used as the search box key: "Clear filters" adds 1, which gives a fresh, empty box.
   const [searchResetCount, setSearchResetCount] = useState(0)
+  // Load roles for the current filters and page.
   const roles = useListRolesQuery({ ...params, limit: 20 })
   const [setStatus, statusState] = useSetRoleStatusMutation()
+  // Hold the role waiting for activation confirmation.
   const [statusTarget, setStatusTarget] = useState(null)
   const filtered = Boolean(params.search || params.status)
 
@@ -90,6 +95,7 @@ export default function RolesPage() {
     dialogTitle = 'Activate ' + statusTarget.name + '?'
   }
 
+  // Toggle the selected role's active status and show the result.
   async function confirmStatus() {
     try {
       const result = await setStatus({ id: statusTarget.id, isActive: !statusTarget.isActive }).unwrap()

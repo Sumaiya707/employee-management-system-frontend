@@ -1,3 +1,4 @@
+// Main purpose: Dialog form to create a new shift or edit an existing shift.
 // Create (POST /api/shifts) or edit (PATCH /api/shifts/:id) a regular shift.
 // A shift has exactly five fields: name, start time, end time, working days and
 // the late-arrival grace period (10 minutes unless changed).
@@ -23,6 +24,7 @@ const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 // The same rules as the backend's shift.validators.js.
 // The checkboxes give the ticked days as text ("0", "1" ...); they are turned
 // into numbers just before sending.
+// Checks each shift field before the form can be sent.
 const schema = z
   .object({
     name: z.string().trim().min(2, 'Shift name must be at least 2 characters').max(100, 'Shift name must be at most 100 characters'),
@@ -72,6 +74,7 @@ function ShiftForm({ shift, onDone, onCancel }) {
     formState: { errors, dirtyFields, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: startValues })
 
+  // Converts checkbox and input text values to numbers for the API.
   // The form values in the shape the backend expects (numbers instead of text).
   function toBackendValues(values) {
     const days = []
@@ -87,6 +90,7 @@ function ShiftForm({ shift, onDone, onCancel }) {
     }
   }
 
+  // Sends only changed fields when editing, or creates a new shift.
   async function onSubmit(values) {
     setFormError(null)
     const body = toBackendValues(values)
@@ -109,6 +113,7 @@ function ShiftForm({ shift, onDone, onCancel }) {
       }
       onDone()
     } catch (error) {
+      // Show server-side field errors next to their fields.
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['name', 'startTime', 'endTime', 'workingDays', 'graceMinutes'])
       if (!shown) {
@@ -117,6 +122,7 @@ function ShiftForm({ shift, onDone, onCancel }) {
     }
   }
 
+  // Renders the shift fields, working day checkboxes, and dialog buttons.
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
       <DialogHeader>
@@ -175,6 +181,7 @@ function ShiftForm({ shift, onDone, onCancel }) {
   )
 }
 
+// Mounts a fresh form whenever the dialog opens with a different shift.
 // shift: null → create; a shift object → edit.
 export function ShiftFormDialog({ open, shift, onOpenChange }) {
   return (

@@ -1,3 +1,5 @@
+// Main purpose: Defines lazy-loaded page components for route-based code splitting.
+
 // Route-level pages, loaded on demand so the login page stays small.
 import { lazy } from 'react'
 

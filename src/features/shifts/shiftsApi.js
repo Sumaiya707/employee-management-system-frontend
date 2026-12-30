@@ -1,3 +1,4 @@
+// Main purpose: API queries and mutations for shifts and the shift roster.
 // Regular shifts and the shift roster (backend: routes/shift.routes.js).
 //   shifts:view   -> list shifts (HR, Super Admin)
 //   shifts:manage -> create, edit, activate/deactivate shifts, and assign / edit
@@ -6,6 +7,7 @@
 // Shifts are never deleted, only deactivated.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 
+// Adds the shift endpoints to the shared API client.
 export const shiftsApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // GET /api/shifts?page&limit&search&status
@@ -40,6 +42,7 @@ export const shiftsApi = baseApi.injectEndpoints({
     // time (?date=, at most 100 per page), so the 7 days are asked one after the
     // other. dates: ["YYYY-MM-DD", ...]. The answer is a list without repeats.
     getRosterWeek: build.query({
+      // Fetches every page for each day and removes duplicate entries.
       queryFn: async (dates, api, extraOptions, baseQuery) => {
         const entriesById = {}
         for (const date of dates) {
@@ -80,6 +83,7 @@ export const shiftsApi = baseApi.injectEndpoints({
   }),
 })
 
+// Export the generated hooks for components to use.
 export const {
   useListShiftsQuery,
   useCreateShiftMutation,

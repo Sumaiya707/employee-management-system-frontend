@@ -1,3 +1,4 @@
+// Main purpose: Shows status tabs with task counts for filtering the task list.
 // The status tabs at the top of the task list: Open, All, and one tab per status,
 // each with its number of tasks. The active tab is underlined in the accent colour.
 // On small screens the row scrolls sideways (the page itself never does).
@@ -28,7 +29,9 @@ function buildTabs(summary, isMine) {
   ]
 }
 
+// Shows all status tabs and highlights the active one.
 export function TaskStatusTabs({ value, summary, isMine, onChange }) {
+  // Build the tab list from the current summary numbers.
   const tabs = buildTabs(summary, isMine)
   return (
     <div className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">

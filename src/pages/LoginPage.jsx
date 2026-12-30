@@ -1,3 +1,5 @@
+// Main purpose: Renders the login page and handles sign-in validation and requests.
+
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CircleAlertIcon, InfoIcon, Loader2Icon, WifiOffIcon } from 'lucide-react'
 import { useEffect, useState } from 'react'

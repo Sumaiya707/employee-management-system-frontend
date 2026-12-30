@@ -1,3 +1,5 @@
+// Main purpose: Keeps list filters and page numbers in sync with the URL.
+
 import { useSearchParams } from 'react-router'
 
 // List filters kept in the address bar (?page=2&status=active), so page reloads

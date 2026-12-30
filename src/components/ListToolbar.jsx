@@ -1,3 +1,4 @@
+// Main purpose: Provide shared search, filter, and toolbar controls for list pages.
 import { SearchIcon, XIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -64,6 +65,7 @@ export function SearchBox({ value, onChange, placeholder, label = 'Search' }) {
 export function FilterSelect({ id, label, value, onChange, options, className }) {
   return (
     <div className={cn('w-full sm:w-auto', className)}>
+      {/* The label is visually hidden but still read by screen readers. */}
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
@@ -88,6 +90,7 @@ export function ListToolbar({ children, onClear, showClear }) {
   return (
     <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-b border-border/80 bg-muted/15 p-4 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:px-5 [&_[data-slot=button]]:h-9 [&>*:last-child:nth-child(odd)]:col-span-2">
       {children}
+      {/* Show the Clear filters button only while a filter is active. */}
       {showClear ? (
         <div className="col-span-2 flex justify-end sm:basis-full">
           <Button variant="ghost" size="sm" onClick={onClear} className="text-muted-foreground hover:text-foreground">

@@ -1,8 +1,10 @@
+// Main purpose: Show toast notifications styled for the current light or dark theme.
 import { Toaster } from 'sonner'
 import { useTheme } from '@/app/themeContext'
 
 // Sonner toasts, matched to the light/dark theme and the app's colours.
 export function AppToaster() {
+  // Read the active theme so the toaster colours match the page.
   const { resolved } = useTheme()
   return (
     <Toaster

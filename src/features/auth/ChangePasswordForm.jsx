@@ -1,3 +1,4 @@
+// Main purpose: Form for changing the password with live validation rules.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckIcon, CircleIcon, Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
@@ -15,6 +16,7 @@ import { passwordProblems } from '@/lib/validation'
 import { useChangePasswordMutation } from './authApi'
 
 // Same rules as the backend's changePasswordSchema.
+// Validate password fields and check the new password strength.
 const schema = z
   .object({
     currentPassword: z.string().min(1, 'Current password is required').max(128, 'Password is too long'),
@@ -59,6 +61,7 @@ function PasswordRules({ value }) {
 }
 
 // PATCH /api/auth/password. Used on the forced change page and in My Profile.
+// Main form component that validates and sends the password change.
 export function ChangePasswordForm({ onDone, submitText = 'Change password' }) {
   const [changePassword, { isLoading }] = useChangePasswordMutation()
   const [formError, setFormError] = useState(null)

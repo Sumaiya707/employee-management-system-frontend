@@ -1,3 +1,4 @@
+// Main purpose: API calls for attendance records, status and clock actions.
 // Attendance (backend: routes/attendance.routes.js). Clock-in/out always use
 // the logged-in user's own employee record.
 import { baseApi, listResult, toQueryString } from '@/api/baseApi'
@@ -11,12 +12,14 @@ export const attendanceApi = baseApi.injectEndpoints({
       providesTags: [{ type: 'Attendance', id: 'TODAY' }],
     }),
 
+    // Starts the logged-in employee's workday.
     clockIn: build.mutation({
       query: () => ({ url: '/attendance/clock-in', method: 'POST' }),
       transformResponse: (response) => response.data.attendance,
       invalidatesTags: ['Attendance', 'Dashboard'],
     }),
 
+    // Ends the logged-in employee's workday.
     clockOut: build.mutation({
       query: () => ({ url: '/attendance/clock-out', method: 'POST' }),
       transformResponse: (response) => response.data.attendance,

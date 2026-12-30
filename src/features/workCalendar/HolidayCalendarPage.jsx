@@ -1,3 +1,4 @@
+// Main purpose: Shows the read-only company holiday calendar for employees.
 // Company Holiday Calendar (read-only). Everyone with leave:request can open it
 // (Super Admin, HR and Employee). It READS the existing work calendar
 // (GET /api/work-calendar) and only shows it: holidays are managed on the Holiday
@@ -59,6 +60,7 @@ function DateTile({ dateText }) {
 // One date of the calendar: the day number, and the holiday's name.
 // A date with a holiday is a button: it opens a small box with the details.
 function DayCell({ cell, holidays, isWeekend, isToday }) {
+  // A date is a holiday when at least one holiday falls on it.
   const isHoliday = holidays.length > 0
 
   let background = ''
@@ -106,6 +108,7 @@ function DayCell({ cell, holidays, isWeekend, isToday }) {
   if (holidays.length > 1) {
     otherText = '+' + (holidays.length - 1) + ' more'
   }
+  // The popover lists every holiday on this date with its details.
   return (
     <Popover.Root>
       <Popover.Trigger asChild>
@@ -222,6 +225,7 @@ function CalendarHeader({ canManage, children }) {
 }
 
 export default function HolidayCalendarPage() {
+  // Loads the calendar and reads the user's permissions.
   const calendar = useGetWorkCalendarQuery()
   const { can } = useSession()
   // HR and the Super Admin manage the holidays, so they see all of them.
@@ -250,6 +254,7 @@ export default function HolidayCalendarPage() {
     setShown({ year: today.year, month: today.month })
   }
 
+  // Show a loading or error screen until the calendar is ready.
   if (calendar.isLoading) {
     return (
       <>
@@ -311,6 +316,7 @@ export default function HolidayCalendarPage() {
       ) : null}
 
       <Card className="overflow-hidden">
+        {/* Month navigation: previous, next and jump to today. */}
         <div className="flex items-center justify-between gap-3 px-3 py-2 sm:px-4">
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon-sm" onClick={goToPreviousMonth} aria-label="Previous month">
@@ -336,6 +342,7 @@ export default function HolidayCalendarPage() {
             </div>
           ))}
         </div>
+        {/* Render one day cell for every date of the month grid. */}
         <div className="grid grid-cols-7">
           {cells.map((cell) => (
             <DayCell

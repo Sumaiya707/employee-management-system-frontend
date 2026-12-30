@@ -1,3 +1,4 @@
+// Main purpose: shows one department with its head, employees, designations and management buttons.
 // The right side of the Departments page: one department with its head, its
 // employees and the buttons to manage it.
 import { ArrowLeftIcon, ChevronRightIcon, PencilIcon, PowerIcon, Trash2Icon } from 'lucide-react'
@@ -20,6 +21,7 @@ function HeadSection({ department, canManage, onSetHead }) {
   const { can } = useSession()
   const head = department.head
 
+  // Shows the head when assigned, with a link to their record if allowed.
   let headContent = <p className="text-sm text-muted-foreground">No Department Head assigned</p>
   if (head) {
     let name = <span className="font-medium">{fullName(head)}</span>
@@ -46,6 +48,7 @@ function HeadSection({ department, canManage, onSetHead }) {
       <h3 className="mb-3 text-[13px] text-muted-foreground">Department Head</h3>
       <div className="flex flex-wrap items-center justify-between gap-3">
         {headContent}
+        {/* Opens the dialog to assign or change the head. */}
         {canManage ? (
           <Button variant="outline" size="sm" onClick={onSetHead}>
             {head ? 'Change head' : 'Assign head'}
@@ -88,6 +91,7 @@ function EmployeeRow({ employee, isHead }) {
 
 // The people who work in the department now.
 function EmployeesSection({ department }) {
+  // Tracks the current page of active employees in this department.
   const [page, setPage] = useState(1)
   const employees = useListEmployeesQuery({ departmentId: department.id, employmentStatus: 'active', sort: 'employeeCode', page: page, limit: 10 })
   let headId = null
@@ -111,6 +115,7 @@ function EmployeesSection({ department }) {
         <h3 className="text-[13px] text-muted-foreground">Employees</h3>
         <span className="text-[13px] text-muted-foreground">{countText}</span>
       </div>
+      {/* Shows loading, error, empty and employee list states. */}
       {employees.isLoading ? <LoadingRows /> : null}
       {employees.isError ? <ErrorState error={employees.error} onRetry={employees.refetch} /> : null}
       {employees.data && employees.data.items.length === 0 ? (
@@ -161,6 +166,7 @@ export function DepartmentDetails({ department, canManage, onBack, onEdit, onSet
   const { can } = useSession()
   return (
     <div>
+      {/* Back button for small screens only. */}
       <Button variant="ghost" size="sm" className="mb-2 -ml-2 text-muted-foreground lg:hidden" onClick={onBack}>
         <ArrowLeftIcon aria-hidden="true" />
         All departments
@@ -174,6 +180,7 @@ export function DepartmentDetails({ department, canManage, onBack, onEdit, onSet
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{department.description || 'No description'}</p>
           </div>
+          {/* Management buttons for users with permission. */}
           {canManage ? (
             <div className="-ml-2 flex shrink-0 flex-wrap gap-1 xl:ml-0">
               <Button variant="row" size="sm" onClick={onEdit}>
@@ -191,6 +198,7 @@ export function DepartmentDetails({ department, canManage, onBack, onEdit, onSet
             </div>
           ) : null}
         </div>
+        {/* Shows each block only if the user has permission to view it. */}
         <HeadSection department={department} canManage={canManage} onSetHead={onSetHead} />
         {can('designations:view') ? <DesignationsSection department={department} /> : null}
         {can('employees:view') ? <EmployeesSection department={department} /> : null}

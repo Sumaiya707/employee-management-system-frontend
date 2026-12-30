@@ -1,3 +1,4 @@
+// Main purpose: Shows today's company attendance as one divided bar with a legend.
 // Today's attendance as ONE divided bar (Super Admin and HR).
 // Every person is in at most one part. People with no shift today, or on one of
 // their holidays, are not counted (the backend decides).
@@ -9,8 +10,10 @@ import { SectionCard, ViewAllLink } from './cards'
 import { SegmentBar } from './charts'
 
 export function AttendanceBar({ attendance, title, note }) {
+  // Check permission for the "See who" link.
   const { can } = useSession()
 
+  // Describe the four attendance groups for the bar and legend.
   const parts = [
     { label: 'Still working', hint: 'Not clocked out yet', value: attendance.stillWorking, color: 'bg-chart-1' },
     { label: 'Finished', hint: 'Clocked in and out', value: attendance.finished, color: 'bg-chart-2' },
@@ -18,6 +21,7 @@ export function AttendanceBar({ attendance, title, note }) {
     { label: 'Not clocked in yet', hint: 'Expected to work today', value: attendance.notClockedInYet, color: 'bg-chart-4' },
   ]
 
+  // Build the date line with the clocked-in count and optional note.
   let description = formatDate(attendance.date) + ' · ' + attendance.clockedIn + ' clocked in'
   if (note) {
     description = description + ' · ' + note

@@ -1,3 +1,4 @@
+// Main purpose: Show the logged-in user's own schedule as a month or week calendar.
 // My Schedule: the logged-in person's own shifts, days off, holidays and
 // approved / pending leave, as a month or week calendar (Monday first).
 // Everyone with roster:view can open it; the backend only ever returns the
@@ -64,6 +65,7 @@ export default function SchedulePage() {
   const from = cells[0].dateText
   const to = cells[cells.length - 1].dateText
 
+  // Load the schedule for exactly the visible date range.
   const schedule = useGetMyScheduleQuery({ from: from, to: to })
 
   // Previous / Next: one month or one week. Today: back to the current date.
@@ -87,6 +89,7 @@ export default function SchedulePage() {
 
   const header = <PageHeader title="My Schedule" description="Your shifts, days off, holidays and leave." />
 
+  // Show loading, error and no-employee-record states before the calendar.
   if (schedule.isLoading) {
     return (
       <>
@@ -138,9 +141,11 @@ export default function SchedulePage() {
           </div>
         </div>
 
+        {/* Draw the selected month or week grid. */}
         {view === 'month' ? <MonthView cells={cells} daysByDate={daysByDate} today={today} /> : <WeekView cells={cells} daysByDate={daysByDate} today={today} />}
 
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-5">
+          {/* Colour key for the schedule item types. */}
           <ScheduleLegend />
           {/* While another month or week loads, the old labels are not shown for the new dates. */}
           {schedule.isFetching ? <span className="text-xs text-muted-foreground">Loading…</span> : null}

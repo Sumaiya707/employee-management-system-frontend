@@ -1,3 +1,4 @@
+// Main purpose: Let an admin set a temporary password for another person.
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
@@ -12,6 +13,7 @@ import { applyFieldErrors, normalizeError } from '@/lib/apiError'
 import { fieldA11y } from '@/lib/form'
 import { PASSWORD_HINT, strongPassword } from '@/lib/validation'
 
+// New password must be strong and match the confirmation.
 const schema = z
   .object({
     newPassword: strongPassword,
@@ -19,7 +21,9 @@ const schema = z
   })
   .refine((data) => data.newPassword === data.confirmPassword, { path: ['confirmPassword'], message: 'Passwords do not match' })
 
+// Form for setting a temporary password, with validation and error handling.
 function ResetForm({ personName, onSubmit, onCancel }) {
+  // Holds errors that are not tied to one field.
   const [formError, setFormError] = useState(null)
   const {
     register,
@@ -28,6 +32,7 @@ function ResetForm({ personName, onSubmit, onCancel }) {
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema), defaultValues: { newPassword: '', confirmPassword: '' } })
 
+  // Send the values to the parent and show any server errors.
   async function submit(values) {
     setFormError(null)
     try {
@@ -35,6 +40,7 @@ function ResetForm({ personName, onSubmit, onCancel }) {
     } catch (error) {
       const problem = normalizeError(error)
       const shown = applyFieldErrors(problem.fieldErrors, setError, ['newPassword', 'confirmPassword'])
+      // Show a general message when no field-specific error was found.
       if (!shown) setFormError(problem.message)
     }
   }
@@ -73,6 +79,7 @@ function ResetForm({ personName, onSubmit, onCancel }) {
 export function ResetPasswordDialog({ open, onOpenChange, personName, onSubmit }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      {/* Mount the form only while open, so old input is cleared each time. */}
       <DialogContent>{open ? <ResetForm personName={personName} onSubmit={onSubmit} onCancel={() => onOpenChange(false)} /> : null}</DialogContent>
     </Dialog>
   )

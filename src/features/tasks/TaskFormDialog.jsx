@@ -1,3 +1,4 @@
+// Main purpose: Opens a form dialog to create a new task or edit an existing one.
 // Create a task, or edit one (task given). Managers only.
 // The form uses plain useState: one state value per field.
 // The backend checks everything again (who may be assigned, the dates).
@@ -59,6 +60,7 @@ export function TaskFormDialog({ task, onClose }) {
     setErrors({ ...errors, [name]: undefined })
   }
 
+  // Validates the form and sends the task to the server.
   async function handleSubmit(event) {
     event.preventDefault()
     const problems = checkForm(values, isNew)
@@ -103,6 +105,7 @@ export function TaskFormDialog({ task, onClose }) {
     people = [task.assignedTo, ...people]
   }
 
+  // True when editing and the assigned employee has changed.
   const isReassigning = task && values.assignedTo !== task.assignedTo.id
 
   return (

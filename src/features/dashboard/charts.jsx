@@ -1,3 +1,4 @@
+// Main purpose: Provides shared charts and visual summaries for the dashboards.
 // Dashboard charts:
 //   SegmentBar       one divided bar with a legend of numbers (attendance today, my month)
 //   CountBarChart    one series of counts as horizontal bars (Recharts)
@@ -11,6 +12,7 @@ import { formatDate, formatMinutes } from '@/lib/format'
 // parts: [{ label, hint, value, color }], color is a Tailwind class such as 'bg-chart-1'.
 // Parts with 0 are left out of the bar but still listed, so nothing is hidden.
 export function SegmentBar({ parts }) {
+  // Leave zero-value parts out of the bar but keep them in the legend below.
   const shownParts = parts.filter((part) => part.value > 0)
   return (
     <>
@@ -42,6 +44,7 @@ export function SegmentBar({ parts }) {
   )
 }
 
+// Small tooltip that shows one value with its unit.
 function ChartTooltip({ active, payload, label, unit }) {
   if (!active || !payload || payload.length === 0) return null
   return (
@@ -57,6 +60,7 @@ function ChartTooltip({ active, payload, label, unit }) {
 // One series of counts (e.g. enabled employees per employment status).
 // rows: [{ label, value }]. A screen-reader table carries the same numbers.
 export function CountBarChart({ rows, unit = 'employees', caption }) {
+  // Count all rows first so an empty chart can show a helpful message.
   const total = rows.reduce((sum, row) => sum + row.value, 0)
   if (total === 0) {
     return <EmptyState title="No data yet" text="The chart appears once there are active employee records." className="py-8" />

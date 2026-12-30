@@ -1,3 +1,5 @@
+// Main purpose: Provides time-zone-safe date helpers for calendar pages.
+
 // Date helpers shared by the calendar pages (Holiday Calendar, My Schedule).
 //
 // A date is plain text "YYYY-MM-DD", the same as the backend sends. To do date

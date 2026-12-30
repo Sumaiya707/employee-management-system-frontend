@@ -1,3 +1,4 @@
+// Main purpose: Show a leave balance table with yearly totals and optional export buttons.
 // The leave balance table (GET /api/leaves/balances). It is used on the My Leave
 // page (your own balance) and on the Employee details page (HR / Super Admin).
 //   employeeId  the employee to show; leave it out for your own balance
@@ -48,6 +49,7 @@ export function LeaveBalanceTable({ employeeId, showExport = false, action }) {
   // The dropdown offers last year, this year and next year; this year is chosen first.
   const thisYear = new Date().getFullYear()
   const [year, setYear] = useState(thisYear)
+  // Reload the balances whenever the chosen year changes.
   const balances = useGetLeaveBalancesQuery({ employeeId: employeeId, year: year })
 
   let title = 'Leave balance'
@@ -118,6 +120,7 @@ export function LeaveBalanceTable({ employeeId, showExport = false, action }) {
           {showExport && balances.data && balances.data.employee ? (
             <ExportButtons path="/leaves/balances/export" params={{ employeeId: employeeId, year: year }} fileName="leave-balance-report" />
           ) : null}
+          {/* Change the displayed year and fetch that year's balances. */}
           <NativeSelect aria-label="Year" className="w-28" value={year} onChange={(event) => setYear(Number(event.target.value))}>
             <option value={thisYear - 1}>{thisYear - 1}</option>
             <option value={thisYear}>{thisYear}</option>

@@ -1,3 +1,4 @@
+// Main purpose: Shows today's attendance and clock-in or clock-out controls.
 import { CalendarOffIcon, Loader2Icon, LogInIcon, LogOutIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
@@ -29,6 +30,7 @@ function Detail({ label, value }) {
 //   variant    "workday": the Employee Dashboard presentation with a deep-teal
 //              status band, the shift, three metrics and the clock button.
 //              The default keeps every other page unchanged.
+// Main card that shows the employee's today attendance and clock controls.
 export function TodayAttendanceCard({ title = "Today's attendance", shift, embedded = false, variant = 'default' }) {
   const today = useGetTodayAttendanceQuery()
   const [clockIn, clockInState] = useClockInMutation()
@@ -71,6 +73,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     status = 'done'
   }
 
+  // Clock in, show the recorded time and allow a refresh on failure.
   async function handleClockIn() {
     try {
       const newRecord = await clockIn().unwrap()

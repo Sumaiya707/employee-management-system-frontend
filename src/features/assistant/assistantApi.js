@@ -1,3 +1,4 @@
+// Main purpose: API calls for AI Assistant conversations and usage.
 // The PeopleDesk AI Assistant (backend: routes/assistant.routes.js).
 //
 // The browser never talks to Gemini and never sees the API key: it only calls
@@ -10,6 +11,7 @@ import { normalizeError } from '@/lib/apiError'
 // question may take longer than the usual 20-second limit of baseApi.
 const ASK_TIMEOUT_MS = 60000
 
+// Add assistant cache tags and conversation request endpoints.
 export const assistantApi = baseApi
   // Two cache labels used only here (added without changing baseApi.js).
   .enhanceEndpoints({ addTagTypes: ['AssistantConversation', 'AssistantUsage'] })
@@ -77,6 +79,7 @@ export const assistantApi = baseApi
     }),
   })
 
+// Export the generated query and mutation hooks for assistant screens.
 export const {
   useGetAssistantUsageQuery,
   useListConversationsQuery,

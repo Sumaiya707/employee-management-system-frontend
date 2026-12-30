@@ -1,3 +1,4 @@
+// Main purpose: Provides dashboard sections shared by HR and Super Admin views.
 // Dashboard sections used by more than one dashboard, so each is written only once.
 //   Super Admin and HR:  TodayAtAGlance, PeopleSection
 // All sections follow the Employee Dashboard card style: CardHeader with title and
@@ -15,12 +16,15 @@ import { TodayRing } from './charts'
 // holidays, are not counted. The middle of the ring is the total clocked in
 // (still working + finished, worked out by the backend).
 export function TodayAtAGlance({ data }) {
+  // Permission check controls whether the "See who" link appears.
   const { can } = useSession()
   const today = data.todayAttendance
+  // Hide the card when attendance data is not available.
   if (!today) {
     return null
   }
 
+  // Build the four attendance groups shown in the ring and legend.
   const parts = [
     { label: 'Still working', hint: 'Not clocked out yet', value: today.stillWorking, fill: 'var(--attendance-working)', dot: 'bg-[var(--attendance-working)]' },
     { label: 'Finished', hint: 'Clocked in and out', value: today.finished, fill: 'var(--attendance-finished)', dot: 'bg-[var(--attendance-finished)]' },

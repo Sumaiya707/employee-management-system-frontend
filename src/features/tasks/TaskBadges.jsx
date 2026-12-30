@@ -1,3 +1,4 @@
+// Main purpose: Renders task status, priority, due date and stage meter badges.
 // Labels and badges for tasks: the status, the priority, the deadline and the stage meter.
 import { AlarmClockIcon, CalendarXIcon } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
@@ -22,6 +23,7 @@ const PRIORITY_VARIANTS = {
   urgent: 'danger',
 }
 
+// Shows the status name with its colour.
 export function TaskStatusBadge({ status }) {
   return (
     <Badge variant={STATUS_VARIANTS[status] || 'neutral'} dot>

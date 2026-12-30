@@ -1,3 +1,4 @@
+// Main purpose: Provides a drag-and-drop upload area with progress and resume controls.
 // The upload area for work evidence, shown in "Update progress" and "Submit for review".
 //   - drag files onto it, or choose them (several at once)
 //   - every file has its own progress bar and can be removed before saving
@@ -50,6 +51,7 @@ export function TaskFileUploader({ taskId, onChange }) {
   // The running uploads: key -> { cancelled, currentRequest } (to stop them).
   const uploadsRef = useRef({})
 
+  // Replaces one file item with the given changes.
   function updateItem(key, changes) {
     setItems((list) => list.map((item) => (item.key === key ? { ...item, ...changes } : item)))
   }
@@ -130,6 +132,7 @@ export function TaskFileUploader({ taskId, onChange }) {
     }
   }
 
+  // Checks each chosen file and starts its upload.
   function addFiles(fileList) {
     for (const file of Array.from(fileList)) {
       const problem = taskFileProblem(file)
@@ -173,6 +176,7 @@ export function TaskFileUploader({ taskId, onChange }) {
     }
   }
 
+  // Stops and removes a file, also deleting its draft on the server.
   async function handleRemove(item) {
     const upload = uploadsRef.current[item.key]
     if (upload) {
@@ -195,6 +199,7 @@ export function TaskFileUploader({ taskId, onChange }) {
     setItems((list) => list.filter((other) => other.key !== item.key))
   }
 
+  // Adds files dropped onto the upload area.
   function handleDrop(event) {
     event.preventDefault()
     setIsDragging(false)

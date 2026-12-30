@@ -1,3 +1,4 @@
+// Main purpose: Shows the Super Admin dashboard with organisation KPIs and oversight sections.
 // Super Admin dashboard (the backend sends layout "admin"): decide and oversee.
 // The welcome band with quick actions is above it (DashboardPage).
 //   KPI row       Waiting for your decision · Clocked in today · Current employees
@@ -9,12 +10,14 @@ import { TodoSection } from './TodoSection'
 
 // data = the "data" part of the GET /api/dashboard answer.
 export function AdminDashboard({ data }) {
+  // Check which sections have data so missing parts are hidden.
   const hasToday = Boolean(data.todayAttendance)
   const hasPeople = Boolean(data.employeesByDepartment)
 
   return (
     <div className="flex flex-col gap-5">
       <OrganisationKpiRow data={data} lead={<TodoSection title="Waiting for your decision" />} />
+      {/* Show the sections side by side only when data exists. */}
       {hasPeople || hasToday ? (
         <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
           {hasPeople ? (

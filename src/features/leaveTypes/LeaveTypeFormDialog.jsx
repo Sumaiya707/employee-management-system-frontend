@@ -1,3 +1,4 @@
+// Main purpose: Create or edit a leave type with payment and allowance rules.
 // Create (POST /api/leave-types) or edit (PATCH /api/leave-types/:id) a leave type.
 // A new leave type is always active; the list page activates/deactivates it.
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -44,7 +45,9 @@ const schema = z
     }
   })
 
+// Shared form for both creating a new leave type and editing an existing one.
 function LeaveTypeForm({ leaveType, onDone, onCancel }) {
+  // Edit mode when a leave type is passed in.
   const isEdit = Boolean(leaveType)
   const [createLeaveType] = useCreateLeaveTypeMutation()
   const [updateLeaveType] = useUpdateLeaveTypeMutation()
@@ -154,6 +157,7 @@ function LeaveTypeForm({ leaveType, onDone, onCancel }) {
         ) : null}
       </DialogBody>
       <DialogFooter>
+        {/* Disable actions while the form is being saved. */}
         <Button variant="outline" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>

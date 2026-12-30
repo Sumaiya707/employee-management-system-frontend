@@ -1,3 +1,4 @@
+// Main purpose: Handles task file checks, chunk uploads, drafts and file URLs.
 // Uploading task files (work evidence) in pieces, so that big files work and an
 // interrupted upload can continue. Backend: services/taskFile.service.js.
 //
@@ -175,10 +176,12 @@ export async function uploadTaskFile({ taskId, file, draft, onStarted, onProgres
 
   // 2. Send the missing pieces, one after the other.
   const arrived = new Set(draft.uploadedParts)
+  // Count the bytes that were already uploaded before continuing.
   let doneBytes = 0
   for (const partNumber of arrived) {
     doneBytes += Math.min(draft.partSize, file.size - (partNumber - 1) * draft.partSize)
   }
+  // Show progress from the pieces that are already done.
   onProgress(doneBytes / file.size)
 
   for (let partNumber = 1; partNumber <= draft.totalParts; partNumber++) {

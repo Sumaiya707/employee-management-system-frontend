@@ -1,6 +1,9 @@
+// Main purpose: Formats past dates as friendly relative time text.
+
 // Turns a date into friendly text such as "3 days ago" or "yesterday".
 // Uses the browser's built-in Intl.RelativeTimeFormat, so no package is needed.
 
+// Time unit lengths in milliseconds.
 const SECOND = 1000
 const MINUTE = 60 * SECOND
 const HOUR = 60 * MINUTE

@@ -1,3 +1,4 @@
+// Main purpose: Provide an Export button that downloads the current report as CSV or PDF.
 // One "Export" button with a small menu: "Export as CSV" and "Export as PDF".
 // The report is downloaded with the page's current filters.
 //   path      the export address without the format, e.g. '/attendance/export'
@@ -25,6 +26,7 @@ export function ExportButtons({ path, params, fileName, disabled = false, label 
     }
   }
 
+  // Download the chosen format and show a success or error message.
   async function download(format) {
     setBusyFormat(format)
     try {

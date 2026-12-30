@@ -1,3 +1,4 @@
+// Main purpose: Dialog for HR to add a missing past attendance record.
 // HR adds the attendance of a past day that has no record (POST /api/attendance).
 //   employee  { id, name }, or null (dialog closed)
 //   date      the day, "YYYY-MM-DD"
@@ -15,6 +16,7 @@ import { fieldA11y } from '@/lib/form'
 import { formatDate } from '@/lib/format'
 import { useAddAttendanceMutation } from './attendanceApi'
 
+// Form that validates and submits one missing attendance record.
 function AddForm({ employee, date, onClose, onAdded }) {
   const [addAttendance, addState] = useAddAttendanceMutation()
   // Both times start empty: HR types the real times.
@@ -23,6 +25,7 @@ function AddForm({ employee, date, onClose, onAdded }) {
   const [note, setNote] = useState('')
   const [errors, setErrors] = useState({})
 
+  // Validate the form and send the new attendance record.
   async function submit(event) {
     event.preventDefault()
     const found = {}

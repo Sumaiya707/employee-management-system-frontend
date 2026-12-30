@@ -1,3 +1,4 @@
+// Main purpose: Create a custom role or view and edit an existing role and its permissions.
 // Note: fields that must not change use readOnly, not disabled: React Hook
 // Form leaves disabled inputs out of the submitted values.
 //
@@ -26,6 +27,7 @@ import { fieldA11y } from '@/lib/form'
 import { useCreateRoleMutation, useGetPermissionCatalogueQuery, useGetRoleQuery, useUpdateRoleMutation } from './rolesApi'
 import { RoleTypeBadge } from './RoleTypeBadge'
 
+// Validation rules for the role form fields.
 const schema = z.object({
   name: z.string().trim().min(2, 'Role name must be at least 2 characters').max(50, 'Role name must be at most 50 characters'),
   key: z
@@ -66,6 +68,7 @@ function groupCountText(group, selected, isSuperAdminRole) {
   return ticked + ' of ' + group.permissions.length
 }
 
+// Show permissions grouped by module with locked Super Admin entries.
 function PermissionPicker({ catalogue, register, readOnly, isSuperAdminRole, selected }) {
   // Newspaper-style columns: each box is only as tall as its own list.
   return (
@@ -143,12 +146,14 @@ function RoleForm({ role, catalogue }) {
   const isOwnRole = Boolean(role && user.role && user.role.id === role.id)
   // The Department Head role: its scope "department" (Team Tasks) cannot be changed.
   const isDepartmentScope = Boolean(role && role.dataScope === 'department')
+  // Editing is blocked without permission, for Super Admin, or for your own role.
   const readOnly = !can('roles:manage') || isSuperAdminRole || isOwnRole
   const [createRole] = useCreateRoleMutation()
   const [updateRole] = useUpdateRoleMutation()
   const [formError, setFormError] = useState(null)
 
   // Everything that differs between creating and editing.
+  // Use different defaults and labels for the two modes.
   let initial = { name: '', key: '', description: '', dataScope: 'self', permissionKeys: ['dashboard:view', 'profile:view'] }
   let keyHint = 'e.g. senior_hr. Cannot be changed later.'
   let keyClass = 'font-mono'

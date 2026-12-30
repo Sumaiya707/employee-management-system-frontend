@@ -1,3 +1,4 @@
+// Main purpose: Shows the logged-in user's clock-in card and today's shift.
 // "My workday": the logged-in person's own clock in / clock out and today's
 // shift, in one card. Used on the HR and personal dashboards; it follows the
 // Employee Dashboard's "My workday" card: deep-teal status band.
@@ -8,8 +9,10 @@ import { useSession } from '@/features/auth/useSession'
 import { shiftTimeText } from '@/lib/format'
 
 export function MyTodaySection({ data }) {
+  // Permission checks control links and clock-in availability.
   const { can } = useSession()
 
+  // Show today's shift or a fallback when none is scheduled.
   let shiftText = 'No shift today'
   if (data.me.todayShift) {
     shiftText = data.me.todayShift.name + ' · ' + shiftTimeText(data.me.todayShift)
@@ -35,6 +38,7 @@ export function MyTodaySection({ data }) {
     )
   }
 
+  // Otherwise explain why clocking in is unavailable, or show the shift.
   let message = (
     <p className="text-sm text-muted-foreground">Clocking in needs an employee record linked to your account. Please contact HR.</p>
   )

@@ -1,3 +1,4 @@
+// Main purpose: Show a header bell with the user's notifications and quick links to them.
 // The bell button in the header with the user's notifications.
 // Users are told about changes that concern them; clicking opens the related page.
 import { BellIcon } from 'lucide-react'
@@ -35,6 +36,7 @@ const NOTIFICATION_PAGES = [
   '/assistant',
 ]
 
+// Keep links inside the app's known pages and fall back to the dashboard.
 function safeNotificationPath(link) {
   if (!link || typeof link !== 'string' || !link.startsWith('/') || link.startsWith('//')) {
     return '/dashboard'
@@ -48,9 +50,11 @@ export function NotificationBell() {
   const navigate = useNavigate()
   // Display notifications received by the logged-in user
   const notifications = useListNotificationsQuery({ limit: 10 }, { pollingInterval: REFRESH_EVERY_MS })
+  // Actions for marking one notification or all notifications as read.
   const [markRead] = useMarkNotificationReadMutation()
   const [markAllRead] = useMarkAllNotificationsReadMutation()
 
+  // Read the notification list and unread count when data arrives.
   let items = []
   let unreadCount = 0
   if (notifications.data) {
@@ -104,6 +108,7 @@ export function NotificationBell() {
 
         {items.length === 0 ? <p className="px-2 py-6 text-center text-sm text-muted-foreground">You have no notifications.</p> : null}
 
+        {/* List each notification with its unread dot, text and time. */}
         {items.map((notification) => (
           <DropdownMenuItem key={notification.id} onSelect={() => openNotification(notification)} className="items-start">
             {/* A small dot marks notifications not read yet */}

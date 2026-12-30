@@ -1,6 +1,8 @@
+// Main purpose: Displays a small label for status or categories.
 import { cva } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
 
+// Defines the color styles for each badge tone.
 const badgeVariants = cva(
   'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] leading-5 font-semibold tracking-[0.01em] whitespace-nowrap ring-1 ring-inset',
   {

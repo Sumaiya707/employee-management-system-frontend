@@ -1,3 +1,4 @@
+// Main purpose: Menu for pinning, renaming and deleting a conversation.
 // The three-dot menu of ONE AI Assistant conversation: Pin / Unpin, Rename, Delete.
 // Used for every conversation in the list and in the header of the open chat.
 //
@@ -20,6 +21,7 @@ import { RenameDialog } from './RenameDialog'
 //                   it, the page goes back to a new chat)
 // onDeleted:        optional, called after a successful delete
 // triggerClassName: extra classes for the three-dot button
+// Main menu component that connects actions to their dialogs and API calls.
 export function ConversationMenu({ conversation, isActive, onDeleted, triggerClassName }) {
   const navigate = useNavigate()
   const [renameOpen, setRenameOpen] = useState(false)
@@ -28,6 +30,7 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
   const [renameConversation, renameRequest] = useRenameConversationMutation()
   const [deleteConversation, deleteRequest] = useDeleteConversationMutation()
 
+  // Pin or unpin the conversation and show the result.
   async function togglePin() {
     const pinned = !conversation.pinned
     try {

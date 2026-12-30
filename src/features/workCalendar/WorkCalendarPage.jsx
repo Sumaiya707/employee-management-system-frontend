@@ -1,3 +1,4 @@
+// Main purpose: Lets HR and admins manage holidays and weekly weekend days.
 // Holiday Calendar page (GET and PUT /api/work-calendar).
 // The company's annual and company holidays, plus the Super Admin's weekly
 // weekend days setting. Leave requests count only days that are not a weekend
@@ -97,8 +98,10 @@ function WeekendDaysCard({ calendar, canEdit, isBusy, onSave }) {
     }
   }
 
+  // Validate the selected days and save the calendar.
   async function save() {
     setError(null)
+    // A week needs at least one working day.
     if (weekendDays.length === 7) {
       setError('At least one day of the week must be a working day.')
       return
@@ -127,9 +130,11 @@ function WeekendDaysCard({ calendar, canEdit, isBusy, onSave }) {
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
+        {/* Show the save error, then the editable checkboxes or read-only text. */}
         {error ? <Alert variant="danger">{error}</Alert> : null}
         {canEdit ? (
           <>
+            {/* One checkbox for each day of the week. */}
             <div className="flex flex-wrap gap-x-6 gap-y-3">
               {WEEKDAYS.map((name, day) => (
                 <label key={name} className="flex items-center gap-2 text-sm">
@@ -154,6 +159,7 @@ function WeekendDaysCard({ calendar, canEdit, isBusy, onSave }) {
 }
 
 export default function WorkCalendarPage() {
+  // Check the user's role and load the calendar from the API.
   const { isSuperAdmin } = useSession()
   const calendar = useGetWorkCalendarQuery()
   const [saveCalendar, saveState] = useSaveWorkCalendarMutation()
@@ -197,6 +203,7 @@ export default function WorkCalendarPage() {
 
   // Called by the holiday form with the entered values. Builds the new holiday list
   // (the new holiday added, or the edited one replaced) and saves it.
+  // Close the form only when the save succeeds.
   async function saveHoliday(values) {
     const holidays = []
     for (let position = 0; position < calendar.data.holidays.length; position++) {
@@ -233,6 +240,7 @@ export default function WorkCalendarPage() {
     setDeleteIndex(null)
   }
 
+  // Open the form for a new holiday (null) or an existing one (its index).
   function openForm(index) {
     setFormCount(formCount + 1)
     setForm({ open: true, index: index })
@@ -240,6 +248,7 @@ export default function WorkCalendarPage() {
 
   const header = <PageHeader title="Holiday Calendar" description="Manage company holidays throughout the year." />
 
+  // Show a loading or error screen until the calendar is ready.
   if (calendar.isLoading) {
     return (
       <>
@@ -276,6 +285,7 @@ export default function WorkCalendarPage() {
   })
   const shownHolidays = period === 'past' ? past : upcoming
 
+  // Look up the holiday being edited and the one waiting for deletion.
   let editedHoliday = null
   if (form.index !== null) {
     editedHoliday = data.holidays[form.index]
@@ -345,6 +355,7 @@ export default function WorkCalendarPage() {
         ) : null}
       </div>
 
+      {/* Add or edit a holiday in the form dialog. */}
       <HolidayFormDialog
         open={form.open}
         holiday={editedHoliday}
@@ -356,6 +367,7 @@ export default function WorkCalendarPage() {
         }}
         onSave={saveHoliday}
       />
+      {/* Ask for confirmation before deleting a holiday. */}
       <ConfirmDialog
         open={deleteIndex !== null}
         onOpenChange={(open) => {

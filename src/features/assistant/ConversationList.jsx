@@ -1,3 +1,4 @@
+// Main purpose: Lists the user's AI Assistant conversations with paging.
 // The list of MY saved AI Assistant conversations, with a "New chat" button.
 // Pinned conversations come first (under "Pinned"), then the others, most
 // recently used first (under "Recent"). Every conversation has a three-dot
@@ -14,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { useListConversationsQuery } from './assistantApi'
 import { ConversationMenu } from './ConversationMenu'
 
+// Number of conversations loaded on each page.
 const PAGE_SIZE = 30
 
 // One conversation in the list: its link, and its three-dot menu on the right.
@@ -56,6 +58,7 @@ function SectionLabel({ children }) {
 
 // activeId:   the conversation open on the page (highlighted), or undefined
 // onNavigate: called after a choice, so the mobile dialog can close itself
+// Main list component with loading, error, empty and paged states.
 export function ConversationList({ activeId, onNavigate }) {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)

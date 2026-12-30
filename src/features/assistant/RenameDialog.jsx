@@ -1,3 +1,4 @@
+// Main purpose: Dialog for renaming an AI Assistant conversation.
 // The "Rename conversation" dialog of the AI Assistant.
 import { Loader2Icon } from 'lucide-react'
 import { useState } from 'react'
@@ -8,10 +9,12 @@ import { Input } from '@/components/ui/input'
 // The same limit as the backend (models/AiConversation.js).
 const TITLE_MAX_LENGTH = 100
 
+// Form dialog that edits and saves a conversation title.
 export function RenameDialog({ open, onOpenChange, currentTitle, onSave, isSaving }) {
   const [title, setTitle] = useState(currentTitle)
   const trimmed = title.trim()
 
+  // Save only when the trimmed title is valid.
   function submit(event) {
     event.preventDefault()
     if (trimmed.length > 0 && trimmed.length <= TITLE_MAX_LENGTH) {

@@ -1,3 +1,5 @@
+// Main purpose: Defines the permission-aware sidebar menu and navigation helpers.
+
 // The sidebar menu: which items exist, who may see them, and the pages each
 // item opens in its sidebar dropdown.
 //
@@ -35,6 +37,7 @@ import {
 } from 'lucide-react'
 import { dataScope } from '@/lib/permissions'
 
+// Shared page entries for the weekly schedule and holiday calendar.
 const SCHEDULE_PAGE = { to: '/schedule', label: 'My Schedule', permission: 'roster:view' }
 const HOLIDAYS_PAGE = { to: '/holidays', label: 'Holidays', permission: 'leave:request' }
 

@@ -1,3 +1,4 @@
+// Main purpose: Builds permission-aware shortcut buttons for the dashboard header.
 // Quick actions in the welcome band: 2 to 4 links to the pages where work is done.
 // Nothing is done on the dashboard itself; each button only opens a page.
 //
@@ -59,12 +60,14 @@ function buildActions(data, user, can) {
 export function QuickActions({ data }) {
   const { user, can } = useSession()
   const actions = buildActions(data, user, can)
+  // Hide the quick actions when the user has no available links.
   if (actions.length === 0) {
     return null
   }
 
   return (
     <nav aria-label="Quick actions" className="flex flex-wrap items-center gap-2 md:justify-end">
+      {/* The first action is highlighted; the others use outline buttons. */}
       {actions.map((action, index) => (
         <Button
           key={action.to}

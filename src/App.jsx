@@ -1,3 +1,5 @@
+// Main purpose: Connects the Redux store, theme, router, and notifications at app startup.
+
 // Import Provider to make the Redux store available to all components in the application.        MAIN SETUP
 import { Provider } from 'react-redux'
 

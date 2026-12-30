@@ -1,3 +1,4 @@
+// Main purpose: Provides a reusable button with different styles and sizes.
 import { cva } from 'class-variance-authority'
 import { Slot } from 'radix-ui'
 import { cn } from '@/lib/utils'
