@@ -66,8 +66,9 @@ export default function DashboardPage() {
 
   // Header line: today's date and the role, or the employee's designation.
   // e.g. "Dec 16, 2026 · HR" / "Dec 16, 2026 · Software Engineer".
-  let meta = getTodayText()
-  const isPersonal = dashboard.data?.layout === 'personal' 
+  
+  let meta = getTodayText()         //It starts with today's date.
+  const isPersonal = dashboard.data?.layout === 'personal'     //Then it checks whether the layout is personal.
   const designation = isPersonal ? dashboard.data?.me?.employee?.designation?.name : null
   if (designation) {
     meta = meta + ' · ' + designation
