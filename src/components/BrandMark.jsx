@@ -1,24 +1,24 @@
 // Main purpose: Show the app brand mark with its monogram, name, and optional description.
+import { useTheme } from '@/app/themeContext'
 import { BRAND } from '@/config/brand'
 import { cn } from '@/lib/utils'
 
 // Text-based brand: a warm monogram and deep teal wordmark.
 export function BrandMark({ className, inverted = false, showDescription = false }) {
+  const { resolved } = useTheme()
+  // Dark backgrounds (inverted or dark theme) use the light/cream logo;
+  // light backgrounds use the dark/teal logo.
+  const isDarkBg = inverted || resolved === 'dark'
+  const logoSrc = isDarkBg ? '/peopledesk-logo-light.png' : '/peopledesk-logo-dark.png'
+
   return (
     <div className={cn('flex items-center gap-2.5', className)}>
-      {/* Use inverted colours for dark sidebars and show the description only when asked. */}
-      <span
+      <img
+        src={logoSrc}
+        alt=""
         aria-hidden="true"
-        className={cn(
-          'relative flex size-8.5 items-center justify-center rounded-[10px] font-display text-[16px] font-bold shadow-[0_1px_2px_rgb(4_25_28/0.18),inset_0_1px_0_rgb(255_255_255/0.14)]',
-          inverted
-            ? 'bg-[var(--brand-inverted-bg)] text-[var(--brand-inverted-fg)]'
-            : 'bg-primary text-primary-foreground',
-        )}
-      >
-        P
-        <span className="absolute right-1.5 bottom-1.5 size-1.5 rounded-[2px] bg-highlight" />
-      </span>
+        className="size-8.5 shrink-0 object-contain"
+      />
       <span className="flex flex-col leading-tight">
         <span className={cn('font-display text-[18px] leading-none font-semibold tracking-[-0.035em]', inverted ? 'text-sidebar-foreground' : 'text-foreground')}>
           {BRAND.name}

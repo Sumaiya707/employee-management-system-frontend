@@ -10,10 +10,10 @@ export const dashboardApi = baseApi.injectEndpoints({
     getDashboard: build.query({
       query: () => '/dashboard',
       transformResponse: (response) => response.data,
-      providesTags: ['Dashboard'],
+      providesTags: ['Dashboard'],   
     }),
   }),
 })
 
-// Generated hook used by the dashboard page.
-export const { useGetDashboardQuery } = dashboardApi
+// Generated hook used by the dashboard page.*************
+export const { useGetDashboardQuery } = dashboardApi 

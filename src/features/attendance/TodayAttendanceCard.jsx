@@ -1,4 +1,4 @@
-// Main purpose: Shows today's attendance and clock-in or clock-out controls.
+// Todays attendance এবং clock in / clock out controls দেখায়।
 import { CalendarOffIcon, Loader2Icon, LogInIcon, LogOutIcon } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorState, LoadingRows } from '@/components/QueryState'
@@ -10,6 +10,7 @@ import { normalizeError } from '@/lib/apiError'
 import { formatDate, formatMinutes, formatTime, shiftTimeText } from '@/lib/format'
 import { useClockInMutation, useClockOutMutation, useGetTodayAttendanceQuery } from './attendanceApi'
 
+// Attendance-এর ছোট detail দেখানোর reusable component।
 function Detail({ label, value }) {
   return (
     <div>
@@ -19,47 +20,33 @@ function Detail({ label, value }) {
   )
 }
 
-// Clock in / clock out for the logged-in employee's own record.
-// One band: the day on the left, the times in the middle, the button on the right.
-// Only shown when the user has an employee record and attendance:clock.
-//   title      the card title (the dashboard uses "My attendance today")
-//   shift      optional: today's shift (text or a small block), a fourth detail
-//   embedded   optional: true when it sits inside another card (the dashboard's
-//              "My day"); then it has no card border of its own and stacks its
-//              parts when that card is narrow. Behaviour is the same either way.
-//   variant    "workday": the Employee Dashboard presentation with a deep-teal
-//              status band, the shift, three metrics and the clock button.
-//              The default keeps every other page unchanged.
-// Main card that shows the employee's today attendance and clock controls.
+// Logged-in employee-এর আজকের attendance এবং clock controls দেখায়।
 export function TodayAttendanceCard({ title = "Today's attendance", shift, embedded = false, variant = 'default' }) {
+  // আজকের attendance data এবং clock-in / clock-out actions নেয়।
   const today = useGetTodayAttendanceQuery()
   const [clockIn, clockInState] = useClockInMutation()
   const [clockOut, clockOutState] = useClockOutMutation()
   const busy = clockInState.isLoading || clockOutState.isLoading
 
-  // Today's attendance record, or null if the employee has not clocked in yet.
+  // Employee-এর attendance record থাকলে সেটি নেয়।
   let record = null
   if (today.data) {
     record = today.data.attendance
   }
 
-  // The joining date of someone who has not joined yet (null = already joined).
+  // Employee-এর joining date এখনো না এলে সেটি নেয়।
   let startsOn = null
   if (today.data) {
     startsOn = today.data.startsOn
   }
 
-  // The employee's own holiday on this date ({ date, name, category }), or null.
-  // The backend uses the same rule as clock-in (an "everyone" holiday, or one of
-  // the employee's religion), so clocking in would be refused on this day.
+  // আজকের জন্য employee-এর holiday information নেয়।
   let holiday = null
   if (today.data && today.data.holiday) {
     holiday = today.data.holiday
   }
 
-  // "not_joined" = attendance has not started, "holiday" = no record and today is
-  // the employee's holiday (no "Clock in" button), "not_started" = no record yet,
-  // "working" = clocked in, "done" = clocked out.
+  // Attendance record এবং holiday অনুযায়ী current status নির্ধারণ করে।
   let status
   if (!record && startsOn) {
     status = 'not_joined'
@@ -73,7 +60,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     status = 'done'
   }
 
-  // Clock in, show the recorded time and allow a refresh on failure.
+  // Clock in successful হলে time দেখায়, error হলে data refresh করে।
   async function handleClockIn() {
     try {
       const newRecord = await clockIn().unwrap()
@@ -84,6 +71,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     }
   }
 
+  // Clock out successful হলে time দেখায়, error হলে data refresh করে।
   async function handleClockOut() {
     try {
       const newRecord = await clockOut().unwrap()
@@ -94,6 +82,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     }
   }
 
+  // Attendance record থাকলে clock-in, clock-out এবং worked time format করে।
   let clockInText = '—'
   let clockOutText = '—'
   let workedText = '—'
@@ -103,24 +92,22 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     workedText = formatMinutes(record.workedMinutes)
   }
 
-  // For an overnight shift time in the morning, the record (and this date) is last night's.
-  // On a holiday the date is not called a working day.
+  // Default attendance card-এর date এবং shift information তৈরি করে।
   let dateText = 'Your attendance for today'
   if (today.data && holiday) {
     dateText = formatDate(today.data.workDate) + ' · Holiday'
   } else if (today.data) {
     dateText = formatDate(today.data.workDate) + ' (company working day)'
   }
-  // The shift planned for this record, if there is one.
   if (record && record.shift) {
     dateText = dateText + ' · ' + record.shift.name + ' ' + shiftTimeText(record.shift)
   }
 
-  // Employee Dashboard "My workday": status band, shift, metrics and clock
-  // button.
+  // Dashboard-এর My workday card-এর আলাদা design।
   if (variant === 'workday') {
     const loaded = !today.isLoading && !today.isError && Boolean(today.data)
 
+    // Current attendance status অনুযায়ী message তৈরি করে।
     let statusText = ''
     if (today.isLoading) {
       statusText = "Loading today's attendance…"
@@ -138,6 +125,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
       statusText = record.isIncomplete ? 'Your clock-out is missing for today.' : "You have finished today's attendance."
     }
 
+    // Attendance status অনুযায়ী badge দেখায়।
     let statusBadges = null
     if (loaded) {
       if (record) {
@@ -156,6 +144,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
       }
     }
 
+    // তিনটি attendance information card-এ দেখানোর জন্য রাখে।
     const metrics = [
       { label: 'Clock in', value: clockInText },
       { label: 'Clock out', value: clockOutText },
@@ -165,18 +154,11 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     return (
       <div className="flex flex-1 flex-col">
         <div className="bg-primary px-5 py-4 text-primary-foreground sm:px-6">
-          <p className="text-xs font-medium text-primary-foreground opacity-80">{dateText}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2">
             <CardTitle className="text-xl text-primary-foreground">{title}</CardTitle>
             {statusBadges ? <span className="flex flex-wrap gap-1.5">{statusBadges}</span> : null}
           </div>
           <p className="mt-1.5 text-sm text-primary-foreground opacity-90">{statusText}</p>
-          {holiday ? (
-            <p className="mt-1.5 flex items-center gap-1.5 text-[13px] font-medium text-primary-foreground">
-              <CalendarOffIcon className="size-4 shrink-0" aria-hidden="true" />
-              Holiday: {holiday.name}
-            </p>
-          ) : null}
         </div>
         <div className="flex flex-1 flex-col gap-5 px-5 py-5 sm:px-6">
           <div className="min-w-0">
@@ -197,6 +179,8 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
                   </div>
                 ))}
               </dl>
+
+              {/* Status অনুযায়ী Clock in অথবা Clock out button দেখায়। */}
               {status === 'not_started' || status === 'working' ? (
                 <div className="flex flex-wrap items-center gap-3">
                   {status === 'not_started' ? (
@@ -230,6 +214,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     )
   }
 
+  // Default attendance card-এর content তৈরি করে।
   let body
   if (today.isLoading) {
     body = <LoadingRows rows={2} className="flex-1 p-0" />
@@ -262,6 +247,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     )
   }
 
+  // Default card-এর heading এবং attendance status দেখায়।
   const heading = (
     <div>
       <CardTitle>{title}</CardTitle>
@@ -272,7 +258,6 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
           <AttendanceStatusBadge record={record} />
         </div>
       ) : null}
-      {/* The holiday's name, also when a record exists (for example one HR added). */}
       {holiday ? (
         <p className="mt-2 flex items-center gap-2 text-sm font-medium text-accent">
           <CalendarOffIcon className="size-4 shrink-0" aria-hidden="true" />
@@ -284,7 +269,7 @@ export function TodayAttendanceCard({ title = "Today's attendance", shift, embed
     </div>
   )
 
-  // Inside another card: side by side only when that card is wide (@2xl = 672px).
+  // অন্য card-এর ভিতরে থাকলে available width অনুযায়ী layout বদলায়।
   if (embedded) {
     return (
       <div className="flex flex-col gap-5 @2xl:flex-row @2xl:items-center @2xl:gap-x-10">

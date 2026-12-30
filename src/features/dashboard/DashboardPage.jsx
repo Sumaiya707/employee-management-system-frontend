@@ -38,7 +38,7 @@ function getGreeting() {
   return 'Good evening'
 }
 
-// Today's date in Bangladesh, ****************in the same style as the dates on the cards, e.g. "Dec 14, 2026".
+// Today's date in Bangladesh, in the same style as the dates on the cards, e.g. "Dec 14, 2026".****************
 function getTodayText() {
   return formatDate(todayInBangladesh())
 }
@@ -61,15 +61,18 @@ export default function DashboardPage() {
   // Read the signed-in user for the greeting and role label.
   const { user } = useSession()                    //useSession() gets the logged-in user's information.
 
-  // refetchOnFocus: load fresh numbers when the user comes back to this browser tab.
-  const dashboard = useGetDashboardQuery(undefined, { refetchOnFocus: true })  //useGetDashboardQuery() requests the dashboard information.
+  // refetchOnFocus: load fresh numbers when the user comes back to this browser tab.**************************
+  //useGetDashboardQuery() requests the dashboard information.********
+
+  const dashboard = useGetDashboardQuery(undefined, { refetchOnFocus: true })  
 
   // Header line: today's date and the role, or the employee's designation.
   // e.g. "Dec 16, 2026 · HR" / "Dec 16, 2026 · Software Engineer".
-  
-  let meta = getTodayText()         //It starts with today's date.
+
+  let meta = getTodayText()                                     //It starts with today's date.
   const isPersonal = dashboard.data?.layout === 'personal'     //Then it checks whether the layout is personal.
-  const designation = isPersonal ? dashboard.data?.me?.employee?.designation?.name : null
+  const designation = isPersonal ? dashboard.data?.me?.employee?.designation?.name : null //If it is a personal dashboard, it tries to get the employee's designation.
+                                                                                            //Otherwise, it displays the user's role.
   if (designation) {
     meta = meta + ' · ' + designation
   } else if (user.role) {
@@ -94,10 +97,11 @@ export default function DashboardPage() {
         actions={actions}
       />
       {/* Show loading or error feedback while the dashboard loads. */}
-      {dashboard.isLoading ? <LoadingBlock /> : null}
+      {/*Displays loading information or an error if the request fails.. */}
+      {dashboard.isLoading ? <LoadingBlock /> : null}  
       {dashboard.isError ? <ErrorState error={dashboard.error} onRetry={dashboard.refetch} /> : null}
       {/* The sections fade in once when the data arrives (animation from src/index.css). */}
-      {dashboard.data ? (
+      {dashboard.data ? (          
         <div className="animate-fade-in">
           <SelectedDashboard data={dashboard.data} />
         </div>

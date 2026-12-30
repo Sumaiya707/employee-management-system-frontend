@@ -1,24 +1,6 @@
-// Main purpose: Defines the permission-aware sidebar menu and navigation helpers.
 
-// The sidebar menu: which items exist, who may see them, and the pages each
-// item opens in its sidebar dropdown.
-//
-// Every item has a label, an icon and one or more pages. An item with more than
-// one page (for example "Leave": All requests, My leave) shows those
-// pages as a dropdown under the item in the sidebar. Every page keeps its own
-// address (a view such as /leave?view=history is a page too).
-//
-// Each page names the backend permission it needs. The route itself is guarded
-// with the same key (src/routes/router.jsx), and the backend checks again.
-// Extra rules on an item or a page (all optional):
-//   roleKeys           only these roles
-//   scopes             only these data scopes: "all" (Super Admin, HR),
-//                      "department" (Department Head), "self" (Employee)
-//   superAdminOnly     only the Super Admin
-//   notSuperAdmin      everyone except the Super Admin
-//   requiresEmployee   only when the account has an employee record
-//   allPermissions     every listed permission is needed
-//   anyPermissions     at least one listed permission is needed
+// Sidebar menu items এবং তাদের permission rules define করা হয়।
+
 import {
   BotIcon,
   Building2Icon,
@@ -37,42 +19,34 @@ import {
 } from 'lucide-react'
 import { dataScope } from '@/lib/permissions'
 
-// Shared page entries for the weekly schedule and holiday calendar.
+// Reusable menu pages।
 const SCHEDULE_PAGE = { to: '/schedule', label: 'My Schedule', permission: 'roster:view' }
 const HOLIDAYS_PAGE = { to: '/holidays', label: 'Holidays', permission: 'leave:request' }
 
-// The views of Attendance for HR (chosen from the sidebar; kept in ?view=).
-// Attendance History includes only four compact daily summary metrics; there is
-// no separate Daily Status page. The Super Admin has Attendance History only.
+// Attendance-এর আলাদা dropdown pages।
 const ATTENDANCE_RECORDS_PAGE = { to: '/attendance?view=records', label: 'Attendance History', permission: 'attendance:view' }
 const ATTENDANCE_MINE_PAGE = { to: '/attendance?view=mine', label: 'My Attendance', permission: 'attendance:view', requiresEmployee: true, notSuperAdmin: true }
 
-// The views of Leave (chosen from the sidebar; kept in ?view=).
+// Leave-এর আলাদা dropdown pages।
 const LEAVE_HISTORY_PAGE = { to: '/leave?view=history', label: 'All requests', permission: 'leave:view' }
 const LEAVE_MINE_PAGE = { to: '/leave?view=mine', label: 'My leave', permission: 'leave:view', requiresEmployee: true }
 
-// The views of Shifts for HR / Super Admin (chosen from the sidebar; kept in ?view=).
+// Shifts-এর dropdown pages।
 const SHIFTS_WEEK_PAGE = { to: '/shifts?view=week', label: 'Week roster', permission: 'roster:view' }
 const SHIFTS_TYPES_PAGE = { to: '/shifts?view=types', label: 'Shift types', permission: 'roster:view' }
 
-// Everyone's own things. The order matters: after login, users land on the
-// first page they may open.
+// নিজের কাজের menu items।
 const MY_WORK_ITEMS = [
   { label: 'Dashboard', icon: LayoutDashboardIcon, pages: [{ to: '/dashboard', permission: 'dashboard:view' }] },
-  // My Personnel Information: one profile page for every role (all sections on
-  // the same page; employee-only sections are hidden when there is no record).
   {
     label: 'My Personnel Information',
     icon: IdCardIcon,
     pages: [{ to: '/profile', permission: 'profile:view' }],
   },
-  // HR finds their own records inside Attendance and Leave below.
   { label: 'My Attendance', icon: CalendarClockIcon, scopes: ['self'], pages: [{ to: '/attendance', permission: 'attendance:view' }] },
   { label: 'My Leave', icon: CalendarDaysIcon, scopes: ['self'], pages: [{ to: '/leave', permission: 'leave:view' }] },
-  // A Department Head has personal routes for these (their /tasks page is Team Tasks).
   { label: 'My Attendance', icon: CalendarClockIcon, scopes: ['department'], pages: [{ to: '/my-attendance', permission: 'attendance:view' }] },
   { label: 'My Leave', icon: CalendarDaysIcon, scopes: ['department'], pages: [{ to: '/my-leave', permission: 'leave:view' }] },
-  // Tasks assigned to me. A Department Head's /tasks is the team's, so theirs is /my-tasks.
   { label: 'My Tasks', icon: ListTodoIcon, roleKeys: ['employee'], pages: [{ to: '/tasks', permission: 'dashboard:view' }] },
   { label: 'My Tasks', icon: ListTodoIcon, roleKeys: ['department_head'], pages: [{ to: '/my-tasks', permission: 'dashboard:view' }] },
   {
@@ -84,12 +58,11 @@ const MY_WORK_ITEMS = [
       HOLIDAYS_PAGE,
     ],
   },
-  // The Super Admin has no personal work schedule, so Calendar holds the holidays only.
   { label: 'Calendar', icon: CalendarRangeIcon, superAdminOnly: true, pages: [HOLIDAYS_PAGE] },
   { label: 'AI Assistant', icon: BotIcon, pages: [{ to: '/assistant', permission: 'dashboard:view' }] },
 ]
 
-// Managing other people. A Department Head sees this group as "My Department".
+// অন্যদের manage করার menu items।
 const COMPANY_ITEMS = [
   { label: 'Team Tasks', icon: ClipboardListIcon, roleKeys: ['department_head'], pages: [{ to: '/tasks', permission: 'dashboard:view' }] },
   { label: 'People', icon: UsersIcon, scopes: ['all'], pages: [{ to: '/employees', permission: 'employees:view' }] },
@@ -139,9 +112,7 @@ const COMPANY_ITEMS = [
   { label: 'Activity Log', icon: HistoryIcon, pages: [{ to: '/activity', permission: 'activity:view' }] },
 ]
 
-// Checks the optional rules of an item or a page (see the top of this file).
-// hasEmployee: true = the account has an employee record, false = it does not,
-// undefined = not checked yet (pages needing a record stay visible meanwhile).
+// Role, scope এবং employee record অনুযায়ী menu rules check করে।
 function passesRules(user, entry, hasEmployee) {
   const role = user.role || {}
   if (entry.superAdminOnly && !role.isSuperAdmin) {
@@ -162,7 +133,7 @@ function passesRules(user, entry, hasEmployee) {
   return true
 }
 
-// Checks a page's rules and permissions.
+// Page খোলার permission আছে কি না check করে।
 function canOpenPage(user, page, hasEmployee) {
   if (!passesRules(user, page, hasEmployee)) {
     return false
@@ -180,7 +151,7 @@ function canOpenPage(user, page, hasEmployee) {
   return true
 }
 
-// The items this user may see, each with only the pages they may open.
+// শুধু allowed menu items এবং pages রাখে।
 function visibleItems(user, items, hasEmployee) {
   const result = []
   for (const item of items) {
@@ -194,7 +165,7 @@ function visibleItems(user, items, hasEmployee) {
   return result
 }
 
-// The sidebar groups this user may see: [{ title, items: [{ label, icon, pages }] }]
+// User-এর জন্য sidebar-এর final menu তৈরি করে।
 export function visibleNavigation(user, hasEmployee) {
   if (!user || !user.permissions) {
     return []
@@ -210,7 +181,7 @@ export function visibleNavigation(user, hasEmployee) {
   return sections.filter((section) => section.items.length > 0)
 }
 
-// "to" may carry a view in the query string, e.g. /leave?view=history.
+// URL থেকে path এবং query আলাদা করে।
 function splitTo(to) {
   const index = to.indexOf('?')
   if (index === -1) {
@@ -219,18 +190,17 @@ function splitTo(to) {
   return { path: to.slice(0, index), query: new URLSearchParams(to.slice(index + 1)) }
 }
 
+// Current URL কোনো menu page-এর সাথে মেলে কি না check করে।
 function pathMatches(path, pathname) {
   return pathname === path || pathname.startsWith(path + '/')
 }
 
-// true on the page itself and on its detail pages:
-// "/tasks" is also active on any nested path under it.
+// Current page-এ থাকলে menu item active রাখে।
 export function isItemActive(item, pathname) {
   return item.pages.some((page) => pathMatches(splitTo(page.to).path, pathname))
 }
 
-// The page of an item that matches the current address. Query views (for example
-// ?view=history) win over a plain path; with no query the first page is the default.
+// Current URL ও query অনুযায়ী active dropdown page খুঁজে।
 export function findActivePage(item, pathname, searchParams) {
   const candidates = item.pages.filter((page) => pathMatches(splitTo(page.to).path, pathname))
   if (candidates.length === 0) {
@@ -264,8 +234,7 @@ export function findActivePage(item, pathname, searchParams) {
   return best || candidates[0]
 }
 
-// Where the user is now: { sectionTitle, item }, or null for a page that is not
-// in the menu (for example an employee detail page).
+// Current page কোন sidebar item-এর মধ্যে আছে, সেটা খুঁজে।
 export function findCurrentItem(user, pathname) {
   for (const section of visibleNavigation(user)) {
     for (const item of section.items) {
@@ -277,8 +246,7 @@ export function findCurrentItem(user, pathname) {
   return null
 }
 
-// The pages with the user's OWN attendance and leave. A Department Head uses the
-// personal routes; /attendance and /leave also return only their own records.
+// User-এর নিজের Attendance ও Leave page-এর URL ঠিক করে।
 export function myAttendancePath(user) {
   return dataScope(user) === 'department' ? '/my-attendance' : '/attendance'
 }
@@ -287,7 +255,7 @@ export function myLeavePath(user) {
   return dataScope(user) === 'department' ? '/my-leave' : '/leave'
 }
 
-// Where to send a user after login: the dashboard, or the first page they may open.
+// Login-এর পর user-এর প্রথম allowed page-এ পাঠায়।
 export function homePathFor(user) {
   const sections = visibleNavigation(user)
   if (sections.length > 0) {

@@ -1,24 +1,17 @@
 // Main purpose: Provides dashboard sections shared by HR and Super Admin views.
 // Dashboard sections used by more than one dashboard, so each is written only once.
-//   Super Admin and HR:  TodayAtAGlance, PeopleSection
-// All sections follow the Employee Dashboard card style: CardHeader with title and
-// description, a ViewAllLink action, and content that fills the card height.
-import { EmptyState } from '@/components/QueryState'
+//   Super Admin and HR:  TodayAtAGlance
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useSession } from '@/features/auth/useSession'
 import { formatDate } from '@/lib/format'
-import { SectionCard, ViewAllLink } from './cards'
+import { ViewAllLink } from './cards'
 import { TodayRing } from './charts'
 
-// Company attendance today (Super Admin and HR): a ring with the four groups next to it.
-// The groups and numbers are the backend's (the same as the Daily status tab); every
-// person is in at most one group. People with no shift today, or on one of their
-// holidays, are not counted. The middle of the ring is the total clocked in
-// (still working + finished, worked out by the backend).
+// HR এবং Super Admin Dashboard-এর জন্য today's attendance summary দেখায়।
 export function TodayAtAGlance({ data }) {
-  // Permission check controls whether the "See who" link appears.
+  // Permission check controls if the "See who" link appears.
   const { can } = useSession()
-  const today = data.todayAttendance
+  const today = data.todayAttendance        // Dashboard data থেকে আজকের attendance information নেয়।
   // Hide the card when attendance data is not available.
   if (!today) {
     return null
@@ -35,7 +28,7 @@ export function TodayAtAGlance({ data }) {
   // isHoliday = today is a holiday for EVERYONE.
   let description = formatDate(today.date)
   if (today.isHoliday) {
-    description = description + ' · Holiday'
+    description = description + ' · Holiday'       //যদি আজ holiday হয়, তাহলে তারিখের পাশে Holiday যোগ করে।
   }
 
   // All four groups are 0: nobody is planned to work today and nobody clocked in.
@@ -86,49 +79,5 @@ export function TodayAtAGlance({ data }) {
         <p className="sr-only">{today.clockedIn} clocked in today.</p>
       </CardContent>
     </Card>
-  )
-}
-
-// Employees who still work here, per department: a short list with a thin bar
-// for each in the brand's petrol colour (the longest bar is the largest department).
-// The total is the "Current employees" KPI card above.
-export function PeopleSection({ data }) {
-  if (!data.employeesByDepartment) {
-    return null
-  }
-
-  let largest = 0
-  for (const department of data.employeesByDepartment) {
-    if (department.count > largest) {
-      largest = department.count
-    }
-  }
-
-  let content
-  if (largest === 0) {
-    content = <EmptyState title="No data yet" text="This list appears once there are active employee records." className="py-8" />
-  } else {
-    content = (
-      <ul className="space-y-3">
-        {data.employeesByDepartment.map((department) => (
-          <li key={department.name}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="truncate">{department.name}</span>
-              <span className="font-semibold tabular-nums">{department.count}</span>
-            </div>
-            {/* The bar repeats the number above, so screen readers skip it. */}
-            <div className="mt-1 h-1.5 rounded-full bg-muted" aria-hidden="true">
-              <div className="h-full rounded-full bg-accent" style={{ width: (department.count / largest) * 100 + '%' }} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    )
-  }
-
-  return (
-    <SectionCard title="People by department" description="Current employees in each department">
-      {content}
-    </SectionCard>
   )
 }

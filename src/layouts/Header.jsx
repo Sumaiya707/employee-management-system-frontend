@@ -1,8 +1,8 @@
 // Main purpose: Renders the top header with navigation, notifications, theme toggle, and user menu.
 
-import { ChevronDownIcon, IdCardIcon, Loader2Icon, LogOutIcon, MenuIcon } from 'lucide-react'
+import { ChevronDownIcon, Loader2Icon, LogOutIcon, MenuIcon } from 'lucide-react'
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { BrandMark } from '@/components/BrandMark'
 import { ThemeToggle } from '@/components/ThemeToggle'
@@ -20,8 +20,7 @@ import { SidebarAccount, SidebarNav } from './Sidebar'
 
 // Shows the signed-in user's profile shortcut and logout action.
 function UserMenu() {
-  const { user, can } = useSession()
-  const navigate = useNavigate()
+  const { user } = useSession()
   const [logout, { isLoading }] = useLogoutMutation()
 
   // The session is cleared only after the backend confirms the logout.
@@ -48,12 +47,6 @@ function UserMenu() {
           <span className="block truncate text-xs text-muted-foreground">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {can('profile:view') ? (
-          <DropdownMenuItem onSelect={() => navigate('/profile')}>
-            <IdCardIcon aria-hidden="true" />
-            My Personnel Information
-          </DropdownMenuItem>
-        ) : null}
         <DropdownMenuItem onSelect={handleLogout} disabled={isLoading}>
           {isLoading ? <Loader2Icon className="animate-spin" aria-hidden="true" /> : <LogOutIcon aria-hidden="true" />}
           {isLoading ? 'Logging out…' : 'Log out'}
