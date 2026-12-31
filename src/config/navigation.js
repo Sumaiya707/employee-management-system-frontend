@@ -10,7 +10,6 @@ import {
   CalendarRangeIcon,
   ClipboardListIcon,
   Clock3Icon,
-  HistoryIcon,
   IdCardIcon,
   LayoutDashboardIcon,
   ListTodoIcon,
@@ -109,7 +108,6 @@ const COMPANY_ITEMS = [
     ],
   },
   { label: 'Roles & Permissions', icon: ShieldCheckIcon, pages: [{ to: '/roles', permission: 'roles:view' }] },
-  { label: 'Activity Log', icon: HistoryIcon, pages: [{ to: '/activity', permission: 'activity:view' }] },
 ]
 
 // Role, scope এবং employee record অনুযায়ী menu rules check করে।

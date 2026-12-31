@@ -19,7 +19,6 @@ export const DesignationsPage = lazy(() => import('@/features/designations/Desig
 export const LeaveTypesPage = lazy(() => import('@/features/leaveTypes/LeaveTypesPage'))
 export const WorkCalendarPage = lazy(() => import('@/features/workCalendar/WorkCalendarPage'))
 export const HolidayCalendarPage = lazy(() => import('@/features/workCalendar/HolidayCalendarPage'))
-export const ActivityLogPage = lazy(() => import('@/features/activity/ActivityLogPage'))
 export const AssistantPage = lazy(() => import('@/features/assistant/AssistantPage'))
 export const TasksPage = lazy(() => import('@/features/tasks/TasksPage'))
 export const SchedulePage = lazy(() => import('@/features/schedule/SchedulePage'))

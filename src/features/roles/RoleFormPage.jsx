@@ -42,7 +42,6 @@ const schema = z.object({
 })
 
 const MODULE_LABELS = {
-  activity: 'Activity log',
   attendance: 'Attendance',
   dashboard: 'Dashboard',
   departments: 'Departments',

@@ -8,7 +8,6 @@ import LoginPage from '@/pages/LoginPage' // Brings in the login page.
 import { NoAccessPage, NotFoundPage } from '@/pages/StatusPages' // Brings in the pages for access denied and page not found.
 import { RouteErrorPage } from '@/pages/RouteErrorPage' // Brings in the page shown when a routing error occurs.
 import {
-  ActivityLogPage,       // Page showing user activities.
   AssistantPage,         // AI Assistant page.
   AttendancePage,        // Attendance management page.
   DashboardPage,         // Main dashboard page.
@@ -115,9 +114,6 @@ export const router = createBrowserRouter([
               { path: 'roles', element: guarded('roles:view', <RolesPage />) }, // Opens the Roles list if the user can view roles.
               { path: 'roles/new', element: guarded('roles:manage', <RoleFormPage />) }, // Opens the form to create a new role if the user can manage roles.
               { path: 'roles/:id', element: guarded('roles:view', <RoleFormPage />) }, // Opens the role form for the role whose ID is in the URL.
-
-              // Activity history page.
-              { path: 'activity', element: guarded('activity:view', <ActivityLogPage />) }, // Opens the Activity Log if the user can view activity records.
 
               // AI Assistant and individual conversations.
               { path: 'assistant', element: guarded('dashboard:view', <AssistantPage />) }, // Opens the AI Assistant if the user has dashboard:view permission.

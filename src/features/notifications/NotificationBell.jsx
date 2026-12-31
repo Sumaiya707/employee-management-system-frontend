@@ -32,7 +32,6 @@ const NOTIFICATION_PAGES = [
   '/leave-types',
   '/work-calendar',
   '/roles',
-  '/activity',
   '/assistant',
 ]
 

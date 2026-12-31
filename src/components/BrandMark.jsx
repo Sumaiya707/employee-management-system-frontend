@@ -6,10 +6,10 @@ import { cn } from '@/lib/utils'
 // Text-based brand: a warm monogram and deep teal wordmark.
 export function BrandMark({ className, inverted = false, showDescription = false }) {
   const { resolved } = useTheme()
-  // Dark backgrounds (inverted or dark theme) use the light/cream logo;
-  // light backgrounds use the dark/teal logo.
+  // Dark backgrounds (inverted or dark theme) use the dark logo;
+  // light backgrounds use the light logo.
   const isDarkBg = inverted || resolved === 'dark'
-  const logoSrc = isDarkBg ? '/peopledesk-logo-light.png' : '/peopledesk-logo-dark.png'
+  const logoSrc = isDarkBg ? '/peopledesk-logo-dark.png' : '/peopledesk-logo-light.png'
 
   return (
     <div className={cn('flex items-center gap-2.5', className)}>

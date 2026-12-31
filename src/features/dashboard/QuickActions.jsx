@@ -1,11 +1,8 @@
-// Main purpose: Builds permission-aware shortcut buttons for the dashboard header.
-// Quick actions in the welcome band: 2 to 4 links to the pages where work is done.
-// Nothing is done on the dashboard itself; each button only opens a page.
-//
-// Each action appears only when the user may open that page: it checks the same
-// permission as the sidebar and the route (src/config/navigation.js, routes/router.jsx).
-// The first action is the main one (petrol); the others are outline buttons.
-// Compact smaller buttons that wrap in one row, right-aligned from 768px.
+// কাজ:
+// Dashboard-এর উপরে ব্যবহারকারীর Role ও Permission অনুযায়ী Quick Action Button দেখানো।
+// প্রতিটি Button-এ ক্লিক করলে ব্যবহারকারী সংশ্লিষ্ট Feature-এর Page-এ চলে যাবে।
+// এখানে কোনো কাজ সরাসরি সম্পন্ন হয় না; শুধু নির্দিষ্ট Page খোলা হয়।
+
 import {
   CalendarRangeIcon,
   ClipboardCheckIcon,
@@ -20,54 +17,67 @@ import { myLeavePath } from '@/config/navigation'
 import { useSession } from '@/features/auth/useSession'
 import { dataScope } from '@/lib/permissions'
 
-// The list of actions for this user: [{ to, label, icon }].
-// data = the GET /api/dashboard answer; its "layout" and the user's role tell the role.
+// ব্যবহারকারীর Role, Permission এবং Dashboard Data অনুযায়ী
+// কোন কোন Quick Action Button দেখানো হবে, সেই তালিকা তৈরি করে।
 function buildActions(data, user, can) {
   const actions = []
-  // Adds one action, only when "allowed" is true.
+
+  // Permission থাকলেই শুধু Action-টি তালিকায় যোগ করা হয়।
+  // প্রতিটি Action-এর Page Link, Button-এর নাম ও Icon রাখা হয়।
   function add(allowed, to, label, icon) {
     if (allowed) {
       actions.push({ to: to, label: label, icon: icon })
     }
   }
 
-  // Requesting leave needs an employee record (the same rule as the "Request leave" button).
+  // Leave Request করতে Leave Permission এবং Employee Record দুটোই প্রয়োজন।
   const canRequestLeave = can('leave:request') && data.me.employee !== null
 
+  // Super Admin-এর জন্য Quick Actions
   if (data.layout === 'admin') {
-    // Super Admin
     add(can('leave:view'), '/leave?view=history&status=pending', 'Review leave', InboxIcon)
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)
+
+  // HR-এর জন্য Quick Actions
   } else if (data.layout === 'organisation') {
-    // HR
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)
     add(can('leave:view'), '/leave?view=history&status=pending', 'Review leave', InboxIcon)
     add(can('attendance:view'), '/attendance?view=records', 'Attendance', ClipboardCheckIcon)
+
+  // Department Head-এর জন্য Quick Actions
   } else if (dataScope(user) === 'department') {
-    // Department Head: personal self-service and Team Tasks.
     add(canRequestLeave, myLeavePath(user) + '?new=1', 'Request leave', PlusIcon)
     add(can('dashboard:view'), '/tasks', 'Team tasks', ListTodoIcon)
     add(can('roster:view'), '/schedule', 'My schedule', CalendarRangeIcon)
+
+  // Employee-এর জন্য Quick Actions
   } else {
-    // Employee
     add(canRequestLeave, myLeavePath(user) + '?new=1', 'Request leave', PlusIcon)
     add(can('dashboard:view'), '/tasks', 'My tasks', ListTodoIcon)
     add(can('roster:view'), '/schedule', 'My schedule', CalendarRangeIcon)
   }
+
   return actions
 }
 
+// Dashboard-এ Quick Action Button তৈরি ও showing মূল Component।*****************
 export function QuickActions({ data }) {
+  // বর্তমানে Login করা ব্যবহারকারীর তথ্য ও Permission নেওয়া হয়।
   const { user, can } = useSession()
+
+  // ব্যবহারকারীর Role ও Permission অনুযায়ী Button-এর তালিকা তৈরি।
   const actions = buildActions(data, user, can)
-  // Hide the quick actions when the user has no available links.
+
+  // দেখানোর মতো কোনো Action না থাকলে পুরো Quick Actions অংশ লুকানো হয়।
   if (actions.length === 0) {
     return null
   }
 
   return (
+    // Dashboard Header-এর Quick Action Button-গুলোর Container।
     <nav aria-label="Quick actions" className="flex flex-wrap items-center gap-2 md:justify-end">
-      {/* The first action is highlighted; the others use outline buttons. */}
+
+      {/* প্রথম Button-টি Highlighted থাকে, বাকি Button-গুলো Outline Style ব্যবহার করে। */}
       {actions.map((action, index) => (
         <Button
           key={action.to}
@@ -80,6 +90,7 @@ export function QuickActions({ data }) {
               : undefined
           }
         >
+          {/* Button-এ ক্লিক করলে সংশ্লিষ্ট Feature-এর Page খোলে। */}
           <Link to={action.to}>
             <action.icon aria-hidden="true" />
             {action.label}

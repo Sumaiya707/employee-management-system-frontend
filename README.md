@@ -33,7 +33,7 @@
 | Session | Restored with `GET /api/auth/me` on reload; ends cleanly on any `401`; logout waits for the backend |
 | Forced password change | Users with `mustChangePassword` only see the change-password screen until they set their own password |
 | Navigation | Sidebar (desktop) and drawer (mobile) show only pages allowed by the user's permissions; every route is guarded too |
-| Dashboards | Super Admin and HR: Today's attendance, Approved leave this month, Employees by department (Super Admin also Recent activity; HR also My workday and My recent activity). Employee and Department Head: personal dashboard with Today's attendance, My employment, My attendance this month, My pending leave requests, My leave balances and My Tasks. All from `GET /api/dashboard` |
+| Dashboards | Super Admin and HR: Today's attendance, Approved leave this month, Employees by department (HR also My workday). Employee and Department Head: personal dashboard with Today's attendance, My employment, My attendance this month, My pending leave requests, My leave balances and My Tasks. All from `GET /api/dashboard` |
 | My Profile | Account and employment details; edit own phone, address, emergency contact; change password |
 | Employees | List with search, filters (incl. department), sorting, pagination; details; create (with login account); edit, incl. department (required, chosen first; "Company level" for a company-level position such as Chief Executive Officer) and designation (required: the position, only the designations of the chosen department or company level; there is no separate job title) and job status (Active, Resigned or Terminated: Resigned and Terminated block login); On leave shown automatically from approved leave; reset password |
 | Departments, Designations | The six departments (Multimedia, Marketing, Management, Production, Administration, IT); list with search and status filter (Designations also by department or Company level, shown as "Department — Designation" / "Company — Designation"); Super Admin and HR: add, edit, activate / deactivate and delete records that nothing uses. Employees with the view permission see a read-only list |
@@ -162,7 +162,6 @@ src/
 ├── layouts/                 AppLayout, Sidebar, Header (user menu, theme, mobile drawer)
 ├── pages/                   Login, forced password change, status pages
 ├── features/
-│   ├── activity/            ActivityLogPage, activityApi
 │   ├── assistant/           AssistantPage, ConversationList, ChatPanel, assistantApi (AI Assistant)
 │   ├── attendance/          AttendancePage, TodayAttendanceCard, correction dialog, DailyStatusTable
 │   ├── auth/                authApi, authSlice, useSession, ChangePasswordForm

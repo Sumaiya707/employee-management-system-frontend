@@ -258,7 +258,7 @@ export function formatDate(value) {
   return date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })
 }
 
-// Moments in time (clock-in, last login, activity) in the viewer's time zone.
+// Moments in time (clock-in, last login) in the viewer's time zone.
 export function formatDateTime(value) {
   if (!value) {
     return '—'
@@ -375,15 +375,6 @@ export function countWorkingDays(startDate, endDate, weekendDays, holidayDates) 
     current = current + DAY_MS
   }
   return workingDays
-}
-
-// Short text for an activity entry's action key, e.g. "employee.create" → "Employee create".
-export function activityLabel(action) {
-  if (!action) {
-    return ''
-  }
-  const text = action.replace(/[._]/g, ' ')
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 // A "YYYY-MM" month as text, e.g. "2027-01" → "January 2027".
