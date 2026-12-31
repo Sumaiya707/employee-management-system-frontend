@@ -45,6 +45,7 @@ export function TodoSection({ title }) {
   // Check leave permission before loading pending requests.
   const { can } = useSession()
   const seesLeave = can('leave:view')
+  // leave:view না থাকলে লিস্ট লোডই হয় না।
   const leaves = useListLeavesQuery({ status: 'pending', limit: 5 }, { skip: !seesLeave })
 
   // Show placeholder rows while the pending requests load.
@@ -57,6 +58,7 @@ export function TodoSection({ title }) {
   }
 
   // The first pending leave requests, and how many there are in total.
+  // প্রথম ৫টি রেকর্ড আর মোট সংখ্যা আলাদা রাখা হয়।
   let leaveItems = []
   let pendingCount = 0
   if (leaves.data) {
@@ -64,14 +66,17 @@ export function TodoSection({ title }) {
     pendingCount = leaves.data.meta.total
   }
 
+  // কিছু আছে কি না ও এরর আছে কি না আলাদা করা হয়।
   const hasRows = leaveItems.length > 0
   const hasError = leaves.isError
 
+  // কোনো pending থাকলে "Review leave" লিংক দেখায়।
   let leaveLink = null
   if (pendingCount > 0) {
     leaveLink = <ViewAllLink to="/leave?view=history&status=pending">Review leave</ViewAllLink>
   }
 
+  // কার্ডে এরর, খালি অবস্থা বা লিস্ট উপযুক্তভাবে দেখায়।
   return (
     // The badge counts all pending leave requests.
     <SectionCard

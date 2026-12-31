@@ -14,7 +14,6 @@ import { Card } from '@/components/ui/card'
 import { SegmentedTabs } from '@/components/ui/tabs'
 import { useSession } from '@/features/auth/useSession'
 import { DepartmentHeadBadge, DepartmentHeadName } from '@/features/departments/DepartmentHeadName'
-import { LeaveBalanceTable } from '@/features/leave/LeaveBalanceTable'
 import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, assignmentName, designationLabel, formatDate, fullName, labelFor } from '@/lib/format'
 import { EmployeeDocumentsCard } from './EmployeeDocumentsCard'
 import { useGetEmployeeQuery, useResetEmployeePasswordMutation } from './employeesApi'
@@ -99,9 +98,6 @@ export default function EmployeeDetailPage() {
       </Link>
     )
   }
-
-  // The employee's leave, for users who see everyone's (HR, Super Admin).
-  const seesLeave = can('leave:view') && scope === 'all'
 
   // Sections with nothing filled in show one short sentence instead of empty fields.
   const hasContactPerson = Boolean(contact.name || contact.phone || contact.relationship)
@@ -255,8 +251,6 @@ export default function EmployeeDetailPage() {
         </Card>
         {/* Documents: HR and Super Admin may view, upload and delete for every employee. */}
         <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} />
-        {/* The employee's leave balance, for users who can see everyone's leave (HR, Super Admin). */}
-        {seesLeave ? <LeaveBalanceTable employeeId={employee.id} showExport /> : null}
       </div>
 
       <ResetPasswordDialog open={resetOpen} onOpenChange={setResetOpen} personName={name} onSubmit={submitReset} />

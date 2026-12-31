@@ -13,6 +13,8 @@
 import { PageHeader } from '@/components/PageHeader'
 
 // Render the shared page header with the dashboard greeting details.
+// greeting, meta ও quick actions PageHeader-তে পাস করা হয়।
 export function WelcomeBanner({ title, documentTitle, meta, actions }) {
+  // PageHeader-এই প্যাটার্ন ব্যবহার করে compact header বানায়।
   return <PageHeader title={title} documentTitle={documentTitle} description={meta} actions={actions} />
 }

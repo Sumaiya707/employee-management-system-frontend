@@ -45,6 +45,7 @@ export function SegmentBar({ parts }) {
 }
 
 // Small tooltip that shows one value with its unit.
+  // শুধু সক্রিয় ভ্যালু ও ইউনিট দেখায়; না থাকলে কিছু render করে না।
 function ChartTooltip({ active, payload, label, unit }) {
   if (!active || !payload || payload.length === 0) return null
   return (
@@ -61,6 +62,7 @@ function ChartTooltip({ active, payload, label, unit }) {
 // rows: [{ label, value }]. A screen-reader table carries the same numbers.
 export function CountBarChart({ rows, unit = 'employees', caption }) {
   // Count all rows first so an empty chart can show a helpful message.
+  // মোট শূন্য হলে চার্টের বদলে empty state দেখায়।
   const total = rows.reduce((sum, row) => sum + row.value, 0)
   if (total === 0) {
     return <EmptyState title="No data yet" text="The chart appears once there are active employee records." className="py-8" />
@@ -149,6 +151,7 @@ export function TodayRing({ parts, centerValue, centerLabel, size = 148 }) {
   )
 }
 
+// ওই দিনের কাজ করা সময় ও "so far" অবস্থা দেখায়।
 function WorkedHoursTooltip({ active, payload }) {
   if (!active || !payload || payload.length === 0) return null
   const row = payload[0].payload
@@ -170,6 +173,7 @@ function WorkedHoursTooltip({ active, payload }) {
 //   Today's bar uses the amber accent; the other days use petrol.
 // The chart is decorative for screen readers; the sr-only table carries the values.
 export function WorkedHoursChart({ rows }) {
+  // কোনো দিনে রেকর্ড থাকলে বার আঁকা হয়, না থাকলে empty state।
   const hasData = rows.some((row) => row.hours !== null && row.hours !== undefined)
   if (!hasData) {
     return <EmptyState title="No hours recorded" text="Worked hours from the last 7 days appear here." className="py-6" />

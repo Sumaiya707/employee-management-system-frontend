@@ -7,8 +7,10 @@ import { baseApi } from '@/api/baseApi'
 export const dashboardApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // Load the dashboard for the signed-in user and cache it under the Dashboard tag.
+    // GET /dashboard; backend role অনুযায়ী শুধু দেখানো যাওয়া section পাঠায়।
     getDashboard: build.query({
       query: () => '/dashboard',
+      // ব্যাকএন্ডের { data } থেকে শুধু dashboard অংশ টেনে নেওয়া হয়।
       transformResponse: (response) => response.data,
       providesTags: ['Dashboard'],   
     }),
@@ -16,4 +18,5 @@ export const dashboardApi = baseApi.injectEndpoints({
 })
 
 // Generated hook used by the dashboard page.*************
+// এই hook-টি DashboardPage-এ ডেটা লোড ও রিফ্রেশে ব্যবহৃত হয়।
 export const { useGetDashboardQuery } = dashboardApi 

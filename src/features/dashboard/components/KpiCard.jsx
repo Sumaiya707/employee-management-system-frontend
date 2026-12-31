@@ -59,10 +59,13 @@ const SURFACES = {
 }
 
 //   surface       sage | amber | glacier | stone | earth | signal
+// কার্ডের শিরোনাম, মূল মান ও ছোট হিন্ট একসাথে দেখায়।
 export function KpiCard({ title, value, hint, icon: Icon, surface = 'stone' }) {
   // Fall back to the neutral surface when the name is unknown.
+  // নাম অজানা হলে neutral stone surface ব্যবহার হয়।
   const tone = SURFACES[surface] || SURFACES.stone
   // Render the card using the selected surface colours.
+  // শিরোনাম, আইকন, মূল মান ও হিন্ট একই কার্ডে রাখা হয়।
   return (
     <Card className={cn('flex h-full min-w-0 flex-col p-5', tone.card)}>
       <div className="flex items-start justify-between gap-3">

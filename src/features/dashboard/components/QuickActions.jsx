@@ -31,9 +31,11 @@ function buildActions(data, user, can) {
   }
 
   // Leave Request করতে Leave Permission এবং Employee Record দুটোই প্রয়োজন।
+  // ছাড় পাওয়া মানে leave request করা যাবে না।
   const canRequestLeave = can('leave:request') && data.me.employee !== null
 
   // Super Admin-এর জন্য Quick Actions
+  // layout অনুযায়ী সেটের action-গুলোই বাছাই করা হয়।
   if (data.layout === 'admin') {
     add(can('leave:view'), '/leave?view=history&status=pending', 'Review leave', InboxIcon)
     add(can('employees:create'), '/employees/new', 'Add employee', UserPlusIcon)

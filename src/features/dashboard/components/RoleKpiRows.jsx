@@ -5,6 +5,7 @@ import { Clock3Icon, UsersIcon } from 'lucide-react'
 import { KpiCard } from './KpiCard'
 
 // Adds the employee count of every department to get the total number of employees.****************
+// department-এর count যোগ করে মোট কর্মী বের করা হয়।
 function countEmployees(departments) {
   let total = 0
 // Goes through each department one by one.
@@ -20,6 +21,7 @@ function countEmployees(departments) {
 export function OrganisationKpiRow({ data, lead = null }) {
 
   // Get today's attendance data.
+  // আজকের attendance না থাকলে "—" ও unavailable hint।
   const today = data.todayAttendance
 
   let todayValue = '—'
@@ -31,8 +33,10 @@ export function OrganisationKpiRow({ data, lead = null }) {
   }
 
   // Get department data and calculate the total employees.*********************
+  // department-এর জন্য মোট কর্মী ও department সংখ্যা হিসাব করা হয়।
   const departments = data.employeesByDepartment
 
+  // ডেটা না থাকলে "—" দেখায়।
   let employeesValue = '—'
   let employeesHint = 'Employee list is not available'
  // Checks if department information exists.*************************

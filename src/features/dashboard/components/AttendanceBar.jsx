@@ -12,6 +12,7 @@ import { SegmentBar } from './charts'
 export function AttendanceBar({ attendance, title, note }) {
   // Check permission for the "See who" link.
   const { can } = useSession()
+  // attendance থেকে চারটি গ্রুপের সংখ্যা ও "See who" লিংক তৈরি হয়।
 
   // Describe the four attendance groups for the bar and legend.
   const parts = [
@@ -22,6 +23,7 @@ export function AttendanceBar({ attendance, title, note }) {
   ]
 
   // Build the date line with the clocked-in count and optional note.
+  // তারিখ, clocked-in সংখ্যা, optional note ও holiday অবস্থা এক স্ট্রিংয়ে।
   let description = formatDate(attendance.date) + ' · ' + attendance.clockedIn + ' clocked in'
   if (note) {
     description = description + ' · ' + note
@@ -37,6 +39,7 @@ export function AttendanceBar({ attendance, title, note }) {
       description={description}
       action={can('attendance:view') ? <ViewAllLink to="/attendance?view=records">See who</ViewAllLink> : null}
     >
+      {/* চারটি অংশের একটি বিভক্ত বার প্রিন্ট করা হয়। */}
       <SegmentBar parts={parts} />
     </SectionCard>
   )

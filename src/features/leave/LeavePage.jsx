@@ -27,7 +27,7 @@ import { MyLeaveList } from './MyLeaveList'
 import { MyLeaveSummary } from './MyLeaveSummary'
 import { useListLeavesQuery } from './leaveApi'
 
-const DEFAULTS = { status: '', search: '', from: '', to: '', employeeId: '', departmentId: '', leaveType: '', sort: '-createdAt' }
+const DEFAULTS = { status: '', search: '', from: '', to: '', employeeId: '', departmentId: '', leaveType: '' }
 
 // A labelled date box for the From / To filters (the same as on Attendance).
 function DateFilter({ id, label, value, onChange }) {
@@ -221,9 +221,9 @@ export default function LeavePage({ personal = false }) {
   // and Department Heads always see this; HR and Super Admin on their "My leave" tab.
   const isMyLeave = !seesOthers || view === 'mine'
 
-  // My Leave always shows the newest submitted request first. All requests keeps
-  // the chosen sort order.
-  const listSort = isMyLeave ? '-createdAt' : params.sort
+  // My Leave always shows the newest submitted request first. All requests also
+  // show newest first (chronological order), so there is no sort order to choose.
+  const listSort = '-createdAt'
 
   // Search and Employee: HR / Super Admin, on All requests. Department: also only
   // HR / Super Admin.
@@ -442,21 +442,6 @@ export default function LeavePage({ personal = false }) {
                   is room, otherwise the export goes under the sort order. My Leave
                   has no sort; its export stays on the right (newest submitted first). */}
               <div className="flex w-full flex-wrap items-center gap-3 sm:ml-auto sm:w-auto">
-                {!isMyLeave ? (
-                  <FilterSelect
-                    id="leave-sort"
-                    label="Sort order"
-                    value={params.sort}
-                    onChange={(value) => setFilter('sort', value)}
-                    options={[
-                      { value: '-createdAt', label: 'Newest submitted' },
-                      { value: 'createdAt', label: 'Oldest submitted' },
-                      { value: 'startDate', label: 'Start date (soonest)' },
-                      { value: '-startDate', label: 'Start date (latest)' },
-                    ]}
-                    className="min-w-40 flex-1 sm:flex-none"
-                  />
-                ) : null}
                 {/* Leave Requests Report: the same filters as the list (the backend
                     keeps Employees and Department Heads to their own requests). */}
                 <ExportButtons
