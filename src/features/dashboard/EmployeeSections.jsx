@@ -1,6 +1,6 @@
 // Main purpose: Builds the sections used by the personal employee dashboard.
 // Only MyWorkdaySection and MyTasksSection are rendered by EmployeeDashboard.
-import { ChevronRightIcon, ListTodoIcon } from 'lucide-react'
+import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
 import { Badge } from '@/components/ui/badge'
