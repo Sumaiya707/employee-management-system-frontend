@@ -1,5 +1,6 @@
-// Main purpose: Builds the sections used by the personal employee dashboard.
-// Only MyWorkdaySection and MyTasksSection are rendered by EmployeeDashboard.
+
+// Main purpose: Employee Dashboard-এর My Workday এবং My Tasks sections manage করে।
+
 import { ChevronRightIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { EmptyState, ErrorState, LoadingRows } from '@/components/QueryState'
@@ -13,19 +14,18 @@ import { shiftTimeText } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { ViewAllLink } from './cards'
 
-// The employee's own clock in / out and today's shift, in one card with the
-// deep-teal status band. The same permission and employee-record rules as
-// MyTodaySection.
+// My Workday: আজকের shift এবং attendance information একসাথে দেখায়।
 export function MyWorkdaySection({ data }) {
   const { can } = useSession()
 
+  // আজকের shift থাকলে name এবং working time দেখাবে।
   let shiftText = 'No shift today'
   if (data.me.todayShift) {
     shiftText = data.me.todayShift.name + ' · ' + shiftTimeText(data.me.todayShift)
   }
   const shift = <span className="flex flex-wrap items-center gap-x-2">{shiftText}</span>
 
-  // Clocking in needs an employee record.
+  // Attendance clock করার permission এবং Employee record Check করে।
   if (!can('attendance:clock') || !data.me.employee) {
     let message = <p className="text-sm text-muted-foreground">Clocking in needs an employee record linked to your account. Please contact HR.</p>
     if (data.me.employee) {
@@ -44,6 +44,7 @@ export function MyWorkdaySection({ data }) {
     )
   }
 
+  // Permission থাকলে TodayAttendanceCard-এর মাধ্যমে clock-in/out information দেখায়।
   return (
     <Card className="flex min-w-0 flex-1 flex-col overflow-hidden">
       <TodayAttendanceCard title="My workday" shift={shift} variant="workday" />
@@ -51,22 +52,27 @@ export function MyWorkdaySection({ data }) {
   )
 }
 
-// ---- Bottom row: My tasks (full width) ----
-
+// My Tasks: Employee-এর নিজের open tasks এবং attention-needed information দেখায়।
 export function MyTasksSection() {
   const { can } = useSession()
   const canView = can('dashboard:view')
+
+  // Dashboard permission না থাকলে task API query run করবে না।
   const summary = useGetTaskSummaryQuery({ view: 'mine' }, { skip: !canView })
   const tasks = useListTasksQuery({ view: 'mine', status: 'open', limit: 3 }, { skip: !canView })
+
   if (!canView) {
     return null
   }
 
   const taskSummary = summary.data
+
+  // Assigned, pending, ongoing এবং review-তে থাকা task-এর total count।
   const openCount = taskSummary
     ? (taskSummary.assigned || 0) + (taskSummary.pending || 0) + (taskSummary.ongoing || 0) + (taskSummary.in_review || 0)
     : null
 
+  // Overdue, due soon এবং returned task থাকলে আলাদা attention badge দেখায়।
   const attention = []
   if (taskSummary) {
     if (taskSummary.overdue > 0) {
@@ -80,6 +86,7 @@ export function MyTasksSection() {
     }
   }
 
+  // API data আসার সময় Loading, error হলে Error এবং task না থাকলে Empty State দেখায়।
   let list
   if (tasks.isLoading) {
     list = <LoadingRows rows={3} className="p-0" />
@@ -88,6 +95,7 @@ export function MyTasksSection() {
   } else if (tasks.data.items.length === 0) {
     list = <EmptyState title="No open tasks" text="Tasks assigned to you appear here." className="py-8" />
   } else {
+    // সর্বোচ্চ তিনটি open task দেখায়; task click করলে তার details open হয়।
     list = (
       <ul className="-my-1 divide-y divide-border/70 dark:divide-border">
         {tasks.data.items.map((task) => (
@@ -116,6 +124,7 @@ export function MyTasksSection() {
     )
   }
 
+  // My Tasks card-এর header, total count, attention badges এবং task list দেখায়।
   return (
     <Card className="flex min-w-0 flex-1 flex-col">
       <CardHeader>

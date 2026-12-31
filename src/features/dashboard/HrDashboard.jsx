@@ -2,13 +2,12 @@
 // HR dashboard (the backend sends layout "organisation"): run the office, and my own day.
 // The welcome band with quick actions is above it (DashboardPage).
 //   KPI row       Clocked in today · Current employees
-//   Row 2         HR's to-do list 8 cols + company attendance 4 cols
-//   Row 3         My workday full width (when HR has an employee record)
+//   Row 2         My workday full width (when HR has an employee record)
+//   Row 3         Today at a glance (right column when attendance data is present)
 // Phones: one column in the same order, with the KPI cards first.
 import { OrganisationKpiRow } from './RoleKpiRows'
 import { MyTodaySection } from './MyTodaySection'
 import { TodayAtAGlance } from './SharedSections'
-import { TodoSection } from './TodoSection'
 
 // data = the "data" part of the GET /api/dashboard answer. The backend response is passed as a prop named 'data'.
 export function HrDashboard({ data }) {
@@ -19,22 +18,12 @@ export function HrDashboard({ data }) {
   return (
     <div className="flex flex-col gap-5">
       <OrganisationKpiRow data={data} />
-      {/* Responsive grid for tasks, attendance and workday. */}
+      {/* Responsive grid for attendance and workday. */}
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        <div className={hasToday ? 'flex min-w-0 flex-col xl:col-span-8' : 'flex min-w-0 flex-col xl:col-span-12'}>
-          <TodoSection title="To do" />
+        <div className="flex min-w-0 flex-col xl:col-span-12">
+          {hasToday ? <TodayAtAGlance data={data} /> : null}
+          {hasWorkday ? <MyTodaySection data={data} /> : null}
         </div>
-        {hasToday ? (
-          <div className="flex min-w-0 flex-col xl:col-span-4">
-            <TodayAtAGlance data={data} />
-          </div>
-        ) : null}
-
-        {hasWorkday ? (
-          <div className="flex min-w-0 flex-col xl:col-span-12">
-            <MyTodaySection data={data} />
-          </div>
-        ) : null}
       </div>
     </div>
   )
