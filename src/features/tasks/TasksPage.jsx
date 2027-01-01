@@ -73,7 +73,7 @@ export default function TasksPage({ personal = false }) {
   const isMine = view === 'mine'
 
   // The filters from the address bar.
-  const status = searchParams.get('status') || 'open'
+  const status = searchParams.get('status') || 'all'
   const priority = searchParams.get('priority') || ''
   const deadline = searchParams.get('deadline') || ''
   const employeeId = searchParams.get('employeeId') || ''
@@ -177,7 +177,7 @@ export default function TasksPage({ personal = false }) {
     }
   }
 
-  const hasFilters = status !== 'open' || priority !== '' || deadline !== '' || employeeId !== '' || departmentId !== '' || search !== ''
+  const hasFilters = status !== 'all' || priority !== '' || deadline !== '' || employeeId !== '' || departmentId !== '' || search !== ''
 
   // The filters in the collapsible panel (employee and department only where allowed).
   const panelFilters = [

@@ -1,10 +1,7 @@
-// Main purpose: Lists the user's AI Assistant conversations with paging.
-// The list of MY saved AI Assistant conversations, with a "New chat" button.
-// Pinned conversations come first (under "Pinned"), then the others, most
-// recently used first (under "Recent"). Every conversation has a three-dot
-// menu: Pin / Unpin, Rename, Delete (ConversationMenu.jsx).
-// The backend only ever returns the logged-in user's own conversations.
-// Shown beside the chat on large screens and in a dialog on small screens.
+
+// এই file AI Assistant-এর saved conversation গুলো list আকারে দেখায়।
+// এখানে New chat, conversation open, Pin, Rename, Delete এবং pagination handle করা হয়।
+
 import { MessageSquarePlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -15,12 +12,10 @@ import { cn } from '@/lib/utils'
 import { useListConversationsQuery } from './assistantApi'
 import { ConversationMenu } from './ConversationMenu'
 
-// Number of conversations loaded on each page.
+// প্রতি page-এ সর্বোচ্চ ৩০টি conversation দেখাবে।
 const PAGE_SIZE = 30
 
-// One conversation in the list: its link, and its three-dot menu on the right.
-// With a mouse the menu button appears when the row is hovered or focused (and
-// always for the open chat); on touch screens it is always visible.
+// একটি conversation-এর title, date এবং three-dot menu দেখায়***************।
 function ConversationItem({ conversation, isActive, onNavigate, onDeleted }) {
   return (
     <li className="group relative">
@@ -33,9 +28,12 @@ function ConversationItem({ conversation, isActive, onNavigate, onDeleted }) {
           isActive ? 'bg-accent-soft text-accent-soft-foreground' : 'text-foreground',
         )}
       >
+        {/* Conversation-এর নাম এবং last updated time দেখায়। */}
         <span className={cn('block truncate', isActive ? 'font-medium' : '')}>{conversation.title}</span>
         <span className="block text-[11px] text-muted-foreground">{formatDateTime(conversation.updatedAt)}</span>
       </Link>
+
+      {/* এখান থেকে conversation Pin, Rename বা Delete করা যায়। */}
       <div className="absolute top-1/2 right-1 -translate-y-1/2">
         <ConversationMenu
           conversation={conversation}
@@ -52,28 +50,31 @@ function ConversationItem({ conversation, isActive, onNavigate, onDeleted }) {
   )
 }
 
+// Pinned এবং Recent section-এর heading দেখায় ***************।
 function SectionLabel({ children }) {
   return <p className="px-2.5 pt-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">{children}</p>
 }
 
-// activeId:   the conversation open on the page (highlighted), or undefined
-// onNavigate: called after a choice, so the mobile dialog can close itself
-// Main list component with loading, error, empty and paged states.
+// activeId = বর্তমানে কোন conversation open আছে।
+// onNavigate = conversation select করলে mobile dialog close করার function।
 export function ConversationList({ activeId, onNavigate }) {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
+
+  // Backend থেকে current page-এর conversation গুলো নিয়ে আসে******************************।
   const list = useListConversationsQuery({ page: page, limit: PAGE_SIZE })
 
-  // After deleting the only conversation on a later page, show the page before it.
+  // কোনো page-এর শেষ conversation delete হলে আগের page-এ ফিরে যায়**********************।
   function afterDelete() {
     if (list.data && list.data.items.length === 1 && page > 1) {
       setPage(page - 1)
     }
   }
 
-  // Split this page into pinned and other conversations (the backend lists pinned first).
+  // Conversation গুলোকে Pinned এবং Recent দুই ভাগে রাখে।*****************
   const pinned = []
   const others = []
+
   if (list.data) {
     for (const conversation of list.data.items) {
       if (conversation.pinned) {
@@ -84,6 +85,7 @@ export function ConversationList({ activeId, onNavigate }) {
     }
   }
 
+  // একটি section-এর conversation গুলো list আকারে দেখায়।*********************
   function renderItems(conversations) {
     return (
       <ul className="flex flex-col gap-0.5">
@@ -100,8 +102,11 @@ export function ConversationList({ activeId, onNavigate }) {
     )
   }
 
+  // New chat click করলে নতুন chat page open করে**********************।
   function startNewChat() {
     navigate('/assistant')
+
+    // Mobile dialog থেকে এলে dialog-টাও close করে।
     if (onNavigate) {
       onNavigate()
     }
@@ -109,6 +114,7 @@ export function ConversationList({ activeId, onNavigate }) {
 
   return (
     <div className="flex h-full flex-col">
+      {/* New chat button****************** */}
       <div className="p-3">
         <Button variant="outline" size="sm" className="w-full justify-start" onClick={startNewChat}>
           <MessageSquarePlusIcon aria-hidden="true" />
@@ -116,17 +122,19 @@ export function ConversationList({ activeId, onNavigate }) {
         </Button>
       </div>
 
+      {/* Conversation list এবং এর loading/error/empty states */}
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {list.isLoading ? <LoadingRows rows={4} className="px-1" /> : null}
         {list.isError ? <ErrorState error={list.error} onRetry={list.refetch} /> : null}
 
+        {/* কোনো conversation না থাকলে এই message দেখায়******************। */}
         {list.data && list.data.items.length === 0 ? (
           <p className="px-2 py-6 text-center text-[13px] text-muted-foreground">No conversations yet. Ask your first question to start one.</p>
         ) : null}
 
+        {/* Data পাওয়া গেলে Pinned এবং Recent conversation দেখায়। */}
         {list.data && list.data.items.length > 0 ? (
           <nav aria-label="Your conversations">
-            {/* The labels are shown only when at least one conversation is pinned. */}
             {pinned.length > 0 ? (
               <>
                 <SectionLabel>Pinned</SectionLabel>
@@ -134,20 +142,23 @@ export function ConversationList({ activeId, onNavigate }) {
                 {others.length > 0 ? <SectionLabel>Recent</SectionLabel> : null}
               </>
             ) : null}
+
             {renderItems(others)}
           </nav>
         ) : null}
       </div>
 
-      {/* Older conversations, PAGE_SIZE at a time (there is no limit on how many a user keeps). */}
+      {/* এক page-এর ৩০টি করে conversation দেখায়; Older/Newer দিয়ে page change করা যায়। */}
       {list.data && list.data.meta.totalPages > 1 ? (
         <div className="flex items-center justify-between gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
           <Button variant="outline" size="sm" onClick={() => setPage(page - 1)} disabled={page <= 1 || list.isFetching}>
             Newer
           </Button>
+
           <span className="tabular-nums">
             Page {page} of {list.data.meta.totalPages}
           </span>
+
           <Button variant="outline" size="sm" onClick={() => setPage(page + 1)} disabled={page >= list.data.meta.totalPages || list.isFetching}>
             Older
           </Button>

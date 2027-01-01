@@ -1,9 +1,8 @@
-// Main purpose: Menu for pinning, renaming and deleting a conversation.
-// The three-dot menu of ONE AI Assistant conversation: Pin / Unpin, Rename, Delete.
-// Used for every conversation in the list and in the header of the open chat.
-//
-// The buttons are only a convenience: the backend itself checks that the
-// conversation belongs to the logged-in user for every one of these actions.
+
+// এই file একটি conversation-এর three-dot menu manage করে।
+// এখান থেকে conversation Pin, Unpin, Rename এবং Delete করা যায়।
+// ConversationList এবং ChatPanel-এর header-এ এই component ব্যবহার করা হয়।
+
 import { EllipsisIcon, PencilIcon, PinIcon, PinOffIcon, Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -16,23 +15,27 @@ import { cn } from '@/lib/utils'
 import { useDeleteConversationMutation, usePinConversationMutation, useRenameConversationMutation } from './assistantApi'
 import { RenameDialog } from './RenameDialog'
 
-// conversation:     { id, title, pinned }
-// isActive:         true when this conversation is open on the page (after deleting
-//                   it, the page goes back to a new chat)
-// onDeleted:        optional, called after a successful delete
-// triggerClassName: extra classes for the three-dot button
-// Main menu component that connects actions to their dialogs and API calls.
+// conversation = যে conversation-এর menu open হয়েছে।
+// isActive = conversation-টি বর্তমানে open আছে কি না।
+// onDeleted = delete সফল হলে parent component-কে জানায়।
+// triggerClassName = three-dot button-এর extra styling।
 export function ConversationMenu({ conversation, isActive, onDeleted, triggerClassName }) {
   const navigate = useNavigate()
+
+  // Rename এবং Delete dialog open/close control করে**************।
   const [renameOpen, setRenameOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+
+  // Backend API call করার জন্য mutation hooks।
   const [pinConversation] = usePinConversationMutation()
   const [renameConversation, renameRequest] = useRenameConversationMutation()
   const [deleteConversation, deleteRequest] = useDeleteConversationMutation()
 
-  // Pin or unpin the conversation and show the result.
+  // Conversation-এর বর্তমান pin status উল্টে দেয়*****************।
+  // অর্থাৎ pinned থাকলে Unpin, না থাকলে Pin করে।
   async function togglePin() {
     const pinned = !conversation.pinned
+
     try {
       await pinConversation({ id: conversation.id, pinned: pinned }).unwrap()
       toast.success(pinned ? 'Conversation pinned' : 'Conversation unpinned')
@@ -41,6 +44,7 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
     }
   }
 
+  // নতুন title backend-এ save করে*******************।
   async function saveTitle(newTitle) {
     try {
       await renameConversation({ id: conversation.id, title: newTitle }).unwrap()
@@ -51,14 +55,19 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
     }
   }
 
+  // Delete confirm করলে conversation এবং তার messages delete করে********************।
   async function confirmDelete() {
     try {
       await deleteConversation(conversation.id).unwrap()
       setDeleteOpen(false)
       toast.success('Conversation deleted')
+
+      // Delete হওয়ার পর parent component-এর callback থাকলে সেটি চালায়।
       if (onDeleted) {
         onDeleted()
       }
+
+      // বর্তমানে open conversation delete হলে নতুন chat page-এ যায়************************।
       if (isActive) {
         navigate('/assistant')
       }
@@ -69,7 +78,8 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
 
   return (
     <>
-      {/* modal={false}: the menu must not block the dialog it opens. */}
+      {/* Three-dot button click করলে action menu open হয়। */}
+      {/* modal={false} রাখায় menu থেকে খোলা dialog-এর সাথে conflict হয় না। */}
       <DropdownMenu modal={false}>
         <DropdownMenuTrigger asChild>
           <Button
@@ -81,16 +91,23 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
             <EllipsisIcon aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
+
         <DropdownMenuContent className="min-w-40">
+          {/* Current pin status অনুযায়ী Pin অথবা Unpin দেখায়। */}
           <DropdownMenuItem onSelect={togglePin}>
             {conversation.pinned ? <PinOffIcon aria-hidden="true" /> : <PinIcon aria-hidden="true" />}
             {conversation.pinned ? 'Unpin' : 'Pin'}
           </DropdownMenuItem>
+
+          {/* Rename dialog open করে। */}
           <DropdownMenuItem onSelect={() => setRenameOpen(true)}>
             <PencilIcon aria-hidden="true" />
             Rename
           </DropdownMenuItem>
+
           <DropdownMenuSeparator />
+
+          {/* Delete করার আগে confirmation dialog open করে। */}
           <DropdownMenuItem destructive onSelect={() => setDeleteOpen(true)}>
             <Trash2Icon aria-hidden="true" />
             Delete
@@ -98,6 +115,7 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
         </DropdownMenuContent>
       </DropdownMenu>
 
+      {/* Conversation-এর নতুন title নেওয়ার dialog। */}
       <RenameDialog
         key={renameOpen ? 'open' : 'closed'}
         open={renameOpen}
@@ -106,6 +124,8 @@ export function ConversationMenu({ conversation, isActive, onDeleted, triggerCla
         onSave={saveTitle}
         isSaving={renameRequest.isLoading}
       />
+
+      {/* Delete করার আগে user-এর confirmation নেয়। */}
       <ConfirmDialog
         open={deleteOpen}
         onOpenChange={setDeleteOpen}

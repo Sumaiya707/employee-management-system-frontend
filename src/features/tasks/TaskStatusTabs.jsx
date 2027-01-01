@@ -1,8 +1,8 @@
 // Main purpose: Shows status tabs with task counts for filtering the task list.
-// The status tabs at the top of the task list: Open, All, and one tab per status,
+// The status tabs at the top of the task list: All and one tab per status,
 // each with its number of tasks. The active tab is underlined in the accent colour.
 // On small screens the row scrolls sideways (the page itself never does).
-//   value     the status filter now in use ('open', 'all' or a status)
+//   value     the status filter now in use ('all' or a status)
 //   summary   the numbers from GET /api/tasks/summary (null while loading)
 //   isMine    true on "My Tasks" (then "In Review" instead of "To Review")
 //   onChange  called with the new status
@@ -11,13 +11,8 @@ import { cn } from '@/lib/utils'
 // The tabs in the order of the work: new → working → review → done.
 // "Returned" = Ongoing tasks a manager sent back for changes (also under Ongoing).
 function buildTabs(summary, isMine) {
-  let open = null
-  if (summary) {
-    open = summary.assigned + summary.pending + summary.ongoing + summary.in_review
-  }
   const count = (key) => (summary ? summary[key] : null)
   return [
-    { value: 'open', label: 'Open', count: open },
     { value: 'all', label: 'All', count: count('total') },
     { value: 'assigned', label: 'Assigned', count: count('assigned') },
     { value: 'pending', label: 'Pending', count: count('pending') },

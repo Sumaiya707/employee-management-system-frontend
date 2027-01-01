@@ -13,7 +13,7 @@ import { baseApi, listResult, toQueryString } from '@/api/baseApi'
 export const tasksApi = baseApi.injectEndpoints({
   endpoints: (build) => ({
     // GET /api/tasks?view&status&priority&deadline&employeeId&departmentId&search&page&limit
-    // status: a stage, "cancelled", "open", or "returned" (Ongoing tasks sent back for changes)
+    // status: a stage, "cancelled", or "returned" (Ongoing tasks sent back for changes)
     listTasks: build.query({
       query: (params) => '/tasks' + toQueryString(params),
       transformResponse: listResult,
