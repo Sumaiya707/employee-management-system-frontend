@@ -36,7 +36,7 @@ import {
   useUploadEmployeeDocumentMutation,
 } from './employeesApi'
 
-// ********** DOCUMENT CATEGORY: চার ধরনের document রাখা যাবে **********
+// ********** DOCUMENT CATEGORY: চার ধরনের document রাখা যাবে ************************
 // Identity document collect করা হয় না।
 const CATEGORY_LABELS = {
   cv: 'CV / Resume',
@@ -45,18 +45,16 @@ const CATEGORY_LABELS = {
   employment: 'Employment document',
 }
 
-// ********** FILE RULES: allowed file types এবং maximum size **********
-// Backend-ও file-এর actual content verify করে।
+// ********** FILE RULES: allowed file types এবং maximum size *************************************
 const DOCUMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png']
 const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024 // 10 MB
 const DOCUMENT_ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
 
-// ********** FILE SIZE: bytes-কে readable KB অথবা MB format-এ দেখায় **********
+// ********** FILE SIZE: bytes-কে readable KB অথবা MB format-এ দেখায় *************************
 function fileSizeText(bytes) {
   if (bytes >= 1024 * 1024) {
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB'
   }
-
   return Math.max(1, Math.round(bytes / 1024)) + ' KB'
 }
 
@@ -66,14 +64,14 @@ export function EmployeeDocumentsCard({
   canDelete = false,
   embedded = false,
 }) {
-  // Employee-এর document list backend থেকে আনে।
+  // Employee-এর document list backend থেকে আনে।****************
   const documents = useListEmployeeDocumentsQuery(employeeId)
 
-  // Document upload এবং delete করার API mutations।
+  // Document upload এবং delete করার API mutations।************
   const [uploadDocument, uploadState] = useUploadEmployeeDocumentMutation()
   const [deleteDocument, deleteState] = useDeleteEmployeeDocumentMutation()
 
-  // পরবর্তী upload-এর জন্য selected document category।
+  // পরবর্তী upload-এর জন্য selected document category। User category change করলে state update হয়।
   const [category, setCategory] = useState('cv')
 
   // Delete confirmation-এর জন্য selected document।
@@ -82,7 +80,7 @@ export function EmployeeDocumentsCard({
   // Hidden file picker reference; Upload button এটি open করে।
   const fileInputRef = useRef(null)
 
-  // ********** UPLOAD DOCUMENT: file validation এবং upload **********
+  // ********** UPLOAD DOCUMENT: file validation এবং upload ***********************************
   async function handleFileChosen(event) {
     const file = event.target.files[0]
 
@@ -111,7 +109,7 @@ export function EmployeeDocumentsCard({
       return
     }
 
-    // Valid file হলে backend API দিয়ে upload করে।
+    // Valid file হলে backend API দিয়ে upload করে*****************************।
     try {
       await uploadDocument({
         employeeId: employeeId,
@@ -134,7 +132,7 @@ export function EmployeeDocumentsCard({
     return '/employees/' + employeeId + '/documents/' + document.id
   }
 
-  // ********** VIEW DOCUMENT: browser-এ document open করে **********
+  // ********** VIEW DOCUMENT: browser-এ document open করে *******************
   async function view(document) {
     try {
       await viewFile(documentPath(document))
@@ -145,7 +143,7 @@ export function EmployeeDocumentsCard({
     }
   }
 
-  // ********** DOWNLOAD DOCUMENT: selected document download করে **********
+  // ********** DOWNLOAD DOCUMENT: selected document download করে ******************
   async function download(document) {
     try {
       await downloadReport(
@@ -160,7 +158,7 @@ export function EmployeeDocumentsCard({
     }
   }
 
-  // ********** DELETE DOCUMENT: confirmation-এর পর document delete **********
+  // ********** DELETE DOCUMENT: confirmation-এর পর document delete *******************
   async function confirmDelete() {
     try {
       await deleteDocument({
@@ -208,14 +206,14 @@ export function EmployeeDocumentsCard({
           <span>Action</span>
         </div>
 
-        {/* ********** DOCUMENT ITEMS: প্রতিটি uploaded document দেখায় ********** */}
+        {/* ********** DOCUMENT ITEMS: প্রতিটি uploaded document দেখায় *********************************** */}
         <ul className="divide-y">
           {documents.data.map((document) => (
             <li
               key={document.id}
               className="flex flex-wrap items-center justify-between gap-2 py-2.5"
             >
-              {/* Document information */}
+              {/* ********** DOCUMENT INFORMATION: File name, category, file size, upload date এবং কে upload করেছে সেই details দেখায় ********** */}
               <div className="flex min-w-0 items-start gap-2">
                 <FileTextIcon
                   className="mt-0.5 size-4 shrink-0 text-muted-foreground"
@@ -238,7 +236,7 @@ export function EmployeeDocumentsCard({
                 </div>
               </div>
 
-              {/* ********** DOCUMENT ACTIONS: View, Download এবং Delete ********** */}
+              {/* ************************* DOCUMENT ACTIONS: View, Download এবং Delete ********** */}
               <div className="flex gap-1">
                 {/* Document browser-এ দেখায় */}
                 <Button
@@ -285,10 +283,10 @@ export function EmployeeDocumentsCard({
     )
   }
 
-  // ********** UPLOAD AREA: category select এবং file upload button **********
+  // ********** UPLOAD AREA: category select এবং file upload button ************************
   const body = (
     <div className="flex flex-col gap-4">
-      {/* আগে document category select, তারপর file upload */}
+      {/* আগে document category select,     তারপর file upload */}
       <div className="flex flex-wrap items-center gap-2">
         <NativeSelect
           aria-label="Document category"

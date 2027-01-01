@@ -1,7 +1,12 @@
+
+// Main purpose: Employee Profile page-এর complete information, tabs, actions এবং documents manage করে।
+
 import { ArrowLeftIcon, KeyRoundIcon, PencilIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { toast } from 'sonner'
+
+// ********** SHARED COMPONENTS: Common UI components import **********
 import { DetailList } from '@/components/DetailList'
 import { PageHeader } from '@/components/PageHeader'
 import { ErrorState, LoadingBlock } from '@/components/QueryState'
@@ -12,15 +17,32 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { SegmentedTabs } from '@/components/ui/tabs'
+
+// ********** AUTHENTICATION & EMPLOYEE DATA: Session, department এবং employee-related functions **********
 import { useSession } from '@/features/auth/useSession'
 import { DepartmentHeadBadge, DepartmentHeadName } from '@/features/departments/DepartmentHeadName'
-import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, assignmentName, designationLabel, formatDate, fullName, labelFor } from '@/lib/format'
+import {
+  EMPLOYMENT_TYPE_LABELS,
+  GENDER_LABELS,
+  RELIGION_LABELS,
+  assignmentName,
+  designationLabel,
+  formatDate,
+  fullName,
+  labelFor,
+} from '@/lib/format'
+
+// ********** EMPLOYEE FEATURES: Documents component এবং employee API hooks **********
 import { EmployeeDocumentsCard } from './EmployeeDocumentsCard'
 import { useGetEmployeeQuery, useResetEmployeePasswordMutation } from './employeesApi'
 
+// ********** BACK LINK: Employee Records page-এ ফিরে যাওয়ার link ********************
 function BackLink() {
   return (
-    <Link to="/employees" className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground">
+    <Link
+      to="/employees"
+      className="mb-3 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground hover:text-foreground"
+    >
       <ArrowLeftIcon className="size-3.5" aria-hidden="true" />
       Employees
     </Link>
@@ -28,21 +50,31 @@ function BackLink() {
 }
 
 export default function EmployeeDetailPage() {
+  // ********** EMPLOYEE DATA FETCHING: URL থেকে employee ID নিয়ে backend API থেকে details আনে **********
   const { id } = useParams()
   const { can, scope, user, isSuperAdmin } = useSession()
   const employeeQuery = useGetEmployeeQuery(id)
+
+  // ********** PASSWORD RESET: Employee password reset API mutation **********
   const [resetPassword] = useResetEmployeePasswordMutation()
   const [resetOpen, setResetOpen] = useState(false)
+
+  // ********** TAB STATE: কোন employee information tab currently selected আছে সেটা রাখে **********
   const [detailTab, setDetailTab] = useState('work')
 
-  // While loading, or if loading failed, show the page header with the back
-  // link and, below it, the loading placeholder or the error message.
+  // ********** LOADING & ERROR HANDLING: Employee data আসা পর্যন্ত loading অথবা error UI দেখায় **********
   if (employeeQuery.isLoading || employeeQuery.isError) {
     let stateContent
+
     if (employeeQuery.isLoading) {
       stateContent = <LoadingBlock />
     } else {
-      stateContent = <ErrorState error={employeeQuery.error} onRetry={employeeQuery.refetch} />
+      stateContent = (
+        <ErrorState
+          error={employeeQuery.error}
+          onRetry={employeeQuery.refetch}
+        />
+      )
     }
 
     return (
@@ -50,62 +82,98 @@ export default function EmployeeDetailPage() {
         <PageHeader title="Employee">
           <BackLink />
         </PageHeader>
+
         {stateContent}
       </>
     )
   }
 
+  // ********** EMPLOYEE INFORMATION: API থেকে পাওয়া employee data আলাদা variables-এ রাখে **********
   const employee = employeeQuery.data
   const account = employee.account
   const contact = employee.emergencyContact || {}
-  // Optional family information (older records have none).
   const family = employee.family || {}
+
   const name = fullName(employee)
-  // The header line under the name: "#01 · IT — Intern" (department and designation;
-  // the designation is the position). An older record without a designation shows only "#01".
+
+  // ********** PROFILE HEADER TEXT: Employee ID, department এবং designation তৈরি করে **********
   let headerText = '#' + employee.employeeCode
+
   if (employee.designation) {
-    headerText = headerText + ' · ' + designationLabel(employee.department, employee.designation)
+    headerText =
+      headerText +
+      ' · ' +
+      designationLabel(employee.department, employee.designation)
   }
 
-  // May the logged-in user edit this person and reset their password here?
-  // The same rules as the backend (services/employee.service.js, assertMayManage):
-  //   - never your own record (use My Profile / change your own password)
-  //   - HR manages Employee and Department Head people (backend HR_MANAGED_ROLE_KEYS)
-  //   - anyone else (an HR person) only by the Super Admin
+  // ********** MANAGEMENT PERMISSION: Logged-in user employee-কে edit বা password reset করতে পারবে কি না **********
+  // নিজের record নিজে এখান থেকে manage করতে পারবে না।
+  // HR Employee এবং Department Head manage করতে পারে।
+  // HR-এর নিজের record শুধু Super Admin manage করতে পারে।
+
   let isOwnRecord = false
+
   if (account && user && account.id === user.id) {
     isOwnRecord = true
   }
+
   let isHrPerson = false
-  if (account && account.role && account.role.key !== 'employee' && account.role.key !== 'department_head') {
+
+  if (
+    account &&
+    account.role &&
+    account.role.key !== 'employee' &&
+    account.role.key !== 'department_head'
+  ) {
     isHrPerson = true
   }
+
   let mayManage = true
+
   if (isOwnRecord) {
     mayManage = false
   } else if (isHrPerson && !isSuperAdmin) {
     mayManage = false
   }
 
-  // The department's name. HR and the Super Admin can open the department.
-  const mayOpenDepartment = can('departments:view') && (isSuperAdmin || user.role.key === 'hr')
+  // ********** DEPARTMENT LINK: Permission থাকলে department name clickable link হয় **********
+  const mayOpenDepartment =
+    can('departments:view') && (isSuperAdmin || user.role.key === 'hr')
+
   let departmentValue = assignmentName(employee.department)
+
   if (employee.department && mayOpenDepartment) {
     departmentValue = (
-      <Link to={'/departments?department=' + employee.department.id} className="text-accent underline-offset-4 hover:underline">
+      <Link
+        to={'/departments?department=' + employee.department.id}
+        className="text-accent underline-offset-4 hover:underline"
+      >
         {assignmentName(employee.department)}
       </Link>
     )
   }
 
-  // Sections with nothing filled in show one short sentence instead of empty fields.
-  const hasContactPerson = Boolean(contact.name || contact.phone || contact.relationship)
-  const knowsChildren = family.numberOfChildren !== null && family.numberOfChildren !== undefined
-  const hasFamily = Boolean(family.fatherName || family.motherName || family.spouseName || knowsChildren)
+  // ********** EMPTY INFORMATION CHECK: Emergency Contact ও Family information আছে কি না check করে **********
+  const hasContactPerson = Boolean(
+    contact.name || contact.phone || contact.relationship
+  )
 
-  // The parts of the record, shown as tabs.
+  const knowsChildren =
+    family.numberOfChildren !== null &&
+    family.numberOfChildren !== undefined
+
+  const hasFamily = Boolean(
+    family.fatherName ||
+    family.motherName ||
+    family.spouseName ||
+    knowsChildren
+  )
+
+  // ****************************************************************
+  // ********** EMPLOYEE DETAIL TABS: পাঁচটি tab এবং তাদের information তৈরি করে ***********************
+  // ****************************************************************
   const detailTabs = [
+    // ********** WORK TAB: Department, designation, employment information দেখায় **********
     {
       value: 'work',
       label: 'Work',
@@ -113,19 +181,52 @@ export default function EmployeeDetailPage() {
         <DetailList
           items={[
             { label: 'Department', value: departmentValue },
+
+            // Permission থাকলে Department Head-এর নাম ও link দেখায়।
             ...(can('departments:view')
-              ? [{ label: 'Department Head', value: <DepartmentHeadName department={employee.department} employeeId={employee.id} linkToHead /> }]
+              ? [
+                  {
+                    label: 'Department Head',
+                    value: (
+                      <DepartmentHeadName
+                        department={employee.department}
+                        employeeId={employee.id}
+                        linkToHead
+                      />
+                    ),
+                  },
+                ]
               : []),
+
             { label: 'Designation', value: assignmentName(employee.designation) },
-            { label: 'Employment type', value: labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType) },
+
+            {
+              label: 'Employment type',
+              value: labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType),
+            },
+
             { label: 'Joining date', value: formatDate(employee.joiningDate) },
-            { label: 'Job status', value: <EmploymentStatusBadge status={employee.currentStatus} /> },
-            // Only for someone who left.
-            ...(employee.lastWorkingDay ? [{ label: 'Last working day', value: formatDate(employee.lastWorkingDay) }] : []),
+
+            {
+              label: 'Job status',
+              value: <EmploymentStatusBadge status={employee.currentStatus} />,
+            },
+
+            // Employee চাকরি ছেড়ে গেলে Last working day দেখায়।
+            ...(employee.lastWorkingDay
+              ? [
+                  {
+                    label: 'Last working day',
+                    value: formatDate(employee.lastWorkingDay),
+                  },
+                ]
+              : []),
           ]}
         />
       ),
     },
+
+    // ********** CONTACT TAB: Employee-এর email, phone ও address দেখায় **********
     {
       value: 'contact',
       label: 'Contact',
@@ -140,23 +241,43 @@ export default function EmployeeDetailPage() {
         />
       ),
     },
+
+    // ********** PERSONAL TAB: Employee-এর personal information দেখায় **********
     {
       value: 'personal',
       label: 'Personal',
       content: (
         <DetailList
           items={[
-            { label: 'Date of birth', value: employee.dateOfBirth ? formatDate(employee.dateOfBirth) : null },
-            { label: 'Gender', value: labelFor(GENDER_LABELS, employee.gender) },
-            // Older records may not have a religion yet; HR fills it in through Edit.
-            { label: 'Religion', value: employee.religion ? RELIGION_LABELS[employee.religion] : 'Not set' },
+            {
+              label: 'Date of birth',
+              value: employee.dateOfBirth
+                ? formatDate(employee.dateOfBirth)
+                : null,
+            },
+
+            {
+              label: 'Gender',
+              value: labelFor(GENDER_LABELS, employee.gender),
+            },
+
+            // পুরোনো record-এ religion না থাকলে Not set দেখায়।
+            {
+              label: 'Religion',
+              value: employee.religion
+                ? RELIGION_LABELS[employee.religion]
+                : 'Not set',
+            },
           ]}
         />
       ),
     },
+
+    // ********** EMERGENCY CONTACT TAB: Emergency contact information দেখায় **********************
     {
       value: 'emergency',
       label: 'Emergency contact',
+
       content: hasContactPerson ? (
         <DetailList
           items={[
@@ -166,39 +287,61 @@ export default function EmployeeDetailPage() {
           ]}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">No emergency contact yet.</p>
+        <p className="text-sm text-muted-foreground">
+          No emergency contact yet.
+        </p>
       ),
     },
+
+    // ********** FAMILY TAB: Father, Mother, Spouse ও Children information দেখায় ***********************
     {
       value: 'family',
       label: 'Family',
+
       content: hasFamily ? (
         <DetailList
           items={[
             { label: "Father's name", value: family.fatherName },
             { label: "Mother's name", value: family.motherName },
             { label: "Spouse's name", value: family.spouseName },
-            { label: 'Number of children', value: knowsChildren ? String(family.numberOfChildren) : null },
+
+            {
+              label: 'Number of children',
+              value: knowsChildren
+                ? String(family.numberOfChildren)
+                : null,
+            },
           ]}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">No family information yet.</p>
+        <p className="text-sm text-muted-foreground">
+          No family information yet.
+        </p>
       ),
     },
   ]
-  const activeDetail = detailTabs.find((tab) => tab.value === detailTab) || detailTabs[0]
 
+  // ********** ACTIVE TAB CONTENT: Selected tab খুঁজে তার information display করার জন্য নেয় ******************
+  const activeDetail =
+    detailTabs.find((tab) => tab.value === detailTab) || detailTabs[0]
+
+  // ********** RESET PASSWORD FUNCTION: API call করে employee password reset করে *********************
   async function submitReset(values) {
     await resetPassword({ id: employee.id, ...values }).unwrap()
-    toast.success('Password reset', { description: name + ' must choose a new password at the next login.' })
+
+    toast.success('Password reset', {
+      description:
+        name + ' must choose a new password at the next login.',
+    })
+
     setResetOpen(false)
   }
 
   return (
     <>
-      {/* Header: photo (or initials), name, "#01 · Department — Designation" and badges.
-          currentStatus: Active, On leave (approved leave today), Resigned or Terminated.
-          Login access is changed only through the job status on the Edit page. */}
+      {/* ****************************************************************
+          ********** PROFILE HEADER: Employee photo, name, ID ও status দেখায় **********
+          **************************************************************** */}
       <PageHeader
         title={name}
         description={headerText}
@@ -213,18 +356,33 @@ export default function EmployeeDetailPage() {
         badges={
           <>
             <EmploymentStatusBadge status={employee.currentStatus} />
-            <DepartmentHeadBadge department={employee.department} employeeId={employee.id} />
-            {account && account.mustChangePassword ? <Badge variant="warning">Password change pending</Badge> : null}
+
+            <DepartmentHeadBadge
+              department={employee.department}
+              employeeId={employee.id}
+            />
+
+            {account && account.mustChangePassword ? (
+              <Badge variant="warning">
+                Password change pending
+              </Badge>
+            ) : null}
           </>
         }
         actions={
           <>
+            {/* ********** RESET PASSWORD ACTION BUTTON: Permission থাকলে password reset button দেখায় ********** */}
             {can('employees:password') && mayManage ? (
-              <Button variant="outline" onClick={() => setResetOpen(true)}>
+              <Button
+                variant="outline"
+                onClick={() => setResetOpen(true)}
+              >
                 <KeyRoundIcon aria-hidden="true" />
                 Reset password
               </Button>
             ) : null}
+
+            {/* ********** EDIT EMPLOYEE ACTION BUTTON : Permission থাকলে Edit page-এ নিয়ে যায় ************************* */}
             {can('employees:update') && mayManage ? (
               <Button asChild>
                 <Link to={'/employees/' + employee.id + '/edit'}>
@@ -240,20 +398,45 @@ export default function EmployeeDetailPage() {
       </PageHeader>
 
       <div className="flex flex-col gap-6">
-        {/* The record's details, one part at a time: Work, Contact, Personal, Emergency contact, Family. */}
+
+        {/* ****************************************************************
+            ********** EMPLOYEE INFORMATION CARD: পাঁচটি tab-এর information দেখায় **********
+            **************************************************************** */}
+
         <Card>
+          {/* ********** TAB NAVIGATION: Work, Contact, Personal, Emergency ও Family buttons দেখায় ********** */}
           <div className="border-b border-border/80 px-4 py-3 sm:px-5">
-            <SegmentedTabs label="Employee details" options={detailTabs} value={detailTab} onChange={setDetailTab} />
+            <SegmentedTabs
+              label="Employee details"
+              options={detailTabs}
+              value={detailTab}
+              onChange={setDetailTab}
+            />
           </div>
-          <section aria-label={activeDetail.label} className="px-4 py-5 sm:px-5">
+
+          {/* ********** TAB CONTENT: Selected tab অনুযায়ী information দেখায় ********** */}
+          <section
+            aria-label={activeDetail.label}
+            className="px-4 py-5 sm:px-5"
+          >
             {activeDetail.content}
           </section>
         </Card>
-        {/* Documents: HR and Super Admin may view, upload and delete for every employee. */}
-        <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} />
+
+        {/* ********** EMPLOYEE DOCUMENTS: Employee-এর documents upload, view, download ও delete manage করে ********** */}
+        <EmployeeDocumentsCard
+          employeeId={employee.id}
+          canDelete={scope === 'all'}
+        />
       </div>
 
-      <ResetPasswordDialog open={resetOpen} onOpenChange={setResetOpen} personName={name} onSubmit={submitReset} />
+      {/* ********** RESET PASSWORD DIALOG: Password reset form ও submission manage করে ********** */}
+      <ResetPasswordDialog
+        open={resetOpen}
+        onOpenChange={setResetOpen}
+        personName={name}
+        onSubmit={submitReset}
+      />
     </>
   )
 }

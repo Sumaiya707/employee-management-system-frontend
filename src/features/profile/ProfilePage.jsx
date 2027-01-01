@@ -1,4 +1,6 @@
-// Main purpose: Show the logged-in user's profile, photo controls, job details and account security.
+
+// Main purpose: Logged-in user-এর profile, personal information, employee details, documents এবং account security manage করে।
+
 import { CameraIcon, Trash2Icon } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -21,45 +23,45 @@ import { EMPLOYMENT_TYPE_LABELS, GENDER_LABELS, RELIGION_LABELS, formatDate, for
 import { ContactForm } from './ContactForm'
 import { useGetProfileQuery, useRemovePhotoMutation, useUploadPhotoMutation } from './profileApi'
 
-// The photo rules (the backend checks them again; these give a quick, clear message).
+// Profile photo upload-এর জন্য allowed image types এবং maximum file size*********************।
 const PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024 // 2 MB
 
-// "Upload photo" / "Change photo": opens the file picker and uploads the chosen image
-// as your own profile photo. hasPhoto = a photo exists already (it will be replaced).
+// এই component দিয়ে user নিজের profile photo upload বা change করতে পারে *********************।
 function PhotoUploadButton({ hasPhoto }) {
   const [uploadPhoto, uploadState] = useUploadPhotoMutation()
-  // The hidden file input; the visible button "clicks" it.
+  // Hidden file input-এর reference রাখা হয়, যাতে visible button দিয়ে file picker open করা যায়।
   const fileInputRef = useRef(null)
 
-  // Check the chosen image, then upload it as the profile photo.
+  // Selected photo-এর type এবং size validate করে backend-এ upload করে  ****************************।
   async function handleFileChosen(event) {
     const file = event.target.files[0]
-    // Empty the input, so choosing the same file again also works.
+    // একই file আবার select করলেও যেন onChange কাজ করে, তাই input reset করা হয়।
     event.target.value = ''
     if (!file) {
       return
     }
-    // Reject unsupported image types before uploading.
+    // JPG, PNG অথবা WebP ছাড়া অন্য image type upload করতে দেয় না*******************।
     if (!PHOTO_TYPES.includes(file.type)) {
       toast.error('Photo not uploaded', { description: 'Please choose a JPG, PNG or WebP image.' })
       return
     }
-    // Reject photos larger than 2 MB before uploading.
+    // Photo 2 MB-এর বেশি হলে upload বন্ধ করে এবং error message দেখায়**********************।
     if (file.size > MAX_PHOTO_BYTES) {
       toast.error('Photo not uploaded', { description: 'The photo must be at most 2 MB.' })
       return
     }
     try {
-      // Upload the file and confirm whether it was added or replaced.
+      // Photo upload করে; আগে photo থাকলে নতুন photo দিয়ে replace করে******************।
       await uploadPhoto(file).unwrap()
       toast.success(hasPhoto ? 'Profile photo replaced' : 'Profile photo uploaded')
     } catch (error) {
-      // Show the backend error without changing the current photo.
+      // Backend থেকে পাওয়া error message user-কে দেখায়।
       toast.error('Photo not uploaded', { description: normalizeError(error).message })
     }
   }
 
+  // Upload চলাকালে button text পরিবর্তন হয়; photo থাকলে Change photo দেখায়*******************।
   let buttonText = 'Upload photo'
   if (uploadState.isLoading) {
     buttonText = 'Uploading…'
@@ -78,13 +80,12 @@ function PhotoUploadButton({ hasPhoto }) {
   )
 }
 
-// "Remove photo": asks first, then removes your own photo. Your initials are shown
-// afterwards. Only shown when you have a photo.
+// Photo remove করার আগে user-এর কাছ থেকে confirmation নেয়******************।
 function PhotoRemoveButton() {
   const [removePhoto, removeState] = useRemovePhotoMutation()
   const [isAsking, setIsAsking] = useState(false)
 
-  // Remove the photo, close the dialog and show the result.
+  // User confirm করলে photo remove করে, dialog close করে এবং result জানায়*******************।
   async function handleConfirm() {
     try {
       await removePhoto().unwrap()
@@ -115,7 +116,7 @@ function PhotoRemoveButton() {
   )
 }
 
-// The photo buttons under / next to your name: upload or change, and remove.
+// Profile photo upload, change এবং remove করার buttons এক জায়গায় রাখে।*********************
 function PhotoActions({ hasPhoto }) {
   return (
     <div className="flex flex-col items-start gap-1">
@@ -128,8 +129,7 @@ function PhotoActions({ hasPhoto }) {
   )
 }
 
-// One shared card structure for the three profile sections, so the heading
-// style, typography and spacing stay identical for every role.
+// সব profile section-এর জন্য একই Card layout ব্যবহার করে, যাতে design consistent থাকে************************।
 function ProfileSection({ title, description, children }) {
   return (
     <Card>
@@ -144,7 +144,7 @@ function ProfileSection({ title, description, children }) {
   )
 }
 
-// A plain subsection heading inside one of the three main cards.
+// Main profile card-এর ভেতরে ছোট subsection-এর heading এবং description দেখায়।
 function SubsectionHeading({ title, description }) {
   return (
     <div>
@@ -154,15 +154,13 @@ function SubsectionHeading({ title, description }) {
   )
 }
 
-// One profile page for every role. Employee-only sections are hidden when the
-// account has no linked Employee record; the remaining content stays in the
-// same three-card structure and order for everyone.
+// সব role-এর জন্য একই Profile page ব্যবহার হয়।
+// Linked Employee record না থাকলে employee-specific information দেখানো হয় না।
 export default function ProfilePage() {
   const { can, scope } = useSession()
   const profile = useGetProfileQuery()
 
-  // While loading, or if loading failed, show the page title and, below it,
-  // the loading placeholder or the error message.
+  // API data load হওয়ার সময় LoadingBlock দেখায়; request fail করলে ErrorState দেখায়*****************।
   if (profile.isLoading || profile.isError) {
     let stateContent
     if (profile.isLoading) {
@@ -179,10 +177,14 @@ export default function ProfilePage() {
     )
   }
 
+  // API response থেকে login account এবং linked Employee record-এর data নেওয়া হয়*******************।
   const { account, employee } = profile.data
+  // Employee record থাকলে emergency contact ও family data নেওয়া হয়; না থাকলে empty object ব্যবহার হয়।
   const contact = employee ? employee.emergencyContact || {} : {}
   const family = employee ? employee.family || {} : {}
+  // Number of children দেওয়া আছে কি না, সেটা check করে।
   const knowsChildren = family.numberOfChildren !== null && family.numberOfChildren !== undefined
+  // Family information-এর মধ্যে শুধু available values রাখা হয়*************।
   const familyItems = [
     { label: "Father's name", value: family.fatherName },
     { label: "Mother's name", value: family.motherName },
@@ -195,7 +197,7 @@ export default function ProfilePage() {
       <PageHeader title="My Personnel Information" />
 
       <div className="flex flex-col gap-5">
-        {/* 1. Identity, profile photo, contact details and family information. */}
+        {/* Section 1: User-এর identity, profile photo, contact এবং family information***********। */}
         <ProfileSection title="Profile & Personal Information" description="Your identity, contact details and family information.">
           <div className="flex flex-col gap-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
@@ -205,20 +207,23 @@ export default function ProfilePage() {
                 <p className="truncate text-sm text-muted-foreground">{account.email}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Badge variant="accent">{account.role ? account.role.name : ''}</Badge>
-                  {/* currentStatus shows "On leave" automatically during approved leave. */}
+                  {/* Approved leave থাকলে currentStatus automatically "On leave" দেখায়*************************। */}
                   {employee ? <EmploymentStatusBadge status={employee.currentStatus} /> : null}
                   {employee ? <DepartmentHeadBadge department={employee.department} employeeId={employee.id} /> : null}
                 </div>
               </div>
+              {/* profile:update permission থাকলেই photo manage করার option দেখায়। */}
               {can('profile:update') ? <PhotoActions hasPhoto={Boolean(account.photoUpdatedAt)} /> : null}
             </div>
 
+            {/* Account-এর সঙ্গে Employee record linked না থাকলে এই message দেখায়*********************। */}
             {!employee ? (
               <Alert variant="neutral">
                 Your account is not linked to an employee record, so there are no employment or contact details to show.
               </Alert>
             ) : null}
 
+            {/* Employee record থাকলে permission অনুযায়ী contact edit form অথবা read-only details দেখায়*****************। */}
             {employee ? (
               <div className="border-t border-border/80 pt-5">
                 {can('profile:update') ? (
@@ -239,7 +244,7 @@ export default function ProfilePage() {
           </div>
         </ProfileSection>
 
-        {/* 2. Employment details and the employee's documents (employee records only). */}
+        {/* Section 2: Employee-এর job details এবং uploaded documents দেখায়**********************। */}
         {employee ? (
           <ProfileSection title="Employment & Documents" description="Managed by HR. Contact HR if something is wrong.">
             <div className="flex flex-col gap-5">
@@ -248,6 +253,7 @@ export default function ProfilePage() {
                 items={[
                   { label: 'Employee ID', value: '#' + employee.employeeCode },
                   { label: 'Department', value: employee.department ? employee.department.name : null },
+                  // departments:view permission থাকলে Department Head-এর নামও দেখায়।
                   ...(can('departments:view')
                     ? [{ label: 'Department Head', value: <DepartmentHeadName department={employee.department} employeeId={employee.id} /> }]
                     : []),
@@ -255,7 +261,7 @@ export default function ProfilePage() {
                   { label: 'Employment type', value: labelFor(EMPLOYMENT_TYPE_LABELS, employee.employmentType) },
                   { label: 'Joining date', value: formatDate(employee.joiningDate) },
                   { label: 'Gender', value: labelFor(GENDER_LABELS, employee.gender) },
-                  // Shown only: the employee cannot change it (HR or the Super Admin does).
+                  // Religion employee নিজে change করতে পারে না; HR অথবা Super Admin manage করে।
                   { label: 'Religion', value: employee.religion ? RELIGION_LABELS[employee.religion] : 'Not set' },
                   { label: 'Date of birth', value: employee.dateOfBirth ? formatDate(employee.dateOfBirth) : null },
                 ]}
@@ -266,13 +272,14 @@ export default function ProfilePage() {
                   title="Documents"
                   description="CV, certificates and employment documents. PDF, JPG or PNG, at most 10 MB each. Identity documents are not collected."
                 />
+                {/* Employee-এর uploaded documents দেখায়; scope all হলে delete করার permission থাকে। */}
                 <EmployeeDocumentsCard employeeId={employee.id} canDelete={scope === 'all'} embedded />
               </div>
             </div>
           </ProfileSection>
         ) : null}
 
-        {/* 3. Login account details and password change. */}
+        {/* Section 3: Login account information এবং password change option****************। */}
         <ProfileSection title="Account & Security" description="Your sign-in account and password.">
           <div className="flex flex-col gap-5">
             <DetailList
@@ -286,6 +293,7 @@ export default function ProfilePage() {
 
             {can('profile:update') ? (
               <div className="flex flex-col gap-4 border-t border-border/80 pt-5">
+                {/* Password change করলে অন্য signed-in sessions logout হয়ে যায়***************************। */}
                 <SubsectionHeading title="Change Password" description="Your other signed-in sessions will be logged out." />
                 <ChangePasswordForm />
               </div>
